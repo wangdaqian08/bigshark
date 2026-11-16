@@ -1,0 +1,55 @@
+---
+import '../styles/global.css';
+import { site, nav, areas, areaPath } from '../data/site.ts';
+
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {site.skeleton && <meta name="robots" content="noindex, nofollow" />}
+  </head>
+  <body>
+    <header class="border-b border-rule">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-3 px-5 py-4">
+        <a href="/" class="mr-auto">
+          <span class="block text-lg font-semibold tracking-[.18em]">{site.brand.toUpperCase()}</span>
+          <span class="block text-[.7rem] uppercase tracking-[.14em] text-soft">{site.tagline}</span>
+        </a>
+        <nav aria-label="Main" class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          {nav.map((n) => <a href={n.href} class="hover:text-brass">{n.label}</a>)}
+        </nav>
+        <a href="/contact/" class="rounded-sm bg-brass px-4 py-2 text-sm font-semibold text-ground">Ask about your bathroom</a>
+      </div>
+    </header>
+
+    <main><slot /></main>
+
+    <footer class="mt-24 border-t border-rule text-sm text-soft">
+      <div class="mx-auto grid max-w-6xl gap-8 px-5 py-10 sm:grid-cols-3">
+        <div>
+          <p class="text-ink">{site.brand}</p>
+          <p>{site.builder}, licensed builder</p>
+          <p>Licence {site.licence} · ABN {site.abn}</p>
+        </div>
+        <div>
+          <p class="text-ink">Contact</p>
+          <p>{site.phone}</p>
+          <p>{site.email}</p>
+        </div>
+        <div>
+          <p class="text-ink">Bathroom renovations in</p>
+          <ul>{areas.map((a) => <li><a href={areaPath(a)} class="block py-1.5 hover:text-brass">{a.name}</a></li>)}</ul>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

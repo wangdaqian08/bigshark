@@ -1,0 +1,114 @@
+---
+import Base from '../layouts/Base.astro';
+import EnquiryForm from '../components/EnquiryForm.astro';
+import ProcessTimeline from '../components/ProcessTimeline.astro';
+import { site } from '../data/site.ts';
+
+const tiers = [['Refresh', '[$XX,XXX]', '[Same layout, new surfaces and fittings.]'], ['Full renovation', '[$XX,XXX]', '[Stripped back, re-waterproofed, re-tiled.]'], ['Layout change', '[$XX,XXX]', '[Drains and walls move.]']];
+
+// Draft wording for each layer, to be confirmed by the builder. Each says what goes wrong for the person living there.
+const layers = [
+  ['What is already there', '[What I check before anything is covered up, so nothing is replaced that does not need to be.]'],
+  ['Waterproofing', '[The layer you never see. If it fails the leak shows up next door or downstairs.]'],
+  ['The fall', '[The slope under the tiles. Without it water sits in the corners.]'],
+  ['Adhesive', '[Full contact under every tile, so tiles do not sound hollow or crack.]'],
+  ['Tiles', '[Wall joints set out to meet floor joints, from one line.]'],
+];
+const faqs = ['How long does a bathroom renovation take?', 'Can I stay in the house while the work is done?', 'What happens if you find a problem behind the wall?', 'Do I need council approval?'];
+---
+<Base title={`Bathroom renovations, Sydney Inner West | ${site.brand}`}
+      description="How a bathroom renovation is priced, built and handed over: three price bands, every layer explained, and a written list you check at the end.">
+
+  <section class="mx-auto max-w-6xl px-5 pt-12">
+    <div class="lead-rule">
+      <h1 class="text-4xl sm:text-5xl">Bathroom renovations</h1>
+      <p class="mt-4 max-w-2xl text-soft">[One sentence: what he does and for which homes.] Prices include GST and are a guide until I have seen the room.</p>
+    </div>
+    <div class="mt-8 grid gap-6 sm:grid-cols-3">
+      {tiers.map(([name, price, text]) => (
+        <div class="border-t border-rule pt-4">
+          <p class="text-lg">{name}</p>
+          <p class="font-serif text-3xl text-brass">{price}</p>
+          <p class="mt-1 text-soft">{text}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="mx-auto mt-24 max-w-6xl px-5">
+    <h2 class="lead-rule text-3xl">One layer at a time</h2>
+    <div class="layers mt-8 grid items-start gap-10 lg:grid-cols-2">
+      <svg viewBox="0 0 400 250" role="img" aria-label="Section through a bathroom floor showing five layers, from the existing floor up to the tiles">
+        <rect class="l1" x="20" y="190" width="360" height="40" />
+        <rect class="l2" x="20" y="176" width="360" height="12" />
+        <path class="l3" d="M20 174H380V150L20 166Z" />
+        <path class="l4" d="M20 164L380 148V140L20 156Z" />
+        <path class="l5" d="M20 154L380 138V122L20 138Z" />
+        <path class="ticks" d="M110 151V135M200 147V131M290 143V127" />
+      </svg>
+      <ol class="grid gap-4">
+        {layers.map(([title, text], i) => (
+          <li>
+            <label class="flex cursor-pointer items-baseline gap-3 text-lg">
+              <input type="radio" name="layer" value={i + 1} checked={i === 0} class="accent-brass" />
+              {i + 1}. {title}
+            </label>
+            <p class="ml-7 text-soft">{text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <ProcessTimeline />
+
+  <section class="mx-auto mt-12 max-w-6xl px-5">
+    <div class="max-w-xl border border-rule p-5">
+      <p class="text-sm uppercase tracking-widest text-soft">From a real list</p>
+      <ul class="mt-3 grid gap-1">
+        {['[Item from his list]', '[Item from his list]', '[Item from his list]', '[Item from his list]'].map((x) => <li>☐ {x}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="mx-auto mt-24 max-w-6xl px-5">
+    <h2 class="lead-rule text-3xl">If something turns up halfway</h2>
+    <p class="mt-5 max-w-2xl text-soft">[How extra work is priced, who decides, and that nothing extra is done until it is agreed in writing.]</p>
+  </section>
+
+  <section class="mx-auto mt-24 max-w-6xl px-5">
+    <h2 class="lead-rule text-3xl">Licence, insurance and the contract</h2>
+    <ul class="mt-5 grid max-w-2xl gap-2 text-soft">
+      <li>NSW builder licence {site.licence}. [Other licences he holds.]</li>
+      <li>[Public liability insurer and cover.]</li>
+      <li>In NSW any job over $5,000 needs a written contract with a licensed contractor.</li>
+      <li>Over $20,000 the contract includes a five business day cooling-off period and a Home Building Compensation certificate.</li>
+      <li>The deposit is never more than 10 per cent.</li>
+    </ul>
+  </section>
+
+  <section class="mx-auto mt-24 max-w-6xl px-5">
+    <h2 class="lead-rule text-3xl">Questions</h2>
+    <div class="mt-5 max-w-2xl">
+      {faqs.map((q) => (
+        <details class="border-b border-rule py-3">
+          <summary class="cursor-pointer text-lg">{q}</summary>
+          <p class="mt-2 text-soft">[His answer.]</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <EnquiryForm />
+</Base>
+
+<style>
+  /* Every layer and its text is always in the page; choosing one only brings its band forward in the drawing. */
+  .layers svg :is(rect, path) { fill: var(--color-rule); stroke: var(--color-soft); stroke-width: 1; opacity: .45; transition: opacity .2s, fill .2s; }
+  .layers svg .ticks { fill: none; stroke: var(--color-ground); opacity: 1; }
+  .layers:has(input[value="1"]:checked) .l1,
+  .layers:has(input[value="2"]:checked) .l2,
+  .layers:has(input[value="3"]:checked) .l3,
+  .layers:has(input[value="4"]:checked) .l4,
+  .layers:has(input[value="5"]:checked) .l5 { fill: var(--color-brass); opacity: 1; }
+</style>

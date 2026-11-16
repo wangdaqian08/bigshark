@@ -1,0 +1,21 @@
+{
+  "name": "bigshark",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --host 0.0.0.0 --port 4330",
+    "build": "astro build",
+    "start": "npm run build && npm run preview",
+    "preview": "npm run serve",
+    "serve": "wrangler pages dev ./dist --port 8790 --ip 0.0.0.0 --compatibility-date 2026-11-01 --binding ENQUIRY_DEMO=1",
+    "test": "node --test \"src/lib/*.test.ts\""
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.3",
+    "astro": "^7.4.2",
+    "tailwindcss": "^4.3.3"
+  },
+  "devDependencies": {
+    "wrangler": "^4.163.0"
+  }
+}

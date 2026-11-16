@@ -1,0 +1,91 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Split from '../components/Split.astro';
+import EnquiryForm from '../components/EnquiryForm.astro';
+import { site, areas, areaPath } from '../data/site.ts';
+// Stand-in images: a public domain photo and a drawing traced from it. Replace both with his own project.
+import photo from '../assets/mock/bathroom.jpg';
+import drawing from '../assets/mock/bathroom-lineart.png';
+
+const heroSizes = '(min-width: 1024px) 660px, 100vw';
+
+const details = ['[Wall and floor joints that line up]', '[A floor that drains to the waste]', '[Corners and edges sealed the same way every time]'];
+const steps = [
+  ['Send an enquiry', 'Suburb, type of home, what you want done.'],
+  ['Site visit', 'I measure up and look at the pipes and the existing waterproofing. $200, taken off the job if you go ahead, refunded in full if you do not.'],
+  ['A written list', 'What I will do, what I will not, what I promise, the price and the dates. We tick it off together at handover.'],
+];
+---
+<Base title={`${site.brand} | Bathroom renovations by a licensed builder, Sydney Inner West`}
+      description="Bathroom renovations in Sydney's Inner West by a licensed builder who also builds whole houses. One person from drawing to handover.">
+
+  <section class="mx-auto grid max-w-6xl items-center gap-10 px-5 pt-12 lg:grid-cols-[2fr_3fr]">
+    <div class="lead-rule">
+      <h1 class="text-4xl leading-tight sm:text-5xl">Builds whole houses. Renovates your bathroom.</h1>
+      <p class="mt-5 text-soft">{site.builder} · Licensed builder · Licence {site.licence}</p>
+      <a href="#enquiry" class="mt-7 inline-block rounded-sm bg-brass px-5 py-3 font-semibold text-ground">Ask about your bathroom</a>
+    </div>
+    <Split label="Drag the line: drawing on the left, the finished bathroom on the right" left="Drawn" right="Built">
+      <Image slot="left" src={drawing} alt="Line drawing of the same bathroom" widths={[480, 800, 1320]} sizes={heroSizes} loading="eager" />
+      <Image slot="right" src={photo} alt="[Stand-in photo] A finished bathroom with a walk-in shower" widths={[480, 800, 1024]} sizes={heroSizes} loading="eager" fetchpriority="high" />
+    </Split>
+  </section>
+
+  <section class="mx-auto mt-24 max-w-6xl px-5">
+    <h2 class="lead-rule text-3xl">Look closely</h2>
+    <div class="mt-8 grid gap-6 sm:grid-cols-3">
+      {details.map((d) => (
+        <figure>
+          <div class="mock aspect-[4/3]">Close-up photo</div>
+          <figcaption class="mt-3">{d}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+
+  <section class="mx-auto mt-24 grid max-w-6xl items-center gap-10 px-5 sm:grid-cols-[1fr_2fr]">
+    <div class="mock aspect-square">Photo of the builder</div>
+    <div>
+      <h2 class="lead-rule text-3xl">The person who quotes is the person on site</h2>
+      <p class="mt-5 text-soft">{site.builder} holds NSW builder licence {site.licence}. [Two or three sentences in his own words: how long he has been building, what he will not cut corners on.]</p>
+      <p class="mt-4"><a href="/design-and-approvals/" class="text-brass underline">He also designs and builds whole houses</a></p>
+    </div>
+  </section>
+
+  <section class="mx-auto mt-24 max-w-6xl px-5">
+    <h2 class="lead-rule text-3xl">The awkward ones</h2>
+    <div class="mt-8 grid gap-6 sm:grid-cols-2">
+      {['[Terrace bathroom, Newtown]', '[Second project]'].map((p) => (
+        <a href="/projects/" class="block">
+          <div class="mock aspect-[16/10]">Project photo</div>
+          <p class="mt-3 text-lg">{p}</p>
+          <p class="text-soft">[What made it hard, in one line.]</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="mx-auto mt-24 max-w-6xl px-5">
+    <h2 class="lead-rule text-3xl">How it starts</h2>
+    <ol class="mt-8 grid gap-6 sm:grid-cols-3">
+      {steps.map(([title, text], i) => (
+        <li class="border-t border-rule pt-4">
+          <p class="text-brass">{i + 1}</p>
+          <p class="text-lg">{title}</p>
+          <p class="mt-1 text-soft">{text}</p>
+        </li>
+      ))}
+    </ol>
+    <p class="mt-6"><a href="/bathroom-renovations/" class="text-brass underline">Prices, the process and what is in the list</a></p>
+  </section>
+
+  <section class="mx-auto mt-24 max-w-6xl px-5">
+    <h2 class="lead-rule text-3xl">Where I work</h2>
+    <ul class="mt-8 flex flex-wrap gap-3">
+      {areas.map((a) => <li><a href={areaPath(a)} class="block border border-rule px-4 py-2 hover:border-brass">Bathroom renovations in {a.name}</a></li>)}
+    </ul>
+  </section>
+
+  <EnquiryForm />
+</Base>
