@@ -22,3 +22,9 @@
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+
+# Bigshark research: raw downloads are large and can be regenerated with research/scripts
+research/serp/raw/
+research/audit/raw/
+.DS_Store
+research/lowend/raw/
