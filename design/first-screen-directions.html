@@ -1,0 +1,382 @@
+<title>Bigshark 首屏方向对比</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* Layout: two first-screen mock-ups of the chosen direction side by side, light and dark */
+  :root {
+    --bg: #eceef0; --fg: #16191d; --muted: #58626c; --tag: #16191d; --tag-fg: #ffffff;
+    --font: -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
+    /* mock-up palettes: fixed, they must look the same in both themes */
+    --a-bg: #f2f1ec; --a-ink: #14161a; --a-soft: #6a6c6e;
+    --b-bg1: #2a241d; --b-bg2: #0b0a09; --b-gold: #c9a45c; --b-fg: #f4efe6;
+    --c-ink: #17222a; --c-teal: #0f8f84; --c-soft: #e8f3f1;
+    --d-bg1: #1b2a4a; --d-bg2: #0e1730; --d-yellow: #fcaa17;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #111418; --fg: #e9edf1; --muted: #9ba6b1; --tag: #e9edf1; --tag-fg: #111418; color-scheme: dark; }
+  }
+  :root[data-theme="dark"] { --bg: #111418; --fg: #e9edf1; --muted: #9ba6b1; --tag: #e9edf1; --tag-fg: #111418; color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 16px; line-height: 1.55;
+         padding-block: 32px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+  h1 { font-size: 28px; line-height: 1.25; text-wrap: balance; }
+  .lead { color: var(--muted); max-width: 46em; margin-top: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 28px 24px; }
+  .item { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .cap b { display: inline-block; background: var(--tag); color: var(--tag-fg); border-radius: 4px; padding: 1px 8px; margin-right: 8px; font-size: 14px; }
+  .cap strong { font-size: 17px; }
+  .cap p { color: var(--muted); font-size: 15px; margin-top: 4px; }
+  .cap p span { color: var(--fg); font-weight: 600; }
+
+  /* mock-up frames: sizes in cqw so they scale with the frame */
+  .frame { container-type: inline-size; aspect-ratio: 16 / 10; width: 100%; border-radius: 10px; overflow: hidden; position: relative;
+           font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; line-height: 1.2;
+           background: var(--a-bg); color: var(--a-ink); --ac: #1c46d6; --dr-ink: #14161a; --dr-faint: #cfccc3; }
+  .frame * { position: relative; }
+  .frame.dark { --a-bg: #10141a; --a-ink: #f2efe8; --a-soft: #a3a8af; --ac: #d2a85e; --dr-ink: #e9e6de; --dr-faint: #2a313b; }
+  .nav { position: absolute; inset: 0 0 auto 0; display: flex; align-items: center; gap: 3cqw; padding: 3cqw 5cqw 3cqw 9cqw; font-size: 1.7cqw; z-index: 2; }
+  .nav b { font-size: 2.1cqw; letter-spacing: .16em; margin-right: auto; }
+  .rule { position: absolute; left: 5cqw; top: 0; bottom: 0; width: .3cqw; background: var(--ac); }
+  .rule::after { content: ""; position: absolute; left: -1cqw; top: 16.6cqw; width: 2.3cqw; height: .3cqw; background: var(--ac); }
+  .body { position: absolute; inset: 0; display: grid; grid-template-columns: 56% 44%; }
+  .copy { padding: 16cqw 2cqw 5cqw 9cqw; display: flex; flex-direction: column; gap: 2.4cqw; align-items: flex-start; }
+  .eyebrow { font-size: 1.55cqw; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; }
+  .frame h3 { font-size: 3.2cqw; line-height: 1.08; letter-spacing: -.02em; font-weight: 700; white-space: nowrap; }
+  .frame.dark h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; letter-spacing: 0; font-size: 3.3cqw; }
+  .facts { font-size: 1.75cqw; color: var(--a-soft); }
+  .btn { background: var(--ac); color: #fff; font-size: 1.8cqw; font-weight: 600; padding: 1.5cqw 2.6cqw; border-radius: .4cqw; margin-top: 1cqw; }
+  .frame.dark .btn { color: #10141a; }
+  .draw { margin: 9cqw 4cqw 4cqw 0; display: grid; place-items: center; }
+  .draw svg { width: 100%; height: auto; display: block; overflow: visible; }
+
+  h2 { font-size: 20px; margin-bottom: 12px; }
+  .grid.three { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+  .b .nav, .c .nav, .d .nav { padding-left: 5cqw; }
+  .b h3, .c h3, .d h3 { white-space: normal; letter-spacing: 0; }
+  .c .copy, .d .copy { padding: 0; gap: 2cqw; }
+
+  /* B: dark luxury */
+  .frame.b { color: var(--b-fg); background: radial-gradient(120% 90% at 70% 30%, var(--b-bg1), var(--b-bg2)); font-family: Georgia, "Times New Roman", serif; }
+  .b .body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.2cqw; text-align: center; padding: 6cqw; }
+  .b .eyebrow { font-size: 1.5cqw; letter-spacing: .4em; font-weight: 400; color: var(--b-gold); font-family: "Helvetica Neue", Arial, sans-serif; }
+  .b h3 { font-size: 5.2cqw; letter-spacing: .08em; font-weight: 400; text-transform: uppercase; line-height: 1.15; }
+  .b .gold { width: 9cqw; height: .25cqw; background: var(--b-gold); }
+  .b .btn { background: none; border: .2cqw solid var(--b-gold); border-radius: 0; color: var(--b-gold); font-size: 1.6cqw; font-weight: 400; letter-spacing: .25em; padding: 1.5cqw 3cqw; margin-top: 0; font-family: "Helvetica Neue", Arial, sans-serif; }
+  .b .badges { position: absolute; left: 0; right: 0; bottom: 3.5cqw; font-size: 1.4cqw; letter-spacing: .25em; opacity: .7; font-family: "Helvetica Neue", Arial, sans-serif; }
+
+  /* C: process and checklist */
+  .frame.c { background: #fff; color: var(--c-ink); }
+  .c .body { grid-template-columns: 52% 48%; padding: 11cqw 5cqw 5cqw; gap: 3cqw; }
+  .c h3 { font-size: 4cqw; line-height: 1.1; font-weight: 700; }
+  .c p { font-size: 1.75cqw; color: #55636c; line-height: 1.4; }
+  .c .btn { background: var(--c-teal); font-size: 1.7cqw; padding: 1.4cqw 2.4cqw; border-radius: 5cqw; margin-top: 0; }
+  .c .steps { display: flex; gap: 1.2cqw; font-size: 1.3cqw; color: var(--c-teal); margin-top: auto; flex-wrap: wrap; }
+  .c .steps span { background: var(--c-soft); padding: .6cqw 1.2cqw; border-radius: 5cqw; }
+  .c .card { background: var(--c-soft); border-radius: 1.4cqw; padding: 3cqw; display: flex; flex-direction: column; gap: 1.5cqw; font-size: 1.7cqw; align-self: start; }
+  .c .card strong { font-size: 1.9cqw; margin-bottom: .6cqw; }
+  .c .card div { display: flex; gap: 1.2cqw; align-items: center; }
+  .c .card i { width: 2.2cqw; height: 2.2cqw; border-radius: .5cqw; background: var(--c-teal); color: #fff; font-style: normal; font-size: 1.5cqw; display: grid; place-items: center; flex: none; }
+
+  /* D: price and promises */
+  .frame.d { color: #fff; background: linear-gradient(135deg, var(--d-bg1), var(--d-bg2)); }
+  .d .body { grid-template-columns: 57% 43%; padding: 11cqw 5cqw 5cqw; gap: 3cqw; align-items: center; }
+  .d .tag { background: var(--d-yellow); color: #1b1b1b; font-size: 1.35cqw; font-weight: 700; letter-spacing: .1em; padding: .7cqw 1.4cqw; border-radius: .4cqw; }
+  .d h3 { font-size: 4.3cqw; line-height: 1.08; font-weight: 800; }
+  .d h3 span { color: var(--d-yellow); }
+  .d ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 1cqw; font-size: 1.75cqw; }
+  .d li::before { content: "✓"; color: var(--d-yellow); font-weight: 700; margin-right: 1.2cqw; }
+  .d .form { background: #fff; color: #1b1b1b; border-radius: 1.2cqw; padding: 3cqw; display: flex; flex-direction: column; gap: 1.3cqw; font-size: 1.6cqw; }
+  .d .form strong { font-size: 2.1cqw; }
+  .d .form i { display: block; height: 4cqw; border-radius: .6cqw; background: #eef0f3; }
+  .d .form b { background: var(--d-yellow); text-align: center; padding: 1.4cqw; border-radius: .6cqw; font-size: 1.7cqw; }
+
+  /* A v3: the same sentence and line, now on a real bathroom photograph */
+  .note { color: var(--muted); font-size: 14px; margin-top: 12px; }
+  .frame .ph { position: absolute; inset: 0; background: url("assets/bathroom-standin.jpg") 35% 50% / cover no-repeat; }
+  .p1 .body { grid-template-columns: 50% 50%; }
+  .p1 .ph { left: 50%; }
+  .p1 h3, .p2 h3 { font-size: 3cqw; }
+  .p2 .card { position: absolute; left: 5cqw; bottom: 5cqw; width: 47cqw; background: var(--a-bg); padding: 4cqw; display: flex; flex-direction: column; gap: 2.2cqw; align-items: flex-start; }
+  /* v4: one view, half drawn and half built; the brass line is the divider and can be dragged */
+  .h4 { --split: 52%; }
+  .h4 .photo4 { position: absolute; inset: 0; background: url("assets/bathroom-standin.jpg") top center / 100% auto no-repeat; }
+  .h4 .photo4::after { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(10,13,18,.72), rgba(10,13,18,0) 22%), radial-gradient(75% 80% at 0% 25%, rgba(10,13,18,.94), rgba(10,13,18,0) 72%); }
+  .h4 .draw4 { position: absolute; inset: 0; background: #10141a url("assets/bathroom-lineart.png") top center / 100% 100% no-repeat;
+    clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+  .h4 .div4 { position: absolute; top: 0; bottom: 0; left: var(--split); width: .3cqw; margin-left: -.15cqw; background: var(--ac); }
+  .h4 .div4 i { position: absolute; top: 44%; left: 50%; width: 4.4cqw; height: 4.4cqw; margin: -2.2cqw 0 0 -2.2cqw; border-radius: 50%;
+    background: #10141a; border: .3cqw solid var(--ac); color: var(--ac); font-style: normal; font-size: 1.9cqw; display: grid; place-items: center; }
+  .h4 .lab { position: absolute; bottom: 3.2cqw; font-size: 1.25cqw; letter-spacing: .32em; color: var(--a-ink); }
+  .h4 .lab.l { right: calc(100% - var(--split) + 1.8cqw); }
+  .h4 .lab.r { left: calc(var(--split) + 1.8cqw); }
+  .h4 .nav { padding-left: 6cqw; z-index: 3; align-items: flex-start; }
+  .h4 .brand { margin-right: auto; display: flex; flex-direction: column; gap: .5cqw; }
+  .h4 .brand small { font-size: 1.15cqw; letter-spacing: .14em; text-transform: uppercase; opacity: .8; }
+  /* the copy sits in the empty wall area of the drawing, clear of the towel rail, tap and bath below it */
+  .h4 .txt { position: absolute; left: 6cqw; top: 12cqw; display: flex; flex-direction: column; gap: 1.4cqw; align-items: flex-start; z-index: 3; pointer-events: none; }
+  .h4 h3 { font-size: 2.7cqw; }
+  .h4 .btn { margin-top: .4cqw; padding: 1.2cqw 2.2cqw; font-size: 1.6cqw; }
+  .h4 input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; z-index: 2; }
+  .h4 input:focus-visible + .div4 i { outline: .4cqw solid var(--a-ink); outline-offset: .3cqw; }
+  .p2 .nav { background: var(--a-bg); }
+  /* p3: photo mirrored so the bath stays visible on the right; the darkening sits on the text side only */
+  .p3 .ph { transform: scaleX(-1); }
+  .p3 .rule { z-index: 1; }
+  .p3 .body { background: linear-gradient(180deg, rgba(10,13,18,.72), rgba(10,13,18,0) 24%), linear-gradient(90deg, rgba(10,13,18,.94) 0%, rgba(10,13,18,.8) 40%, rgba(10,13,18,0) 72%); }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="bath" viewBox="0 0 560 400">
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g stroke="var(--dr-faint)" stroke-width="1.3">
+        <path d="M80 20V360M140 20V360M200 20V360M320 20V360M380 20V360M440 20V360M500 20V360"/>
+        <path d="M20 105H540M20 190H540M20 275H540"/>
+      </g>
+      <g stroke="var(--dr-ink)" stroke-width="2.6">
+        <path d="M20 20H540V360H20Z"/>
+        <circle cx="130" cy="140" r="50"/>
+        <path d="M52 250H208V335H52Z M130 250V335"/>
+        <ellipse cx="130" cy="244" rx="40" ry="8"/>
+        <path d="M130 236V216Q130 206 142 206H150"/>
+        <path d="M236 20V110"/><circle cx="236" cy="122" r="12"/>
+        <path d="M262 286Q262 352 300 352H392Q430 352 430 286Z"/>
+        <path d="M446 360V262Q446 250 434 250H424"/>
+        <path d="M462 60V360"/>
+        <path d="M540 92H500"/><ellipse cx="496" cy="96" rx="14" ry="5"/>
+        <path d="M476 190H524V236H476Z"/>
+      </g>
+      <g stroke="var(--ac)" stroke-width="2.5">
+        <path d="M260 6V376"/>
+        <path d="M20 384H540M20 378V390M540 378V390"/>
+      </g>
+    </g>
+    <text x="280" y="399" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Arial, sans-serif" fill="var(--ac)">3200</text>
+  </symbol>
+</svg>
+
+<div class="wrap">
+  <header>
+    <h1>Bigshark 首屏方向对比</h1>
+    <p class="lead">方向已定："盖得了整栋房子的人，来做你的卫浴"。最上面是把线稿和真实照片合在一起的第四版，下面保留之前的各版作对照。每个框是访客打开网站头几秒看到的画面。文字、姓名、牌照号和价格都是占位。</p>
+  </header>
+
+  <section>
+  <h2>第四版：一半图纸，一半实景</h2>
+  <div class="item">
+    <div class="frame dark h4">
+      <div class="photo4"></div>
+      <div class="draw4"></div>
+      <input type="range" min="8" max="92" value="52" id="split4" aria-label="拖动分界线：左边是图纸，右边是实景">
+      <div class="div4"><i>‹›</i></div>
+      <span class="lab l">DRAWN</span><span class="lab r">BUILT</span>
+      <div class="nav"><div class="brand"><b>BIGSHARK</b><small>Bathroom renovations · Sydney Inner West</small></div><span>Bathrooms</span><span>Houses</span><span>Contact</span></div>
+      <div class="txt">
+        <h3>Builds whole houses.<br>Renovates your bathroom.</h3>
+        <p class="facts">[Name] · Licensed builder · Lic. No. ______</p>
+        <span class="btn">Ask about your bathroom</span>
+      </div>
+    </div>
+    <div class="cap">
+      <b>A4</b><strong>同一个卫浴、同一个视角，左边是图纸，右边是完工实景</strong>
+      <p><span>怎么看：</span>左右拖动中间那条黄铜色的线。线稿是从这张照片上描出来的，所以浴缸、淋浴间、门和地砖缝在分界处是接上的。</p>
+      <p><span>第一眼：</span>右半边让人立刻知道是卫浴翻新，左半边让人知道这家不一样；两边合起来的意思是"他画的就是他建的"。</p>
+      <p><span>风险：</span>效果完全取决于那一张照片；这里的线稿是程序从图库照片自动生成的，水龙头附近有些杂线，正式版要照着他的照片重新描并手工清理。</p>
+    </div>
+  </div>
+  </section>
+
+  <section>
+  <h2>第三版：真实照片</h2>
+  <div class="grid">
+    <div class="item">
+      <div class="frame p1">
+        <div class="ph"></div>
+        <div class="rule"></div>
+        <div class="nav"><b>BIGSHARK</b><span>Bathrooms</span><span>Houses</span><span>Contact</span></div>
+        <div class="body">
+          <div class="copy">
+            <p class="eyebrow">Bathroom renovations · Sydney Inner West</p>
+            <h3>Builds whole houses.<br>Renovates your bathroom.</h3>
+            <p class="facts">[Name] · Licensed builder · Lic. No. ______</p>
+            <span class="btn">Ask about your bathroom</span>
+          </div>
+        </div>
+      </div>
+      <div class="cap">
+        <b>A3 分栏</b><strong>左边一句话，右边真实卫浴</strong>
+        <p><span>第一眼：</span>一眼知道是卫浴翻新，版面干净，文字和照片互不干扰。</p>
+        <p><span>风险：</span>版式规整，冲击力中等。</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="frame p2">
+        <div class="ph"></div>
+        <div class="rule"></div>
+        <div class="nav"><b>BIGSHARK</b><span>Bathrooms</span><span>Houses</span><span>Contact</span></div>
+        <div class="body">
+          <div class="card">
+            <p class="eyebrow">Bathroom renovations · Sydney Inner West</p>
+            <h3>Builds whole houses.<br>Renovates your bathroom.</h3>
+            <p class="facts">[Name] · Licensed builder · Lic. No. ______</p>
+            <span class="btn">Ask about your bathroom</span>
+          </div>
+        </div>
+      </div>
+      <div class="cap">
+        <b>A3 满屏</b><strong>照片占满，文字放在一块白板上</strong>
+        <p><span>第一眼：</span>先看到一间真实的卫浴，再读到那句话。照片不压暗，和同行"压暗照片加居中标题"的做法不同。</p>
+        <p><span>风险：</span>完全依赖照片质量，照片普通就整体普通。</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="frame dark p3">
+        <div class="ph"></div>
+        <div class="rule"></div>
+        <div class="nav"><b>BIGSHARK</b><span>Bathrooms</span><span>Houses</span><span>Contact</span></div>
+        <div class="body">
+          <div class="copy">
+            <p class="eyebrow">Bathroom renovations · Sydney Inner West</p>
+            <h3>Builds whole houses.<br>Renovates your bathroom.</h3>
+            <p class="facts">[Name] · Licensed builder · Lic. No. ______</p>
+            <span class="btn">Ask about your bathroom</span>
+          </div>
+        </div>
+      </div>
+      <div class="cap">
+        <b>A3 深色</b><strong>照片左侧压暗，衬线标题加黄铜线</strong>
+        <p><span>第一眼：</span>高端感最接近 B，同时看得出是卫浴。</p>
+        <p><span>风险：</span>三版里最接近同行的常见模板，区别只在左对齐、事实行和那条线。</p>
+      </div>
+    </div>
+  </div>
+  <p class="note">示意照片来自公共领域图库(rawpixel，CC0)，不是他的工程。正式网站必须换成他自己的照片。</p>
+  </section>
+
+  <section>
+  <h2>第二版：线稿</h2>
+  <div class="grid">
+    <div class="item">
+      <div class="frame">
+        <div class="rule"></div>
+        <div class="nav"><b>BIGSHARK</b><span>Bathrooms</span><span>Houses</span><span>Contact</span></div>
+        <div class="body">
+          <div class="copy">
+            <p class="eyebrow">Bathroom renovations · Sydney Inner West</p>
+            <h3>Builds whole houses.<br>Renovates your bathroom.</h3>
+            <p class="facts">[Name] · Licensed builder · Lic. No. ______</p>
+            <span class="btn">Ask about your bathroom</span>
+          </div>
+          <div class="draw"><svg viewBox="0 0 560 400" role="img" aria-label="卫浴立面线稿：圆镜、悬挂浴室柜、独立浴缸、淋浴间"><use href="#bath"/></svg></div>
+        </div>
+      </div>
+      <div class="cap">
+        <b>A2 浅色</b><strong>图纸白</strong>
+        <p><span>第一眼：</span>干净、准确，看得出是卫浴，也看得出是懂图纸的人。</p>
+        <p><span>配色：</span>图纸白底、墨黑线条、蓝色弹线和按钮。</p>
+        <p><span>风险：</span>贵气不如深色版，要靠往下滚动后的真实照片补足。</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="frame dark">
+        <div class="rule"></div>
+        <div class="nav"><b>BIGSHARK</b><span>Bathrooms</span><span>Houses</span><span>Contact</span></div>
+        <div class="body">
+          <div class="copy">
+            <p class="eyebrow">Bathroom renovations · Sydney Inner West</p>
+            <h3>Builds whole houses.<br>Renovates your bathroom.</h3>
+            <p class="facts">[Name] · Licensed builder · Lic. No. ______</p>
+            <span class="btn">Ask about your bathroom</span>
+          </div>
+          <div class="draw"><svg viewBox="0 0 560 400" role="img" aria-label="卫浴立面线稿：圆镜、悬挂浴室柜、独立浴缸、淋浴间"><use href="#bath"/></svg></div>
+        </div>
+      </div>
+      <div class="cap">
+        <b>A2 深色</b><strong>夜色加黄铜线</strong>
+        <p><span>第一眼：</span>高端感更强，画面是同行没有的线稿。</p>
+        <p><span>配色：</span>夜色底、浅色线条、黄铜色的线和按钮，标题用衬线字。</p>
+        <p><span>风险：</span>深色是同行的主流，要靠线稿和排版拉开差距。</p>
+      </div>
+    </div>
+  </div>
+  </section>
+
+  <section>
+  <h2>对照和被否决的样式</h2>
+  <div class="grid three">
+    <div class="item">
+      <div class="frame b">
+        <div class="nav"><b>BIGSHARK</b><span>Services</span><span>Gallery</span><span>Contact</span></div>
+        <div class="body">
+          <p class="eyebrow">SYDNEY'S PREMIER</p>
+          <h3>Luxury Bathroom<br>Renovations</h3>
+          <div class="gold"></div>
+          <span class="btn">GET A FREE QUOTE</span>
+          <p class="badges">★★★★★ &nbsp;·&nbsp; XX+ YEARS &nbsp;·&nbsp; AWARD WINNING</p>
+        </div>
+      </div>
+      <div class="cap">
+        <b>B 对照</b><strong>深色奢华</strong>
+        <p><span>第一眼：</span>贵气，但和前两页多数同行是同一个样子。</p>
+        <p><span>保留原因：</span>第一版里你觉得唯一有高端感的一版，留作高端感的参照。</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="frame c">
+        <div class="nav"><b>BIGSHARK</b><span>How it works</span><span>Projects</span><span>Contact</span></div>
+        <div class="body">
+          <div class="copy">
+            <h3>One list. Quoted, built and checked against it.</h3>
+            <p>You get a written scope before any work starts. At handover we tick it off together.</p>
+            <span class="btn">Book a site visit</span>
+            <div class="steps"><span>1 Enquire</span><span>2 Visit</span><span>3 Scope list</span><span>4 Build</span><span>5 Sign-off</span></div>
+          </div>
+          <div class="card">
+            <strong>Your scope list</strong>
+            <div><i>✓</i>Demolition and disposal</div>
+            <div><i>✓</i>Waterproofing certificate</div>
+            <div><i>✓</i>Wall and floor tiling</div>
+            <div><i>✓</i>Plumbing fit-off</div>
+            <div><i>✓</i>Final clean and handover</div>
+          </div>
+        </div>
+      </div>
+      <div class="cap">
+        <b>C 否掉</b><strong>流程和清单为主</strong>
+        <p><span>第一眼：</span>清楚、友好，像一个软件产品的介绍页。</p>
+        <p><span>否掉原因：</span>这是我上一轮走偏的方向，它在解释怎么干活，不是在制造第一印象。清单可以放在页面下方。</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="frame d">
+        <div class="nav"><b>BIGSHARK</b><span>Packages</span><span>Projects</span><span>Call now</span></div>
+        <div class="body">
+          <div class="copy">
+            <span class="tag">LIMITED SPOTS THIS MONTH</span>
+            <h3>Complete bathroom renovations from <span>$XX,XXX</span></h3>
+            <ul><li>Fixed price</li><li>X-year warranty</li><li>On-time guarantee</li></ul>
+          </div>
+          <div class="form"><strong>Get your free quote</strong><i></i><i></i><i></i><b>Send</b></div>
+        </div>
+      </div>
+      <div class="cap">
+        <b>D 否掉</b><strong>价格和承诺促销型</strong>
+        <p><span>第一眼：</span>直接、有紧迫感，转化导向。</p>
+        <p><span>否掉原因：</span>Monument 和 5 Star 已经这么做，他们能写"1,000+ 个房间"，一个人拼不过这种数字，也显不出他会盖房子。</p>
+      </div>
+    </div>
+  </div>
+  </section>
+</div>
+
+<script>
+  // the divider follows the slider; without script the frame still shows the static half-and-half state
+  document.querySelectorAll('.h4 input').forEach(function (r) {
+    r.addEventListener('input', function () { r.closest('.h4').style.setProperty('--split', r.value + '%'); });
+  });
+</script>
