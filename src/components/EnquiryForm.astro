@@ -1,0 +1,75 @@
+---
+// The only form on the site. A plain HTML post: it works without script and the function redirects to /thanks/.
+import { houseTypes, services } from '../data/site.ts';
+import { PHOTO_MAX } from '../lib/photos.ts';
+---
+<section id="enquiry" class="mx-auto mt-24 max-w-6xl px-5">
+  <div class="lead-rule">
+    <h2 class="text-3xl">Ask about your bathroom</h2>
+    <p class="mt-2 max-w-xl text-soft">Tell me the suburb, the kind of home and what you want done. I call back within one working day.</p>
+  </div>
+  <form method="post" action="/api/enquiry" enctype="multipart/form-data" class="mt-8 grid max-w-2xl gap-4 sm:grid-cols-2">
+    <label class="grid gap-1 text-sm">Name<input name="name" required maxlength="100" autocomplete="name" class="field" /></label>
+    <label class="grid gap-1 text-sm">Phone<input name="phone" type="tel" required maxlength="30" autocomplete="tel" class="field" /></label>
+    <label class="grid gap-1 text-sm">Email<input name="email" type="email" maxlength="200" autocomplete="email" class="field" /></label>
+    <label class="grid gap-1 text-sm">Suburb<input name="suburb" required maxlength="80" autocomplete="address-level2" class="field" /></label>
+    <label class="grid gap-1 text-sm sm:col-span-2">Type of home
+      <select name="houseType" class="field">
+        <option value="">Choose one</option>
+        {houseTypes.map((t) => <option>{t}</option>)}
+      </select>
+    </label>
+    <fieldset class="grid gap-2 text-sm sm:col-span-2">
+      <legend class="mb-2">What do you need? <span class="text-soft">Tick all that apply.</span></legend>
+      <div class="grid gap-2 sm:grid-cols-2">
+        {services.map((s) => (
+          <label class="flex cursor-pointer items-center gap-3 border border-rule px-3 py-2.5 has-[:checked]:border-brass">
+            <input type="checkbox" name="service" value={s.id} class="size-4 accent-brass" />{s.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <label class="grid gap-1 text-sm sm:col-span-2">Anything else I should know?<textarea name="message" rows="4" maxlength="2000" class="field"></textarea></label>
+    <div class="grid gap-2 text-sm sm:col-span-2">
+      <span>Photos of the room <span class="text-soft">Optional. Up to {PHOTO_MAX.count}, {PHOTO_MAX.totalMB} MB in total.</span></span>
+      <label class="drop flex cursor-pointer items-center gap-4 border border-dashed border-rule px-4 py-5 hover:border-brass">
+        <svg class="size-8 shrink-0 text-brass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M13 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8" />
+          <path d="m3 17 5-5 4 4 2-2 7 7" />
+          <circle cx="8.5" cy="8.5" r="1.5" />
+          <path d="M19 9V2m-3 3 3-3 3 3" />
+        </svg>
+        <span><span class="block text-base">Add photos</span><span class="text-soft">Choose from your phone or computer</span></span>
+        <input id="photos" name="photos" type="file" accept="image/*" multiple class="sr-only" />
+      </label>
+      <ul id="photo-list" class="flex flex-wrap gap-2" aria-live="polite"></ul>
+      <p id="photo-error" class="text-brass" hidden></p>
+    </div>
+    <!-- Honeypot: people never see or fill this; bots do. -->
+    <label class="hidden" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off" /></label>
+    <button class="justify-self-start rounded-sm bg-brass px-5 py-3 font-semibold text-ground sm:col-span-2">Send enquiry</button>
+  </form>
+</section>
+
+<script>
+  // Thumbnails and an early warning only. Without script the photos still upload, and the function checks them again.
+  import { checkPhotos } from '../lib/photos.ts';
+  const input = document.getElementById('photos') as HTMLInputElement | null;
+  input?.addEventListener('change', () => {
+    const files = [...(input.files ?? [])];
+    document.getElementById('photo-list')!.replaceChildren(...files.map((f) => {
+      const li = document.createElement('li');
+      const img = Object.assign(document.createElement('img'), { src: URL.createObjectURL(f), alt: f.name, className: 'size-16 object-cover border border-rule' });
+      li.append(img);
+      return li;
+    }));
+    const error = document.getElementById('photo-error')!;
+    error.textContent = checkPhotos(files) ?? '';
+    error.hidden = !error.textContent;
+  });
+</script>
+
+<style>
+  .drop:has(input:focus-visible) { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+  .field { background: var(--color-panel); border: 1px solid var(--color-rule); border-radius: 2px; padding: .6rem .75rem; color: var(--color-ink); font: inherit; }
+</style>

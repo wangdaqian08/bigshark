@@ -28,3 +28,11 @@ research/serp/raw/
 research/audit/raw/
 .DS_Store
 research/lowend/raw/
+
+# Site build
+node_modules/
+dist/
+.astro/
+.wrangler/
+.idea/
+.claude/settings.local.json

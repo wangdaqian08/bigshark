@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site.ts';
+---
+<Base title={`Enquiry received | ${site.brand}`} description="Your enquiry has been sent.">
+  <section class="mx-auto max-w-6xl px-5 pt-12">
+    <div class="lead-rule">
+      <h1 class="text-4xl sm:text-5xl">Got it</h1>
+      <p class="mt-4 max-w-2xl text-soft">Your enquiry is with {site.builder}.</p>
+    </div>
+    <ol class="mt-8 grid max-w-2xl gap-3">
+      <li>1. I call you within one working day.</li>
+      <li>2. If you did not attach photos, you can send them to {site.email} or {site.phone}.</li>
+      <li>3. If the job suits us both, we book a site visit.</li>
+    </ol>
+    <p class="mt-8"><a href="/" class="text-brass underline">Back to the home page</a></p>
+  </section>
+</Base>
