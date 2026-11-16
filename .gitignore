@@ -35,3 +35,4 @@ dist/
 .astro/
 .wrangler/
 .idea/
+.claude/settings.local.json
