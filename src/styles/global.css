@@ -27,3 +27,39 @@ h1, h2, h3 { font-family: var(--font-serif); font-weight: 400; text-wrap: balanc
 .lead-rule { border-left: 2px solid var(--color-brass); padding-left: 1.25rem; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* ---------- Drawing-paper style ----------
+   The same site on a drawing sheet: paper, a faint blue grid, ink text, blueprint-blue lines in place of brass.
+   Switched with the style buttons (StyleSwitcher) while the look is being chosen. */
+html[data-style="paper"] {
+  --color-ground: #f3f1ea;
+  --color-panel: #fbfaf6;
+  --color-rule: #c9c5b9;
+  --color-ink: #16191d;
+  --color-soft: #5b6066;
+  --color-brass: #1c46d6;
+  --grid: color-mix(in srgb, #1c46d6 6%, transparent);
+  --grid-major: color-mix(in srgb, #1c46d6 12%, transparent);
+  color-scheme: light;
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+}
+/* The section lead-in becomes a dimension line: a thin rule with end ticks. */
+html[data-style="paper"] .lead-rule { position: relative; border-left-width: 1px; }
+html[data-style="paper"] .lead-rule::before,
+html[data-style="paper"] .lead-rule::after { content: ""; position: absolute; left: -6px; width: 11px; height: 1px; background: var(--color-brass); }
+html[data-style="paper"] .lead-rule::before { top: 0; }
+html[data-style="paper"] .lead-rule::after { bottom: 0; }
+/* Between sections, a dimension line |——| halfway through the gap. */
+html[data-style="paper"] main > section.mt-24 { position: relative; }
+html[data-style="paper"] main > section.mt-24::before {
+  content: ""; position: absolute; top: -3rem; left: 1.25rem; right: 1.25rem; height: 9px;
+  border-inline: 1px solid var(--color-rule);
+  background: linear-gradient(var(--color-rule), var(--color-rule)) center / 100% 1px no-repeat;
+}
+/* The traced drawing is light lines for the dark ground; on paper it is drawn in ink. */
+html[data-style="paper"] .drawing { filter: brightness(0); opacity: .82; }

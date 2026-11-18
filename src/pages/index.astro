@@ -27,7 +27,7 @@ const steps = [
       <a href="#enquiry" class="mt-7 inline-block rounded-sm bg-brass px-5 py-3 font-semibold text-ground">Ask about your bathroom</a>
     </div>
     <Split label="Drag the line: drawing on the left, the finished bathroom on the right" left="Drawn" right="Built">
-      <Image slot="left" src={drawing} alt="Line drawing of the same bathroom" widths={[480, 800, 1320]} sizes={heroSizes} loading="eager" />
+      <Image slot="left" src={drawing} alt="Line drawing of the same bathroom" class="drawing" widths={[480, 800, 1320]} sizes={heroSizes} loading="eager" />
       <Image slot="right" src={photo} alt="[Stand-in photo] A finished bathroom with a walk-in shower" widths={[480, 800, 1024]} sizes={heroSizes} loading="eager" fetchpriority="high" />
     </Split>
   </section>
