@@ -7,10 +7,20 @@
   --color-ink: #f2efe8;
   --color-soft: #a3a8af;
   --color-brass: #d2a85e;
+  --font-figures: 'Fraunces', Georgia, serif; /* prices only: lining figures, all one height */
   --font-serif: Georgia, 'Times New Roman', 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', serif;
   --font-sans:
     -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'PingFang SC', 'Hiragino Sans GB',
     'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+}
+
+/* Fraunces 144pt 500, cut down to digits and $ + – , . k - (2.7 KB). OFL licence. design/price-tiers.html, option A. */
+@font-face {
+  font-family: 'Fraunces';
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/fraunces-figures.woff2') format('woff2');
+  unicode-range: U+24, U+2B-2E, U+30-39, U+6B, U+2013;
 }
 
 html {

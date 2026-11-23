@@ -219,15 +219,15 @@
     "h1": "Bathroom renovations",
     "intro": "Full bathroom renovations in houses, terraces and homes built before 1950. Prices include GST and are a guide until I have seen the room.",
     "tiers": [
-      ["Full renovation", "From $20–30k", "Stripped back, re-waterproofed and re-tiled. About four weeks."],
+      ["Full renovation", "From *$20–30k*", "Stripped back, re-waterproofed and re-tiled. About four weeks."],
       [
         "Moving the toilet, shower or drains",
-        "+ about $3k",
+        "about *+$3k*",
         "When everything is coming out anyway, moving pipes adds little."
       ],
       [
         "Just new tiles?",
-        "Same as full",
+        "From *$20–30k*",
         "Once the tiles come off, the waterproofing has to be redone, so it becomes a full renovation."
       ]
     ],

@@ -21,7 +21,17 @@ const c = text(lang).bathrooms
       {c.tiers.map(([name, price, text]) => (
         <div class="border-t border-rule pt-4">
           <p class="text-lg">{name}</p>
-          <p class="font-serif text-3xl text-brass">{price}</p>
+          <p class="mt-0.5 flex items-baseline gap-1.5 whitespace-nowrap text-brass">
+            {price
+              .split('*')
+              .map((part, i) =>
+                i % 2 ? (
+                  <span class="font-figures text-[40px] leading-tight lining-nums tabular-nums">{part}</span>
+                ) : (
+                  part.trim() && <span class="text-[15px] tracking-wide">{part.trim()}</span>
+                ),
+              )}
+          </p>
           <p class="mt-1 text-soft">{text}</p>
         </div>
       ))}
@@ -31,15 +41,15 @@ const c = text(lang).bathrooms
   <section class="mx-auto mt-24 max-w-6xl px-5">
     <h2 class="lead-rule text-3xl">{c.layersTitle}</h2>
     <div class="layers mt-8 grid items-start gap-10 lg:grid-cols-2">
-      <svg viewBox="0 0 400 250" role="img" aria-label={c.layersLabel}>
-        <rect class="l1" x="20" y="190" width="360" height="40" />
-        <rect class="l2" x="20" y="176" width="360" height="12" />
-        <path class="l3" d="M20 174H380V150L20 166Z" />
-        <path class="l4" d="M20 164L380 148V140L20 156Z" />
-        <path class="l5" d="M20 154L380 138V122L20 138Z" />
+      <svg viewBox="10 112 380 128" role="img" aria-label={c.layersLabel}>
+        <rect class="l1" data-layer="1" x="20" y="190" width="360" height="40" />
+        <rect class="l2" data-layer="2" x="20" y="176" width="360" height="12" />
+        <path class="l3" data-layer="3" d="M20 174H380V150L20 166Z" />
+        <path class="l4" data-layer="4" d="M20 164L380 148V140L20 156Z" />
+        <path class="l5" data-layer="5" d="M20 154L380 138V122L20 138Z" />
         <path class="ticks" d="M110 151V135M200 147V131M290 143V127" />
       </svg>
-      <ol class="grid gap-4">
+      <ol class="grid gap-2">
         {c.layers.map(([title, text], i) => (
           <li>
             <label class="flex cursor-pointer items-baseline gap-3 text-lg">
@@ -95,13 +105,63 @@ const c = text(lang).bathrooms
   <EnquiryForm />
 </Base>
 
+<script>
+  // design/layers.html. The radios hold the state, so without this script a click still works.
+  // Mouse: the band or line of text under the pointer is chosen. Phone width: the line of text
+  // that has scrolled to just under the pinned drawing is chosen.
+  const box = document.querySelector<HTMLElement>('.layers')
+  if (box) {
+    const pick = (n: string) => {
+      const r = box.querySelector<HTMLInputElement>(`input[value="${n}"]`)
+      if (r && !r.checked) r.checked = true
+    }
+    box.addEventListener('pointerover', (e) => {
+      if (e.pointerType !== 'mouse') return
+      const t = e.target as Element
+      const band = t.closest<SVGElement>('[data-layer]')
+      const li = t.closest('li')
+      if (band) pick(band.dataset.layer!)
+      else if (li) pick(li.querySelector('input')!.value)
+    })
+    box.addEventListener('click', (e) => {
+      const band = (e.target as Element).closest<SVGElement>('[data-layer]')
+      if (band) pick(band.dataset.layer!)
+    })
+    const narrow = matchMedia('(max-width: 1023px)')
+    const svg = box.querySelector('svg')!
+    const items = [...box.querySelectorAll('li')]
+    let queued = false
+    const onScroll = () => {
+      queued = false
+      if (!narrow.matches) return
+      const line = svg.getBoundingClientRect().bottom + 64
+      let n = 1
+      items.forEach((li, i) => {
+        if (li.getBoundingClientRect().top <= line) n = i + 1
+      })
+      pick(String(n))
+    }
+    addEventListener(
+      'scroll',
+      () => {
+        if (!queued) {
+          queued = true
+          requestAnimationFrame(onScroll)
+        }
+      },
+      { passive: true },
+    )
+  }
+</script>
+
 <style>
-  /* Every layer and its text is always in the page; choosing one only brings its band forward in the drawing. */
+  /* Every layer and its text is always in the page; the chosen layer lights up its band and its text together. */
   .layers svg :is(rect, path) {
     fill: var(--color-rule);
     stroke: var(--color-soft);
     stroke-width: 1;
     opacity: 0.45;
+    cursor: pointer;
     transition:
       opacity 0.2s,
       fill 0.2s;
@@ -110,6 +170,28 @@ const c = text(lang).bathrooms
     fill: none;
     stroke: var(--color-ground);
     opacity: 1;
+    pointer-events: none;
+  }
+  .layers li {
+    border-left: 2px solid transparent;
+    padding: 8px 0 8px 14px;
+    opacity: 0.55;
+    transition:
+      border-color 0.2s,
+      opacity 0.2s;
+  }
+  .layers label {
+    transition: color 0.2s;
+  }
+  .layers li:has(input:checked) {
+    opacity: 1;
+    border-left-color: var(--color-brass);
+  }
+  .layers li:has(input:checked) label {
+    color: var(--color-brass);
+  }
+  .layers li:has(input:checked) p {
+    color: var(--color-ink);
   }
   .layers:has(input[value='1']:checked) .l1,
   .layers:has(input[value='2']:checked) .l2,
@@ -118,5 +200,24 @@ const c = text(lang).bathrooms
   .layers:has(input[value='5']:checked) .l5 {
     fill: var(--color-brass);
     opacity: 1;
+  }
+  /* Phone and tablet: the drawing stays at the top while the text scrolls under it. */
+  @media (max-width: 1023px) {
+    .layers svg {
+      position: sticky;
+      top: env(safe-area-inset-top, 0px);
+      z-index: 1;
+      background: var(--color-ground);
+      padding-block: 12px;
+      border-bottom: 1px solid var(--color-rule);
+    }
+    .layers li {
+      padding-block: 20px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .layers * {
+      transition: none;
+    }
   }
 </style>
