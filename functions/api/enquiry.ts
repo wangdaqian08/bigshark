@@ -2,6 +2,8 @@
 import { parseEnquiry, jobSize } from '../../src/lib/enquiry.ts'
 import { services } from '../../src/data/site.ts'
 import { checkPhotos } from '../../src/lib/photos.ts'
+import { pick } from '../../src/lib/text.ts'
+import errors from '../../src/text/errors.ts'
 
 interface Env {
   RESEND_API_KEY?: string // secret
@@ -23,11 +25,12 @@ const safeName = (name: string, i: number) =>
 export const onRequestPost = async ({ request, env }: { request: Request; env: Env }) => {
   const form = await request.formData()
   const zh = form.get('lang') === 'zh' // the hidden field on Chinese pages
+  const t = pick(zh ? 'zh' : 'en', errors.reply)
   const sorry = (message: string, status: number) =>
-    new Response(
-      `${message}\n\n${zh ? '请返回重试，或直接打电话。' : 'Please go back and try again, or call instead.'}`,
-      { status, headers: { 'content-type': 'text/plain; charset=utf-8' } },
-    )
+    new Response(`${message}\n\n${t.retry}`, {
+      status,
+      headers: { 'content-type': 'text/plain; charset=utf-8' },
+    })
   const parsed = parseEnquiry({ ...Object.fromEntries(form), services: form.getAll('service') }) // fromEntries keeps only one ticked box
   if (!parsed.ok) return sorry(parsed.error, 400)
   // An empty file input still sends one nameless, empty file.
@@ -39,14 +42,13 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   if (parsed.spam || env.ENQUIRY_DEMO === '1') return thanks // bots get the same answer as people
 
   // Never say "sent" when nothing was sent: an unconfigured site must fail loudly, not lose enquiries.
-  if (!env.RESEND_API_KEY || !env.ENQUIRY_TO || !env.ENQUIRY_FROM)
-    return sorry(zh ? '咨询表单尚未设置好。' : 'The enquiry form is not set up yet.', 503)
+  if (!env.RESEND_API_KEY || !env.ENQUIRY_TO || !env.ENQUIRY_FROM) return sorry(t.notSetUp, 503)
 
   const e = parsed.value
   // The subject starts with the largest job ticked, so small jobs can be sorted or filtered in his inbox.
   const size = jobSize(e.services)
   const tag = size ? `[${size[0].toUpperCase()}${size.slice(1)} job]` : '[Job not stated]'
-  const ticked = services.filter((s) => e.services.includes(s.id)).map((s) => `  - ${s.label} (${s.size})`)
+  const ticked = services.filter((s) => e.services.includes(s.id)).map((s) => `  - ${s.label.en} (${s.size})`)
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
@@ -75,5 +77,5 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
       ),
     }),
   })
-  return res.ok ? thanks : sorry(zh ? '咨询没能发送出去。' : 'Your enquiry could not be sent.', 502)
+  return res.ok ? thanks : sorry(t.notSent, 502)
 }

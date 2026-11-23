@@ -2,6 +2,8 @@
 import '../styles/global.css'
 import { site, nav, areas, areaPath } from '../data/site.ts'
 import { langOf, pathIn, LANG_COOKIE } from '../lib/i18n.ts'
+import { pick } from '../lib/text.ts'
+import text from '../text/layout.ts'
 import StyleSwitcher from '../components/StyleSwitcher.astro'
 
 interface Props {
@@ -14,16 +16,9 @@ const lang = langOf(path)
 const zh = lang === 'zh'
 const canonical = new URL(path, Astro.site)
 const href = (p: string) => pathIn(lang, p)
-const t = zh
-  ? { cta: '咨询浴室翻新', licence: '牌照', contact: '联系方式', areasIn: '浴室翻新地区', langs: '语言' }
-  : {
-      cta: 'Ask about your bathroom',
-      licence: 'Licence',
-      contact: 'Contact',
-      areasIn: 'Bathroom renovations in',
-      langs: 'Language',
-    }
-const facts = zh ? { ...site, ...site.zh } : site
+const t = pick(lang, text)
+const { tagline, insurance, channels, languages } = site
+const facts = pick(lang, { tagline, insurance, channels, languages })
 ---
 
 <!doctype html>
@@ -59,17 +54,17 @@ const facts = zh ? { ...site, ...site.zh } : site
           <span class="block text-[.7rem] uppercase tracking-[.14em] text-soft">{facts.tagline}</span>
         </a>
         <nav
-          aria-label={zh ? '主导航' : 'Main'}
+          aria-label={t.mainNav}
           class="flex flex-wrap gap-x-6 gap-y-2 text-sm max-sm:order-2 max-sm:w-full"
         >
           {nav.map((n) => (
             <a href={href(n.href)} class="hover:text-brass">
-              {zh ? n.zh : n.label}
+              {n.label[lang]}
             </a>
           ))}
         </nav>
         {/* Language switch, option B of design/lang-switch.html. On a phone it sits beside the brand. */}
-        <div class="lang-switch" role="group" aria-label={t.langs}>
+        <div class="lang-switch" role="group" aria-label={t.languages}>
           <a
             href={pathIn('en', path)}
             hreflang="en"

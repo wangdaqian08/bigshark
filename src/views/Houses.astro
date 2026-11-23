@@ -1,82 +1,16 @@
 ---
 import Base from '../layouts/Base.astro'
 import EnquiryForm from '../components/EnquiryForm.astro'
-import { site } from '../data/site.ts'
 import { langOf, pathIn } from '../lib/i18n.ts'
+import { pick, fill } from '../lib/text.ts'
+import text from '../text/houses.ts'
 
 const zh = langOf(Astro.url.pathname) === 'zh'
 const href = (p: string) => pathIn(zh ? 'zh' : 'en', p)
 
 // Curves are one of his strengths (questionnaire); the stage wording is general practice, to be checked with him.
-const en = {
-  title: `Design, approvals and whole houses | ${site.brand}`,
-  description:
-    'The same licensed builder designs, gets the approvals and builds whole houses. See how a curve is set out and built, and a completed home in Ryde.',
-  h1: 'One person draws it, gets it approved and builds it',
-  intro: [
-    'When I manage the whole project I work out the design with the designer myself, and keep improving the drawings during the build. Nothing gets lost between designer, certifier and builder, and problems are fixed on paper before they cost money on site.',
-    'If you only need a builder, bring your own drawings, or I can introduce a designer I have worked with for years.',
-  ],
-  curveTitle: 'How a curve gets built',
-  curveLabel: 'A curved ceiling shown in three stages: set out, framed and finished',
-  stages: [
-    ['Set out', 'The curve is marked from one centre point before anything is cut.'],
-    ['Frame', 'Ribs cut to that line hold the curve true along its whole length.'],
-    ['Finish', 'The lining follows the ribs, so the finished surface has no flat spots.'],
-  ],
-  stagePhoto: (s: string) => `${s} photo`,
-  rydeTitle: 'A whole house in Ryde',
-  ryde: 'A knock-down rebuild. I managed the design, approvals, construction and interior design. In 2026 it sold for a record price for the suburb.',
-  rydePhoto: 'Interior or detail photo',
-  approvalsTitle: 'Approvals I handle',
-  approvals: [
-    'Complying Development Certificate (CDC)',
-    'Development Application (DA)',
-    'CDC and DA modifications',
-    'Construction Certificate',
-    'Occupation Certificate',
-    'Heritage conservation areas',
-  ],
-  handsTitle: 'The same hands on your bathroom',
-  hands:
-    'The setting-out that builds a house builds your bathroom: the same curves, the same waterproofing, the same eye for keeping the budget under control.',
-  handsLink: 'How a bathroom renovation works',
-}
-const c: typeof en = zh
-  ? {
-      title: `设计、审批和整屋建造 | ${site.brandZh}`,
-      description:
-        '同一位持牌建筑商负责设计、审批和整栋房屋的建造。看看弧线是怎么放线和施工的，以及 Ryde 一栋已完工的房子。',
-      h1: '一个人画图、报批、施工',
-      intro: [
-        '由我管理整个项目时，我会亲自和设计师一起确定设计，并在施工过程中不断完善图纸。设计师、认证师和建筑商之间不会有信息丢失，问题在图纸上就解决，不会到了工地才花冤枉钱。',
-        '如果你只需要建筑商，可以带上自己的图纸；也可以由我介绍合作多年的设计师。',
-      ],
-      curveTitle: '弧线是怎么做出来的',
-      curveLabel: '弧形天花板的三个阶段：放线、框架、完成面',
-      stages: [
-        ['放线', '下料之前，从一个圆心点把弧线画出来。'],
-        ['框架', '按这条线切出的龙骨，让整条弧线保持准确。'],
-        ['完成面', '面板顺着龙骨走，完成后的表面没有平点。'],
-      ],
-      stagePhoto: (s: string) => `${s}照片`,
-      rydeTitle: 'Ryde 的一整栋房子',
-      ryde: '推倒重建。设计、审批、施工和室内设计都由我管理。2026 年以该区创纪录的价格售出。',
-      rydePhoto: '室内或细节照片',
-      approvalsTitle: '我负责的审批',
-      approvals: [
-        '合规开发证书（CDC）',
-        '开发申请（DA）',
-        'CDC 和 DA 修改',
-        '施工证书（CC）',
-        '入住证书（OC）',
-        '遗产保护区',
-      ],
-      handsTitle: '同样的手艺，用在你的浴室',
-      hands: '建房子的放线功夫，同样用在你的浴室：同样的弧线，同样的防水，同样把预算控制住的眼光。',
-      handsLink: '浴室翻新是怎么做的',
-    }
-  : en
+const lang = zh ? 'zh' : 'en'
+const c = pick(lang, text)
 ---
 
 <Base title={c.title} description={c.description}>
@@ -116,7 +50,7 @@ const c: typeof en = zh
     </div>
     <div class="mt-8 grid grid-cols-3 gap-4">
       {c.stages.map(([title]) => (
-        <div class="mock aspect-[4/3]">{c.stagePhoto(title)}</div>
+        <div class="mock aspect-[4/3]">{fill(c.stagePhoto, { stage: title })}</div>
       ))}
     </div>
   </section>

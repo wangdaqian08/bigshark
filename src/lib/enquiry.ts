@@ -1,5 +1,7 @@
 // Validation for the enquiry form. Kept free of platform code so it can be tested with `npm test`.
 import { houseTypes, services, type JobSize } from '../data/site.ts'
+import { pick } from './text.ts'
+import errors from '../text/errors.ts'
 
 export interface Enquiry {
   name: string
@@ -11,26 +13,6 @@ export interface Enquiry {
   message: string
 }
 export type Parsed = { ok: true; spam: boolean; value: Enquiry } | { ok: false; error: string }
-
-// Errors in the language of the page that sent the form (its hidden `lang` field).
-const errors = {
-  en: {
-    name: 'Please give your name.',
-    phone: 'Please give a phone number.',
-    email: 'That email address does not look right.',
-    suburb: 'Please give your suburb.',
-    houseType: 'Please choose a type of home from the list.',
-    services: 'Please choose services from the list.',
-  },
-  zh: {
-    name: '请填写姓名。',
-    phone: '请填写电话号码。',
-    email: '邮箱地址格式不对。',
-    suburb: '请填写所在区（suburb）。',
-    houseType: '请从列表中选择房屋类型。',
-    services: '请从列表中选择服务项目。',
-  },
-}
 
 // Single-line fields end up in the email subject and headers, so line breaks and control characters are removed.
 const line = (v: unknown, max: number) =>
@@ -54,12 +36,14 @@ export function parseEnquiry(input: Record<string, unknown>): Parsed {
       .trim()
       .slice(0, 2000),
   }
-  const e = errors[input.lang === 'zh' ? 'zh' : 'en']
+  // Errors in the language of the page that sent the form (its hidden `lang` field).
+  const e = pick(input.lang === 'zh' ? 'zh' : 'en', errors.form)
   if (!value.name) return { ok: false, error: e.name }
   if (!/\d{6,}/.test(value.phone.replace(/\D/g, ''))) return { ok: false, error: e.phone }
   if (value.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.email)) return { ok: false, error: e.email }
   if (!value.suburb) return { ok: false, error: e.suburb }
-  if (value.houseType && !houseTypes.includes(value.houseType)) return { ok: false, error: e.houseType }
+  if (value.houseType && !houseTypes.some((h) => h.value === value.houseType))
+    return { ok: false, error: e.houseType }
   if (new Set(ticked).size > value.services.length) return { ok: false, error: e.services }
   return { ok: true, spam: line(input.company, 10) !== '', value }
 }

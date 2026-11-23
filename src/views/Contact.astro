@@ -3,39 +3,16 @@ import Base from '../layouts/Base.astro'
 import EnquiryForm from '../components/EnquiryForm.astro'
 import { site, areas, areaPath } from '../data/site.ts'
 import { langOf, pathIn } from '../lib/i18n.ts'
+import { pick } from '../lib/text.ts'
+import text from '../text/contact.ts'
 
 const zh = langOf(Astro.url.pathname) === 'zh'
 const href = (p: string) => pathIn(zh ? 'zh' : 'en', p)
-const facts = zh ? { ...site, ...site.zh } : site
 
-const en = {
-  title: `Contact | ${site.brand}`,
-  description: `Ask ${site.builder} about a bathroom renovation in Sydney. Call, text, WeChat or WhatsApp ${site.phone}. A call back within one working day.`,
-  h1: 'Contact',
-  intro: `You deal with ${site.builder} from the first call to the last tile.`,
-  phone: 'Phone',
-  when: 'When',
-  callBack: 'Call back within one working day',
-  language: 'Language',
-  licence: 'Licence',
-  areas:
-    'Working across the Ryde, Ku-ring-gai, Inner West and City of Sydney council areas, up to about an hour from home. Area pages: ',
-}
-const c: typeof en = zh
-  ? {
-      title: `联系我 | ${site.brandZh}`,
-      description: `悉尼浴室翻新，直接联系 ${site.builder}。电话、短信、微信或 WhatsApp：${site.phone}。一个工作日内回电。`,
-      h1: '联系我',
-      intro: `从第一通电话到最后一块瓷砖，都是 ${site.builder} 本人和你对接。`,
-      phone: '电话',
-      when: '时间',
-      callBack: '一个工作日内回电',
-      language: '语言',
-      licence: '牌照',
-      areas:
-        '服务 Ryde、Ku-ring-gai、Inner West 和 City of Sydney 四个市政区，离我家大约一小时车程以内。各区页面：',
-    }
-  : en
+const lang = zh ? 'zh' : 'en'
+const c = pick(lang, text)
+const { channels, hours, languages, insurance } = site
+const facts = pick(lang, { channels, hours, languages, insurance })
 ---
 
 <Base title={c.title} description={c.description}>

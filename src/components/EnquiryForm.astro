@@ -1,49 +1,12 @@
 ---
 // The only form on the site. A plain HTML post: it works without script and the function redirects to /thanks/.
-import { houseTypes, houseTypesZh, services } from '../data/site.ts'
-import { PHOTO_MAX } from '../lib/photos.ts'
+import { houseTypes, services } from '../data/site.ts'
 import { langOf } from '../lib/i18n.ts'
+import { pick } from '../lib/text.ts'
+import text from '../text/form.ts'
 
 const lang = langOf(Astro.url.pathname)
-const zh = lang === 'zh'
-const t = zh
-  ? {
-      title: '咨询浴室翻新',
-      intro: '告诉我你在哪个区、房子类型和想做什么。我会在一个工作日内回电。',
-      name: '姓名',
-      phone: '电话',
-      email: '邮箱',
-      suburb: '所在区（Suburb）',
-      home: '房屋类型',
-      choose: '请选择',
-      need: '需要做什么？',
-      tick: '可多选。',
-      more: '还有什么需要我知道的吗？',
-      photos: '房间照片',
-      photosNote: `选填。最多 ${PHOTO_MAX.count} 张，总共不超过 ${PHOTO_MAX.totalMB} MB。`,
-      add: '添加照片',
-      from: '从手机或电脑中选择',
-      send: '发送咨询',
-    }
-  : {
-      title: 'Ask about your bathroom',
-      intro:
-        'Tell me the suburb, the kind of home and what you want done. I call back within one working day.',
-      name: 'Name',
-      phone: 'Phone',
-      email: 'Email',
-      suburb: 'Suburb',
-      home: 'Type of home',
-      choose: 'Choose one',
-      need: 'What do you need?',
-      tick: 'Tick all that apply.',
-      more: 'Anything else I should know?',
-      photos: 'Photos of the room',
-      photosNote: `Optional. Up to ${PHOTO_MAX.count}, ${PHOTO_MAX.totalMB} MB in total.`,
-      add: 'Add photos',
-      from: 'Choose from your phone or computer',
-      send: 'Send enquiry',
-    }
+const t = pick(lang, text)
 ---
 
 <section id="enquiry" class="mx-auto mt-24 max-w-6xl px-5">
@@ -80,7 +43,7 @@ const t = zh
       <select name="houseType" class="field">
         <option value="">{t.choose}</option>
         {houseTypes.map((h) => (
-          <option value={h}>{zh ? houseTypesZh[h] : h}</option>
+          <option value={h.value}>{h.label[lang]}</option>
         ))}
       </select>
     </label>
@@ -92,7 +55,7 @@ const t = zh
         {services.map((s) => (
           <label class="flex cursor-pointer items-center gap-3 border border-rule px-3 py-2.5 has-[:checked]:border-brass">
             <input type="checkbox" name="service" value={s.id} class="size-4 accent-brass" />
-            {zh ? s.zh : s.label}
+            {s.label[lang]}
           </label>
         ))}
       </div>
