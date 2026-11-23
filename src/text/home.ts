@@ -10,7 +10,7 @@ export default {
     en: 'Bathroom renovations in Sydney by a licensed builder and civil engineer who also builds whole houses. One person from drawing to handover.',
     zh: '悉尼浴室翻新，由一位同时建造整栋房屋的持牌建筑商和土木工程师负责。从图纸到交付，全程一人。',
   },
-  h1: { en: 'Builds whole houses. Renovates your bathroom.', zh: '能建整栋房子，也能翻新你的浴室。' },
+  h1: { en: 'Builds whole houses. Renovates bathrooms.', zh: '能建整栋房子，也能翻新你的浴室。' },
   byline: {
     en: `${site.builder} · Licensed builder · Licence ${site.licence}`,
     zh: `${site.builder} · 持牌建筑商 · 牌照号 ${site.licence}`,
