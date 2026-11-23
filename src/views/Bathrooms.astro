@@ -21,7 +21,17 @@ const c = text(lang).bathrooms
       {c.tiers.map(([name, price, text]) => (
         <div class="border-t border-rule pt-4">
           <p class="text-lg">{name}</p>
-          <p class="font-serif text-3xl text-brass">{price}</p>
+          <p class="mt-0.5 flex items-baseline gap-1.5 whitespace-nowrap text-brass">
+            {price
+              .split('*')
+              .map((part, i) =>
+                i % 2 ? (
+                  <span class="font-figures text-[40px] leading-tight lining-nums tabular-nums">{part}</span>
+                ) : (
+                  part.trim() && <span class="text-[15px] tracking-wide">{part.trim()}</span>
+                ),
+              )}
+          </p>
           <p class="mt-1 text-soft">{text}</p>
         </div>
       ))}
