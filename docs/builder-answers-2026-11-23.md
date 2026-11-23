@@ -2,6 +2,8 @@
 
 Source for the site content. Exported from `questionnaire/builder-questionnaire.html`, 52 of 52 answered. Kept verbatim.
 
+Clarified 2026-11-23: the site visit and quote are free. The $200 is for the detailed written list, issued only if the client wants to go ahead after the quote. It is not refunded, because the client keeps the list; it is taken off the job if he builds it.
+
 ```
 == 公司和牌照 ==
 [company_confirm] 我在 ABN 官网查到的公司信息对吗？ → 对
