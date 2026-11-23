@@ -45,8 +45,9 @@ expect 'different placeholders: stops' fail 'thanks.h1: placeholders differ' nod
 edit "$EN" '"Got it"' '""'
 expect 'empty text: stops' fail 'thanks.h1: empty, or not text' node scripts/i18n-lock.ts
 
+# Built into the temp folder, so a failed build never leaves dist/ (served by the local preview) half empty.
 edit "$PAGE" 'c\.h1' 'c.h11'
-expect 'page uses a key that does not exist: npm run build stops' fail 'Text key "en.thanks.h11" is not in src/locales/en.json' npm run build
+expect 'page uses a key that does not exist: the build stops' fail 'Text key "en.thanks.h11" is not in src/locales/en.json' npx astro build --outDir "$TMP/dist"
 
 edit "$EN" '"Got it"' '"Got it!"'
 expect 'one language changed, then confirmed: passes' pass - node scripts/i18n-lock.ts --confirm thanks.h1
