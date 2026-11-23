@@ -1,6 +1,6 @@
 ---
 // From first call to handover. No script: the worry filter is radios + :has(), the line is a scroll-driven animation, details are native.
-// Bracketed text is a draft to be confirmed by the builder.
+// Wording from the builder's answers, docs/builder-answers-2026-11-23.md.
 type Fear = 'price' | 'strip' | 'corner' | 'delay';
 
 const fears: { id: Fear; label: string }[] = [
@@ -13,27 +13,33 @@ const tagLabel: Record<Fear, string> = { price: 'Price', strip: 'Everything has 
 
 const phases: { name: string; steps: { title: string; text: string; meta?: string; fears: Fear[]; more: string; points: string[] }[] }[] = [
   { name: 'Before you sign', steps: [
-    { title: 'Enquiry and a call', text: 'Send the form or ring me. I call back within [one working day] to talk through the room, the home and a rough budget.',
+    { title: 'Enquiry and a call', text: 'Send the form, or call, text, WeChat or WhatsApp me. I call back within one working day to talk through the room, the home and a rough budget.',
       fears: [], more: 'What you get', points: ['A straight answer on whether the job suits me, before anyone visits.'] },
-    { title: 'Site visit and the written list', text: "I measure up, check the pipes and the existing waterproofing, and tell you what can stay. Then you get the list: what I will do, what I won't, what I promise, the price and the dates.",
-      meta: "$200 · deductible from the job · refunded in full if you don't go ahead", fears: ['price', 'strip', 'corner'],
-      more: 'What protects you', points: ['What can stay is written down as staying.', '[One price for everything on the list.]', 'The list is what we check at handover.'] },
+    { title: 'A free visit and a first price', text: 'For a renovation of an older home I come out once, free. I listen to what you want, suggest a few design ideas and give you a first price.',
+      fears: ['price', 'strip'], more: 'What you get', points: [
+        'Ideas that suit Australian homes and Australian costs. A lot of online videos are based on styles, labour and materials from overseas.',
+        'If the tiles come off, the waterproofing has to be redone too. I tell you that now, not halfway through.'] },
+    { title: 'The written list', text: "If you want to go ahead, I write it all down: what I will do, what I won't, what I promise, what might come up, the price and the dates.",
+      meta: "$200 · taken off the job if you go ahead · not refunded if you don't", fears: ['price', 'strip', 'corner'],
+      more: 'What protects you', points: ['One price for everything on the list.', 'Change your mind during the job and the price moves by the difference, up or down. No surprise mark-ups.', 'The list is what we check at handover.'] },
     { title: 'Contract and start date', text: 'A written contract with the list attached and a start date.',
       meta: 'Deposit no more than 10%', fears: ['price', 'delay'],
       more: 'What protects you', points: ['Over $20,000 you get five business days to change your mind.', 'Over $20,000 I take out Home Building Compensation cover before I start or ask for payment. It covers you if the builder dies, disappears or becomes insolvent.'] },
   ] },
   { name: 'During the work', steps: [
-    { title: 'Strip-out', text: 'The old room comes out. What is behind the tiles is photographed before anything is covered again.',
-      fears: ['price', 'strip'], more: 'If something turns up', points: ['You get photos and a written price for the extra work.', 'Nothing extra is done until you agree in writing.'] },
-    { title: 'Built layer by layer', text: 'Waterproofing, the fall, then tiles set out from one line so wall joints meet floor joints.',
-      meta: '[Photo update every week]', fears: ['corner', 'delay'],
-      more: 'What protects you', points: ['Waterproofing is checked before the first tile goes on. [How: flood test or certificate.]', 'If a date moves, you hear it from me, with the new date in writing.'] },
+    { title: 'Strip-out', text: 'The old room comes out. In an older home, asbestos, tired pipes or faulty wiring can turn up behind the walls.',
+      fears: ['price', 'strip'], more: 'If something turns up', points: ['I tell you first, with one or more ways to deal with it and a price for each.', 'You decide whether it is fixed, and how.'] },
+    { title: 'Built layer by layer', text: 'Waterproofing, the fall, then tiles. I never save on waterproofing.',
+      meta: 'A progress report at least once a week', fears: ['corner', 'delay'],
+      more: 'What protects you', points: [
+        'The waterproofing is flood tested before tiling. On jobs with council approval a certifier inspects it and a waterproofing certificate follows. On other jobs you can have the certificate when the work is finished.',
+        'If something like old framing pushes the date back, I tell you early and give you a new date.'] },
   ] },
   { name: 'Handover and after', steps: [
     { title: 'Walk-through against the list', text: 'We go through the list together, item by item. Anything not right is fixed and checked again before sign-off.',
-      meta: '[Final payment once the list is ticked]', fears: ['price', 'corner'], more: 'What you keep', points: ['The ticked list.', '[Waterproofing certificate and other documents.]'] },
-    { title: 'After handover', text: 'The work is covered by NSW statutory warranties. A contract cannot take them away.',
-      meta: '6 years major defects · 2 years everything else', fears: ['corner'], more: 'What else', points: ['[His own follow-up, for example a check after six months.]'] },
+      meta: 'Final payment once everything is checked', fears: ['price', 'corner'], more: 'What you keep', points: ['The ticked list.'] },
+    { title: 'After handover', text: 'The same warranty as a new house, whether or not the job needed council approval. A contract cannot take it away.',
+      meta: '6 years major defects · 2 years everything else', fears: ['corner'], more: 'And after that', points: ['I come back after three months to see how it is holding up.'] },
   ] },
 ];
 
@@ -84,7 +90,7 @@ let n = 0;
   .fears { position: sticky; top: 1.5rem; border: 0; padding: 0; margin: 0; min-width: 0; display: flex; flex-direction: column; gap: .75rem; }
   .fears legend { padding: 0; margin-bottom: .75rem; }
   .chips { display: flex; flex-direction: column; gap: .5rem; }
-  .chip { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; cursor: pointer; padding: .6rem .9rem; border: 1px solid var(--color-rule); border-radius: 2px; transition: border-color .2s, background .2s, color .2s; }
+  .chip { position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; cursor: pointer; padding: .6rem .9rem; border: 1px solid var(--color-rule); border-radius: 2px; transition: border-color .2s, background .2s, color .2s; }
   .chip small { color: var(--color-soft); font-size: .8rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   .chip:hover { border-color: var(--color-soft); }

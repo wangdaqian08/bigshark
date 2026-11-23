@@ -16,8 +16,7 @@ const spots = [[70, 196], [150, 150], [215, 118], [300, 100], [200, 40]];
   <section class="mx-auto max-w-6xl px-5 pt-12">
     <div class="lead-rule">
       <h1 class="text-4xl sm:text-5xl">Bathroom renovations in {area.name}</h1>
-      <p class="mt-4 max-w-2xl text-soft">[One or two sentences about {area.housing} in {area.name} and why their bathrooms are not straightforward.]</p>
-      {!area.confirmed && <p class="mt-4 text-brass">Skeleton only: this suburb has not been chosen yet.</p>}
+      <p class="mt-4 max-w-2xl text-soft">{site.builder} works on {area.housing} in {area.name}. Behind the tiles of an older home there is usually something that is not on any drawing. This is what turns up, and what I do about it.</p>
     </div>
   </section>
 
@@ -46,25 +45,13 @@ const spots = [[70, 196], [150, 150], [215, 118], [300, 100], [200, 40]];
   </section>
 
   <section class="mx-auto mt-24 max-w-6xl px-5">
-    <h2 class="lead-rule text-3xl">A bathroom in {area.name}</h2>
+    <h2 class="lead-rule text-3xl">A job in {area.name}</h2>
     <div class="mt-8 grid gap-10 lg:grid-cols-2">
       <div class="mock aspect-[16/10]">Photo of a real project in {area.name}</div>
       <div>
-        <p class="text-soft">[The project in three or four sentences: the home, the problem, what was done.]</p>
+        <p class="text-soft">{area.project ?? `[A job in ${area.name}: to come from Collin.]`}</p>
         <p class="mt-4"><a href="/projects/" class="text-brass underline">See all projects</a></p>
       </div>
-    </div>
-  </section>
-
-  <section class="mx-auto mt-24 max-w-6xl px-5">
-    <h2 class="lead-rule text-3xl">Questions people in {area.name} ask</h2>
-    <div class="mt-5 max-w-2xl">
-      {['[Local question 1]', '[Local question 2]', '[Local question 3]'].map((q) => (
-        <details class="border-b border-rule py-3">
-          <summary class="cursor-pointer text-lg">{q}</summary>
-          <p class="mt-2 text-soft">[His answer.]</p>
-        </details>
-      ))}
     </div>
   </section>
 

@@ -38,17 +38,17 @@ test('strips line breaks from single-line fields so they cannot inject email hea
 test('services: none, one or several, kept in list order; unknown ones rejected', () => {
   const none = parseEnquiry(good);
   assert.ok(none.ok && none.value.services.length === 0);
-  const one = parseEnquiry({ ...good, services: 'bath' });
-  assert.deepEqual(one.ok && one.value.services, ['bath']);
-  const many = parseEnquiry({ ...good, services: ['repair', 'full', 'full'] });
-  assert.deepEqual(many.ok && many.value.services, ['full', 'repair']);
+  const one = parseEnquiry({ ...good, services: 'move' });
+  assert.deepEqual(one.ok && one.value.services, ['move']);
+  const many = parseEnquiry({ ...good, services: ['lighting', 'full', 'full'] });
+  assert.deepEqual(many.ok && many.value.services, ['full', 'lighting']);
   assert.equal(parseEnquiry({ ...good, services: ['full', 'pool'] }).ok, false);
 });
 
 test('job size is the largest service ticked', () => {
-  assert.equal(jobSize(['repair', 'full']), 'large');
-  assert.equal(jobSize(['lighting', 'bath']), 'medium');
-  assert.equal(jobSize(['repair']), 'small');
+  assert.equal(jobSize(['lighting', 'full']), 'large');
+  assert.equal(jobSize(['lighting', 'move']), 'medium');
+  assert.equal(jobSize(['lighting']), 'small');
   assert.equal(jobSize([]), null);
 });
 
