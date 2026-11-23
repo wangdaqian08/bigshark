@@ -1,16 +1,28 @@
 // Validation for the enquiry form. Kept free of platform code so it can be tested with `npm test`.
-import { houseTypes, services, type JobSize } from '../data/site.ts';
+import { houseTypes, services, type JobSize } from '../data/site.ts'
 
-export interface Enquiry { name: string; phone: string; email: string; suburb: string; houseType: string; services: string[]; message: string }
-export type Parsed = { ok: true; spam: boolean; value: Enquiry } | { ok: false; error: string };
+export interface Enquiry {
+  name: string
+  phone: string
+  email: string
+  suburb: string
+  houseType: string
+  services: string[]
+  message: string
+}
+export type Parsed = { ok: true; spam: boolean; value: Enquiry } | { ok: false; error: string }
 
 // Single-line fields end up in the email subject and headers, so line breaks and control characters are removed.
-// eslint-disable-next-line no-control-regex -- matching control characters is the point
-const line = (v: unknown, max: number) => String(v ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, max);
+const line = (v: unknown, max: number) =>
+  String(v ?? '')
+    // eslint-disable-next-line no-control-regex -- matching control characters is the point
+    .replace(/[\u0000-\u001f\u007f]+/g, ' ')
+    .trim()
+    .slice(0, max)
 
 // `services` is every ticked box (FormData.getAll), so it can be missing, one string or several.
 export function parseEnquiry(input: Record<string, unknown>): Parsed {
-  const ticked = [input.services ?? []].flat().map((s) => line(s, 40));
+  const ticked = [input.services ?? []].flat().map((s) => line(s, 40))
   const value: Enquiry = {
     name: line(input.name, 100),
     phone: line(input.phone, 30),
@@ -18,19 +30,25 @@ export function parseEnquiry(input: Record<string, unknown>): Parsed {
     suburb: line(input.suburb, 80),
     houseType: line(input.houseType, 20),
     services: services.filter((s) => ticked.includes(s.id)).map((s) => s.id), // list order, no duplicates
-    message: String(input.message ?? '').trim().slice(0, 2000),
-  };
-  if (!value.name) return { ok: false, error: 'Please give your name.' };
-  if (!/\d{6,}/.test(value.phone.replace(/\D/g, ''))) return { ok: false, error: 'Please give a phone number.' };
-  if (value.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.email)) return { ok: false, error: 'That email address does not look right.' };
-  if (!value.suburb) return { ok: false, error: 'Please give your suburb.' };
-  if (value.houseType && !houseTypes.includes(value.houseType)) return { ok: false, error: 'Please choose a type of home from the list.' };
-  if (new Set(ticked).size > value.services.length) return { ok: false, error: 'Please choose services from the list.' };
-  return { ok: true, spam: line(input.company, 10) !== '', value };
+    message: String(input.message ?? '')
+      .trim()
+      .slice(0, 2000),
+  }
+  if (!value.name) return { ok: false, error: 'Please give your name.' }
+  if (!/\d{6,}/.test(value.phone.replace(/\D/g, '')))
+    return { ok: false, error: 'Please give a phone number.' }
+  if (value.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.email))
+    return { ok: false, error: 'That email address does not look right.' }
+  if (!value.suburb) return { ok: false, error: 'Please give your suburb.' }
+  if (value.houseType && !houseTypes.includes(value.houseType))
+    return { ok: false, error: 'Please choose a type of home from the list.' }
+  if (new Set(ticked).size > value.services.length)
+    return { ok: false, error: 'Please choose services from the list.' }
+  return { ok: true, spam: line(input.company, 10) !== '', value }
 }
 
 // The largest job ticked, so he can sort his inbox. Null when nothing was ticked.
 export function jobSize(ids: string[]): JobSize | null {
-  const sizes = services.filter((s) => ids.includes(s.id)).map((s) => s.size);
-  return (['large', 'medium', 'small'] as const).find((z) => sizes.includes(z)) ?? null;
+  const sizes = services.filter((s) => ids.includes(s.id)).map((s) => s.size)
+  return (['large', 'medium', 'small'] as const).find((z) => sizes.includes(z)) ?? null
 }

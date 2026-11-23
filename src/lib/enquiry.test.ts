@@ -1,58 +1,77 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
-import { parseEnquiry, jobSize } from './enquiry.ts';
-import { checkPhotos } from './photos.ts';
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { parseEnquiry, jobSize } from './enquiry.ts'
+import { checkPhotos } from './photos.ts'
 
 test('photos: up to 5 images, 25 MB in total', () => {
-  const mb = 1024 * 1024;
-  assert.equal(checkPhotos([]), null);
-  assert.equal(checkPhotos([{ type: 'image/jpeg', size: 4 * mb }, { type: 'image/heic', size: 3 * mb }]), null);
-  assert.match(checkPhotos(Array(6).fill({ type: 'image/png', size: mb }))!, /up to 5/);
-  assert.match(checkPhotos([{ type: 'application/pdf', size: mb }])!, /Only photos/);
-  assert.match(checkPhotos([{ type: 'image/jpeg', size: 20 * mb }, { type: 'image/jpeg', size: 6 * mb }])!, /25 MB/);
-});
+  const mb = 1024 * 1024
+  assert.equal(checkPhotos([]), null)
+  assert.equal(
+    checkPhotos([
+      { type: 'image/jpeg', size: 4 * mb },
+      { type: 'image/heic', size: 3 * mb },
+    ]),
+    null,
+  )
+  assert.match(checkPhotos(Array(6).fill({ type: 'image/png', size: mb }))!, /up to 5/)
+  assert.match(checkPhotos([{ type: 'application/pdf', size: mb }])!, /Only photos/)
+  assert.match(
+    checkPhotos([
+      { type: 'image/jpeg', size: 20 * mb },
+      { type: 'image/jpeg', size: 6 * mb },
+    ])!,
+    /25 MB/,
+  )
+})
 
-const good = { name: 'Sam Lee', phone: '0400 000 000', email: 'sam@example.com', suburb: 'Newtown', houseType: 'Terrace', message: 'New ensuite' };
+const good = {
+  name: 'Sam Lee',
+  phone: '0400 000 000',
+  email: 'sam@example.com',
+  suburb: 'Newtown',
+  houseType: 'Terrace',
+  message: 'New ensuite',
+}
 
 test('accepts a complete enquiry', () => {
-  const r = parseEnquiry(good);
-  assert.ok(r.ok && !r.spam);
-  assert.equal(r.ok && r.value.suburb, 'Newtown');
-});
+  const r = parseEnquiry(good)
+  assert.ok(r.ok && !r.spam)
+  assert.equal(r.ok && r.value.suburb, 'Newtown')
+})
 
 test('email is optional, phone is not', () => {
-  assert.ok(parseEnquiry({ ...good, email: '' }).ok);
-  assert.equal(parseEnquiry({ ...good, phone: '' }).ok, false);
-});
+  assert.ok(parseEnquiry({ ...good, email: '' }).ok)
+  assert.equal(parseEnquiry({ ...good, phone: '' }).ok, false)
+})
 
 test('rejects a bad email and an unknown home type', () => {
-  assert.equal(parseEnquiry({ ...good, email: 'not-an-email' }).ok, false);
-  assert.equal(parseEnquiry({ ...good, houseType: 'Castle' }).ok, false);
-});
+  assert.equal(parseEnquiry({ ...good, email: 'not-an-email' }).ok, false)
+  assert.equal(parseEnquiry({ ...good, houseType: 'Castle' }).ok, false)
+})
 
 test('strips line breaks from single-line fields so they cannot inject email headers', () => {
-  const r = parseEnquiry({ ...good, name: 'Sam\r\nBcc: x@example.com' });
-  assert.ok(r.ok && !/[\r\n]/.test(r.value.name));
-});
+  const r = parseEnquiry({ ...good, name: 'Sam\r\nBcc: x@example.com' })
+  assert.ok(r.ok && !/[\r\n]/.test(r.value.name))
+})
 
 test('services: none, one or several, kept in list order; unknown ones rejected', () => {
-  const none = parseEnquiry(good);
-  assert.ok(none.ok && none.value.services.length === 0);
-  const one = parseEnquiry({ ...good, services: 'move' });
-  assert.deepEqual(one.ok && one.value.services, ['move']);
-  const many = parseEnquiry({ ...good, services: ['lighting', 'full', 'full'] });
-  assert.deepEqual(many.ok && many.value.services, ['full', 'lighting']);
-  assert.equal(parseEnquiry({ ...good, services: ['full', 'pool'] }).ok, false);
-});
+  const none = parseEnquiry(good)
+  assert.ok(none.ok && none.value.services.length === 0)
+  const one = parseEnquiry({ ...good, services: 'move' })
+  assert.deepEqual(one.ok && one.value.services, ['move'])
+  const many = parseEnquiry({ ...good, services: ['lighting', 'full', 'full'] })
+  assert.deepEqual(many.ok && many.value.services, ['full', 'lighting'])
+  assert.equal(parseEnquiry({ ...good, services: ['full', 'pool'] }).ok, false)
+})
 
 test('job size is the largest service ticked', () => {
-  assert.equal(jobSize(['lighting', 'full']), 'large');
-  assert.equal(jobSize(['lighting', 'move']), 'medium');
-  assert.equal(jobSize(['lighting']), 'small');
-  assert.equal(jobSize([]), null);
-});
+  assert.equal(jobSize(['lighting', 'full']), 'large')
+  assert.equal(jobSize(['lighting', 'move']), 'medium')
+  assert.equal(jobSize(['lighting']), 'small')
+  assert.equal(jobSize([]), null)
+})
 
 test('a filled honeypot is flagged as spam', () => {
-  const r = parseEnquiry({ ...good, company: 'Acme' });
-  assert.ok(r.ok && r.spam);
-});
+  const r = parseEnquiry({ ...good, company: 'Acme' })
+  assert.ok(r.ok && r.spam)
+})

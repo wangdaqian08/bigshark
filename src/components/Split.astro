@@ -2,35 +2,115 @@
 // Two layers of the same view with a draggable brass line between them.
 // Used for drawing | photo on the home page and before | after on projects.
 // Without script it stays at the starting position, so nothing is hidden from readers or search engines.
-interface Props { label: string; left: string; right: string; start?: number; ratio?: string }
-const { label, left, right, start = 52, ratio = '16 / 10' } = Astro.props;
+interface Props {
+  label: string
+  left: string
+  right: string
+  start?: number
+  ratio?: string
+}
+const { label, left, right, start = 52, ratio = '16 / 10' } = Astro.props
 ---
+
 <div class="split" style={`--split:${start}%; aspect-ratio:${ratio}`}>
-  <div class="layer"><slot name="right" /></div>
-  <div class="layer over"><slot name="left" /></div>
+  <div class="layer">
+    <slot name="right" />
+  </div>
+  <div class="layer over">
+    <slot name="left" />
+  </div>
   <input type="range" min="8" max="92" value={start} aria-label={label} />
-  <div class="divider" aria-hidden="true"><span>‹›</span></div>
-  <span class="tag l" aria-hidden="true">{left}</span>
-  <span class="tag r" aria-hidden="true">{right}</span>
+  <div class="divider" aria-hidden="true">
+    <span>‹›</span>
+  </div>
+  <span class="tag l" aria-hidden="true">
+    {left}
+  </span>
+  <span class="tag r" aria-hidden="true">
+    {right}
+  </span>
 </div>
 
 <style>
-  .split { position: relative; overflow: hidden; background: var(--color-ground); }
-  .layer { position: absolute; inset: 0; }
-  .layer :global(> *) { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
-  .over { background: var(--color-ground); clip-path: inset(0 calc(100% - var(--split)) 0 0); }
-  input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
-  .divider { position: absolute; top: 0; bottom: 0; left: var(--split); width: 2px; margin-left: -1px; background: var(--color-brass); pointer-events: none; }
-  .divider span { position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: 2.2rem; height: 2.2rem; border-radius: 50%; display: grid; place-items: center;
-    background: var(--color-ground); border: 2px solid var(--color-brass); color: var(--color-brass); font-size: .9rem; }
-  input:focus-visible ~ .divider span { outline: 2px solid var(--color-ink); outline-offset: 2px; }
-  .tag { position: absolute; bottom: .75rem; font-size: .65rem; letter-spacing: .28em; text-transform: uppercase; pointer-events: none; text-shadow: 0 0 6px var(--color-ground); }
-  .tag.l { right: calc(100% - var(--split) + .9rem); }
-  .tag.r { left: calc(var(--split) + .9rem); }
+  .split {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-ground);
+  }
+  .layer {
+    position: absolute;
+    inset: 0;
+  }
+  .layer :global(> *) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    display: block;
+  }
+  .over {
+    background: var(--color-ground);
+    clip-path: inset(0 calc(100% - var(--split)) 0 0);
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+  }
+  .divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--split);
+    width: 2px;
+    margin-left: -1px;
+    background: var(--color-brass);
+    pointer-events: none;
+  }
+  .divider span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--color-ground);
+    border: 2px solid var(--color-brass);
+    color: var(--color-brass);
+    font-size: 0.9rem;
+  }
+  input:focus-visible ~ .divider span {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  .tag {
+    position: absolute;
+    bottom: 0.75rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    pointer-events: none;
+    text-shadow: 0 0 6px var(--color-ground);
+  }
+  .tag.l {
+    right: calc(100% - var(--split) + 0.9rem);
+  }
+  .tag.r {
+    left: calc(var(--split) + 0.9rem);
+  }
 </style>
 
 <script>
   for (const range of document.querySelectorAll<HTMLInputElement>('.split input')) {
-    range.addEventListener('input', () => range.parentElement!.style.setProperty('--split', `${range.value}%`));
+    range.addEventListener('input', () =>
+      range.parentElement!.style.setProperty('--split', `${range.value}%`),
+    )
   }
 </script>

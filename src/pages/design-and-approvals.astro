@@ -1,32 +1,50 @@
 ---
-import Base from '../layouts/Base.astro';
-import EnquiryForm from '../components/EnquiryForm.astro';
-import { site } from '../data/site.ts';
+import Base from '../layouts/Base.astro'
+import EnquiryForm from '../components/EnquiryForm.astro'
+import { site } from '../data/site.ts'
 
 // Curves are one of his strengths (questionnaire); the stage wording is general practice, to be checked with him.
 const stages = [
   ['Set out', 'The curve is marked from one centre point before anything is cut.'],
   ['Frame', 'Ribs cut to that line hold the curve true along its whole length.'],
   ['Finish', 'The lining follows the ribs, so the finished surface has no flat spots.'],
-];
+]
 ---
-<Base title={`Design, approvals and whole houses | ${site.brand}`}
-      description="The same licensed builder designs, gets the approvals and builds whole houses. See how a curve is set out and built, and a completed home in Ryde.">
 
+<Base
+  title={`Design, approvals and whole houses | ${site.brand}`}
+  description="The same licensed builder designs, gets the approvals and builds whole houses. See how a curve is set out and built, and a completed home in Ryde."
+>
   <section class="mx-auto max-w-6xl px-5 pt-12">
     <div class="lead-rule">
       <h1 class="text-4xl sm:text-5xl">One person draws it, gets it approved and builds it</h1>
-      <p class="mt-4 max-w-2xl text-soft">When I manage the whole project I work out the design with the designer myself, and keep improving the drawings during the build. Nothing gets lost between designer, certifier and builder, and problems are fixed on paper before they cost money on site.</p>
-      <p class="mt-4 max-w-2xl text-soft">If you only need a builder, bring your own drawings, or I can introduce a designer I have worked with for years.</p>
+      <p class="mt-4 max-w-2xl text-soft">
+        When I manage the whole project I work out the design with the designer myself, and keep improving the
+        drawings during the build. Nothing gets lost between designer, certifier and builder, and problems are
+        fixed on paper before they cost money on site.
+      </p>
+      <p class="mt-4 max-w-2xl text-soft">
+        If you only need a builder, bring your own drawings, or I can introduce a designer I have worked with
+        for years.
+      </p>
     </div>
   </section>
 
   <section class="mx-auto mt-24 max-w-6xl px-5">
     <h2 class="lead-rule text-3xl">How a curve gets built</h2>
     <div class="curve mt-8 grid items-start gap-10 lg:grid-cols-2">
-      <svg viewBox="0 0 400 240" role="img" aria-label="A curved ceiling shown in three stages: set out, framed and finished">
-        <g class="c1"><path d="M200 220L60 90M200 220L200 40M200 220L340 90" /><circle cx="200" cy="220" r="4" /></g>
-        <g class="c2"><path d="M70 100L84 82M110 70L120 50M155 52L160 30M200 46L200 24M245 52L240 30M290 70L280 50M330 100L316 82" /></g>
+      <svg
+        viewBox="0 0 400 240"
+        role="img"
+        aria-label="A curved ceiling shown in three stages: set out, framed and finished"
+      >
+        <g class="c1">
+          <path d="M200 220L60 90M200 220L200 40M200 220L340 90" />
+          <circle cx="200" cy="220" r="4" />
+        </g>
+        <g class="c2">
+          <path d="M70 100L84 82M110 70L120 50M155 52L160 30M200 46L200 24M245 52L240 30M290 70L280 50M330 100L316 82" />
+        </g>
         <path class="c3" d="M60 90Q200 -30 340 90" />
       </svg>
       <ol class="grid gap-4">
@@ -42,29 +60,52 @@ const stages = [
       </ol>
     </div>
     <div class="mt-8 grid grid-cols-3 gap-4">
-      {stages.map(([title]) => <div class="mock aspect-[4/3]">{title} photo</div>)}
+      {stages.map(([title]) => (
+        <div class="mock aspect-[4/3]">{title} photo</div>
+      ))}
     </div>
   </section>
 
   <section class="mx-auto mt-24 max-w-6xl px-5">
     <h2 class="lead-rule text-3xl">A whole house in Ryde</h2>
-    <p class="mt-5 max-w-2xl text-soft">A knock-down rebuild. I managed the design, approvals, construction and interior design. In 2026 it sold for a record price for the suburb.</p>
+    <p class="mt-5 max-w-2xl text-soft">
+      A knock-down rebuild. I managed the design, approvals, construction and interior design. In 2026 it sold
+      for a record price for the suburb.
+    </p>
     <div class="mt-6 grid gap-4 sm:grid-cols-3">
-      {[1, 2, 3].map(() => <div class="mock aspect-[4/3]">Interior or detail photo</div>)}
+      {[1, 2, 3].map(() => (
+        <div class="mock aspect-[4/3]">Interior or detail photo</div>
+      ))}
     </div>
   </section>
 
   <section class="mx-auto mt-24 max-w-6xl px-5">
     <h2 class="lead-rule text-3xl">Approvals I handle</h2>
     <ul class="mt-5 grid max-w-2xl gap-2 text-soft sm:grid-cols-2">
-      {['Complying Development Certificate (CDC)', 'Development Application (DA)', 'CDC and DA modifications', 'Construction Certificate', 'Occupation Certificate', 'Heritage conservation areas'].map((x) => <li>{x}</li>)}
+      {[
+        'Complying Development Certificate (CDC)',
+        'Development Application (DA)',
+        'CDC and DA modifications',
+        'Construction Certificate',
+        'Occupation Certificate',
+        'Heritage conservation areas',
+      ].map((x) => (
+        <li>{x}</li>
+      ))}
     </ul>
   </section>
 
   <section class="mx-auto mt-24 max-w-6xl px-5">
     <h2 class="lead-rule text-3xl">The same hands on your bathroom</h2>
-    <p class="mt-5 max-w-2xl text-soft">The setting-out that builds a house builds your bathroom: the same curves, the same waterproofing, the same eye for keeping the budget under control.</p>
-    <p class="mt-4"><a href="/bathroom-renovations/" class="text-brass underline">How a bathroom renovation works</a></p>
+    <p class="mt-5 max-w-2xl text-soft">
+      The setting-out that builds a house builds your bathroom: the same curves, the same waterproofing, the
+      same eye for keeping the budget under control.
+    </p>
+    <p class="mt-4">
+      <a href="/bathroom-renovations/" class="text-brass underline">
+        How a bathroom renovation works
+      </a>
+    </p>
   </section>
 
   <EnquiryForm />
@@ -72,9 +113,23 @@ const stages = [
 
 <style>
   /* All three stages are always drawn; choosing one brightens it. */
-  .curve svg :is(path, circle) { fill: none; stroke: var(--color-soft); stroke-width: 2; stroke-linecap: round; opacity: .3; transition: opacity .2s, stroke .2s; }
-  .curve svg .c3 { stroke-width: 4; }
-  .curve:has(input[value="1"]:checked) .c1 :is(path, circle),
-  .curve:has(input[value="2"]:checked) .c2 path,
-  .curve:has(input[value="3"]:checked) .c3 { stroke: var(--color-brass); opacity: 1; }
+  .curve svg :is(path, circle) {
+    fill: none;
+    stroke: var(--color-soft);
+    stroke-width: 2;
+    stroke-linecap: round;
+    opacity: 0.3;
+    transition:
+      opacity 0.2s,
+      stroke 0.2s;
+  }
+  .curve svg .c3 {
+    stroke-width: 4;
+  }
+  .curve:has(input[value='1']:checked) .c1 :is(path, circle),
+  .curve:has(input[value='2']:checked) .c2 path,
+  .curve:has(input[value='3']:checked) .c3 {
+    stroke: var(--color-brass);
+    opacity: 1;
+  }
 </style>

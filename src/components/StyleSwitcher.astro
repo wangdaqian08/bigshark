@@ -1,32 +1,73 @@
 ---
 // Review tool while the look is being chosen: switches the whole site between styles and remembers the choice.
 // Turn it off with site.styleSwitcher once a style is picked. Only colours and lines change, never the content.
-const styles = [['night', '夜色黄铜'], ['paper', '图纸白']];
+const styles = [
+  ['night', '夜色黄铜'],
+  ['paper', '图纸白'],
+]
 ---
+
 <div class="h-24" aria-hidden="true"></div>
 <div class="switcher" role="group" aria-label="Site style">
   <span>Style</span>
-  {styles.map(([id, label]) => <button type="button" data-style-pick={id} aria-pressed="false">{label}</button>)}
+  {styles.map(([id, label]) => (
+    <button type="button" data-style-pick={id} aria-pressed="false">
+      {label}
+    </button>
+  ))}
 </div>
 
 <style>
-  .switcher { position: fixed; left: 50%; translate: -50% 0; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); z-index: 50;
-    display: flex; align-items: center; gap: .4rem; padding: .35rem .4rem .35rem .9rem; border-radius: 999px;
-    background: var(--color-panel); border: 1px solid var(--color-rule); box-shadow: 0 6px 24px rgb(0 0 0 / .25); font-size: .85rem; }
-  .switcher span { color: var(--color-soft); letter-spacing: .12em; text-transform: uppercase; font-size: .7rem; margin-right: .2rem; }
-  button { padding: .45rem .9rem; border-radius: 999px; color: var(--color-ink); cursor: pointer; white-space: nowrap; }
-  button[aria-pressed="true"] { background: var(--color-brass); color: var(--color-ground); font-weight: 600; }
+  .switcher {
+    position: fixed;
+    left: 50%;
+    translate: -50% 0;
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.4rem 0.35rem 0.9rem;
+    border-radius: 999px;
+    background: var(--color-panel);
+    border: 1px solid var(--color-rule);
+    box-shadow: 0 6px 24px rgb(0 0 0 / 0.25);
+    font-size: 0.85rem;
+  }
+  .switcher span {
+    color: var(--color-soft);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    margin-right: 0.2rem;
+  }
+  button {
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    color: var(--color-ink);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  button[aria-pressed='true'] {
+    background: var(--color-brass);
+    color: var(--color-ground);
+    font-weight: 600;
+  }
 </style>
 
 <script>
-  const KEY = 'bigshark-style';
-  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-style-pick]');
+  const KEY = 'bigshark-style'
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-style-pick]')
   const set = (style: string) => {
-    if (style === 'night') delete document.documentElement.dataset.style;
-    else document.documentElement.dataset.style = style;
-    try { localStorage.setItem(KEY, style); } catch { /* private window: the choice lasts for this page only */ }
-    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.stylePick === style)));
-  };
-  set(document.documentElement.dataset.style || 'night');
-  buttons.forEach((b) => b.addEventListener('click', () => set(b.dataset.stylePick!)));
+    if (style === 'night') delete document.documentElement.dataset.style
+    else document.documentElement.dataset.style = style
+    try {
+      localStorage.setItem(KEY, style)
+    } catch {
+      /* private window: the choice lasts for this page only */
+    }
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.stylePick === style)))
+  }
+  set(document.documentElement.dataset.style || 'night')
+  buttons.forEach((b) => b.addEventListener('click', () => set(b.dataset.stylePick!)))
 </script>

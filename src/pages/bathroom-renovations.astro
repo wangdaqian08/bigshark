@@ -1,37 +1,65 @@
 ---
-import Base from '../layouts/Base.astro';
-import EnquiryForm from '../components/EnquiryForm.astro';
-import ProcessTimeline from '../components/ProcessTimeline.astro';
-import { site } from '../data/site.ts';
+import Base from '../layouts/Base.astro'
+import EnquiryForm from '../components/EnquiryForm.astro'
+import ProcessTimeline from '../components/ProcessTimeline.astro'
+import { site } from '../data/site.ts'
 
 const tiers = [
   ['Full renovation', 'From $20–30k', 'Stripped back, re-waterproofed and re-tiled. About four weeks.'],
-  ['Moving the toilet, shower or drains', '+ about $3k', 'When everything is coming out anyway, moving pipes adds little.'],
-  ['Just new tiles?', 'Same as full', 'Once the tiles come off, the waterproofing has to be redone, so it becomes a full renovation.'],
-];
+  [
+    'Moving the toilet, shower or drains',
+    '+ about $3k',
+    'When everything is coming out anyway, moving pipes adds little.',
+  ],
+  [
+    'Just new tiles?',
+    'Same as full',
+    'Once the tiles come off, the waterproofing has to be redone, so it becomes a full renovation.',
+  ],
+]
 
 // Each layer says what goes wrong for the person living there.
 const layers = [
-  ['What is already there', 'Pipes, wiring, framing and the floor under the old tiles. What turns up here is sorted out before anything is covered again.'],
-  ['Waterproofing', 'The layer you never see. If it fails, the leak shows up next door or downstairs. I never save on it, and it is flood tested before tiling.'],
+  [
+    'What is already there',
+    'Pipes, wiring, framing and the floor under the old tiles. What turns up here is sorted out before anything is covered again.',
+  ],
+  [
+    'Waterproofing',
+    'The layer you never see. If it fails, the leak shows up next door or downstairs. I never save on it, and it is flood tested before tiling.',
+  ],
   ['The fall', 'The slope under the tiles. Without it, water sits in the corners.'],
   ['Adhesive', 'Full contact under every tile, so tiles do not sound hollow or crack.'],
   ['Tiles', 'Wall joints set out to meet floor joints, from one line.'],
-];
+]
 const faqs = [
-  ['How much will it cost?', 'For an older home I come out once for free, talk through what you want, suggest some design ideas and give you a first price. Once every detail is settled you get the final price. Jobs that need council approval, such as a new house or an extension, get a full building contract with the price written in.'],
+  [
+    'How much will it cost?',
+    'For an older home I come out once for free, talk through what you want, suggest some design ideas and give you a first price. Once every detail is settled you get the final price. Jobs that need council approval, such as a new house or an extension, get a full building contract with the price written in.',
+  ],
   ['How long does it take?', 'About four weeks from strip-out to handover for a typical bathroom.'],
-  ['I saw it done differently in a video. Can we do it that way?', 'Many online videos, Chinese ones especially, show styles, labour and material costs from overseas, and not all of it suits Australian homes. I show you what is usually done here for what you want, with a rough price.'],
-  ['How do I know the work will last?', 'You check everything before the final payment. And whether or not the job needed approval, you get the same warranty as a new house.'],
-];
+  [
+    'I saw it done differently in a video. Can we do it that way?',
+    'Many online videos, Chinese ones especially, show styles, labour and material costs from overseas, and not all of it suits Australian homes. I show you what is usually done here for what you want, with a rough price.',
+  ],
+  [
+    'How do I know the work will last?',
+    'You check everything before the final payment. And whether or not the job needed approval, you get the same warranty as a new house.',
+  ],
+]
 ---
-<Base title={`Bathroom renovations, Sydney | ${site.brand}`}
-      description="How a bathroom renovation is priced, built and handed over: three price bands, every layer explained, and a written list you check at the end.">
 
+<Base
+  title={`Bathroom renovations, Sydney | ${site.brand}`}
+  description="How a bathroom renovation is priced, built and handed over: three price bands, every layer explained, and a written list you check at the end."
+>
   <section class="mx-auto max-w-6xl px-5 pt-12">
     <div class="lead-rule">
       <h1 class="text-4xl sm:text-5xl">Bathroom renovations</h1>
-      <p class="mt-4 max-w-2xl text-soft">Full bathroom renovations in houses, terraces and homes built before 1950. Prices include GST and are a guide until I have seen the room.</p>
+      <p class="mt-4 max-w-2xl text-soft">
+        Full bathroom renovations in houses, terraces and homes built before 1950. Prices include GST and are
+        a guide until I have seen the room.
+      </p>
     </div>
     <div class="mt-8 grid gap-6 sm:grid-cols-3">
       {tiers.map(([name, price, text]) => (
@@ -47,7 +75,11 @@ const faqs = [
   <section class="mx-auto mt-24 max-w-6xl px-5">
     <h2 class="lead-rule text-3xl">One layer at a time</h2>
     <div class="layers mt-8 grid items-start gap-10 lg:grid-cols-2">
-      <svg viewBox="0 0 400 250" role="img" aria-label="Section through a bathroom floor showing five layers, from the existing floor up to the tiles">
+      <svg
+        viewBox="0 0 400 250"
+        role="img"
+        aria-label="Section through a bathroom floor showing five layers, from the existing floor up to the tiles"
+      >
         <rect class="l1" x="20" y="190" width="360" height="40" />
         <rect class="l2" x="20" y="176" width="360" height="12" />
         <path class="l3" d="M20 174H380V150L20 166Z" />
@@ -75,24 +107,41 @@ const faqs = [
     <div class="max-w-xl border border-rule p-5">
       <p class="text-sm uppercase tracking-widest text-soft">What the list covers</p>
       <ul class="mt-3 grid gap-1">
-        {['What I will do', "What I won't do", 'What I promise', 'What might come up', 'The price and the dates'].map((x) => <li>☐ {x}</li>)}
+        {[
+          'What I will do',
+          "What I won't do",
+          'What I promise',
+          'What might come up',
+          'The price and the dates',
+        ].map((x) => (
+          <li>☐ {x}</li>
+        ))}
       </ul>
     </div>
   </section>
 
   <section class="mx-auto mt-24 max-w-6xl px-5">
     <h2 class="lead-rule text-3xl">If something turns up halfway</h2>
-    <p class="mt-5 max-w-2xl text-soft">Asbestos, old pipes or faulty wiring that nobody could see before the walls were opened: I tell you first, with one or more ways to deal with it and a price for each. You decide whether it is fixed, and how. If you want to change something yourself, the price moves by the difference, up or down.</p>
+    <p class="mt-5 max-w-2xl text-soft">
+      Asbestos, old pipes or faulty wiring that nobody could see before the walls were opened: I tell you
+      first, with one or more ways to deal with it and a price for each. You decide whether it is fixed, and
+      how. If you want to change something yourself, the price moves by the difference, up or down.
+    </p>
   </section>
 
   <section class="mx-auto mt-24 max-w-6xl px-5">
     <h2 class="lead-rule text-3xl">Licence, insurance and the contract</h2>
     <ul class="mt-5 grid max-w-2xl gap-2 text-soft">
-      <li>NSW builder licence {site.licence}. {site.builder} also holds a carpentry licence.</li>
+      <li>
+        NSW builder licence {site.licence}. {site.builder} also holds a carpentry licence.
+      </li>
       <li>Plumbing and electrical work is done by licensed tradespeople I work with all the time.</li>
       <li>{site.insurance} insurance.</li>
       <li>In NSW any job over $5,000 needs a written contract with a licensed contractor.</li>
-      <li>Over $20,000 the contract includes a five business day cooling-off period and a Home Building Compensation certificate.</li>
+      <li>
+        Over $20,000 the contract includes a five business day cooling-off period and a Home Building
+        Compensation certificate.
+      </li>
       <li>The deposit is never more than 10 per cent.</li>
     </ul>
   </section>
@@ -114,11 +163,26 @@ const faqs = [
 
 <style>
   /* Every layer and its text is always in the page; choosing one only brings its band forward in the drawing. */
-  .layers svg :is(rect, path) { fill: var(--color-rule); stroke: var(--color-soft); stroke-width: 1; opacity: .45; transition: opacity .2s, fill .2s; }
-  .layers svg .ticks { fill: none; stroke: var(--color-ground); opacity: 1; }
-  .layers:has(input[value="1"]:checked) .l1,
-  .layers:has(input[value="2"]:checked) .l2,
-  .layers:has(input[value="3"]:checked) .l3,
-  .layers:has(input[value="4"]:checked) .l4,
-  .layers:has(input[value="5"]:checked) .l5 { fill: var(--color-brass); opacity: 1; }
+  .layers svg :is(rect, path) {
+    fill: var(--color-rule);
+    stroke: var(--color-soft);
+    stroke-width: 1;
+    opacity: 0.45;
+    transition:
+      opacity 0.2s,
+      fill 0.2s;
+  }
+  .layers svg .ticks {
+    fill: none;
+    stroke: var(--color-ground);
+    opacity: 1;
+  }
+  .layers:has(input[value='1']:checked) .l1,
+  .layers:has(input[value='2']:checked) .l2,
+  .layers:has(input[value='3']:checked) .l3,
+  .layers:has(input[value='4']:checked) .l4,
+  .layers:has(input[value='5']:checked) .l5 {
+    fill: var(--color-brass);
+    opacity: 1;
+  }
 </style>
