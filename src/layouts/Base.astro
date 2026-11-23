@@ -18,7 +18,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {site.skeleton && <meta name="robots" content="noindex, nofollow" />}
     {/* Apply the remembered style before first paint, so pages do not flash the other style. */}
-    {site.styleSwitcher && <script is:inline>try{var s=localStorage.getItem('bigshark-style');if(s&&s!=='night')document.documentElement.dataset.style=s}catch(e){}</script>}
+    {site.styleSwitcher && <script is:inline>try{const s=localStorage.getItem('bigshark-style');if(s&&s!=='night')document.documentElement.dataset.style=s}catch{/* storage blocked: keep the default style */}</script>}
   </head>
   <body>
     <header class="border-b border-rule">

@@ -9,7 +9,9 @@
     "preview": "npm run serve",
     "serve": "wrangler pages dev ./dist --port 8790 --ip 0.0.0.0 --compatibility-date 2026-11-01 --binding ENQUIRY_DEMO=1",
     "stop": "pkill -f 'wrangler pages dev ./dist --port 8790' || true; astro dev stop; echo 'Stopped: preview (8790) and dev (4330).'",
-    "test": "node --test \"src/lib/*.test.ts\""
+    "test": "node --test \"src/lib/*.test.ts\"",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write ."
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
@@ -17,6 +19,14 @@
     "tailwindcss": "^4.3.3"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.15.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-astro": "^1.7.0",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "prettier-plugin-astro": "^1.1.2",
+    "typescript-eslint": "^8.73.0",
     "wrangler": "^4.163.0"
   }
 }
