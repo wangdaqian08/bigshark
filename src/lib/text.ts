@@ -4,11 +4,11 @@
 import en from '../locales/en.json' with { type: 'json' }
 import zh from '../locales/zh.json' with { type: 'json' }
 import { site } from '../data/site.ts'
-import { PHOTO_MAX } from './limits.ts'
+import { PHOTO_MAX } from './photos.ts'
 import type { Lang } from './i18n.ts'
 
-export type Locale = typeof en
-export const locales: Record<Lang, Locale> = { en, zh }
+type Locale = typeof en
+const locales: Record<Lang, Locale> = { en, zh }
 
 // Puts values into a text: fill('In {name}', { name: 'Ryde' }) -> 'In Ryde'. Unknown placeholders stay.
 export const fill = (s: string, vars: Record<string, string | number>) =>
@@ -54,17 +54,17 @@ export function text(lang: Lang, vars: Record<string, string | number> = {}): Lo
 // ---- Checks used by scripts/i18n-lock.ts ----
 
 // Every text in a locale as "dotted.key" -> string. Arrays use the index: faqs.0.1
-export function flatten(tree: unknown, prefix = '', out: Record<string, unknown> = {}) {
+function flatten(tree: unknown, prefix = '', out: Record<string, unknown> = {}) {
   if (tree !== null && typeof tree === 'object')
     for (const [k, v] of Object.entries(tree)) flatten(v, prefix ? `${prefix}.${k}` : k, out)
   else out[prefix] = tree
   return out
 }
 
-export type Problem = { key: string; message: string }
+type Problem = { key: string; message: string }
 
 // Short fingerprint of a text (FNV-1a), so the lock file stays small and readable.
-export const hash = (s: string) => {
+const hash = (s: string) => {
   let h = 0x811c9dc5
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193)
   return (h >>> 0).toString(16).padStart(8, '0')

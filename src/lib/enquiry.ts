@@ -11,7 +11,7 @@ export interface Enquiry {
   services: string[]
   message: string
 }
-export type Parsed = { ok: true; spam: boolean; value: Enquiry } | { ok: false; error: string }
+type Parsed = { ok: true; spam: boolean; value: Enquiry } | { ok: false; error: string }
 
 // Single-line fields end up in the email subject and headers, so line breaks and control characters are removed.
 const line = (v: unknown, max: number) =>
