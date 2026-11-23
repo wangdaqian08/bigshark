@@ -3,16 +3,15 @@ import Base from '../layouts/Base.astro'
 import EnquiryForm from '../components/EnquiryForm.astro'
 import { site, areas, areaPath } from '../data/site.ts'
 import { langOf, pathIn } from '../lib/i18n.ts'
-import { pick } from '../lib/text.ts'
-import text from '../text/contact.ts'
+import { text } from '../lib/text.ts'
 
 const zh = langOf(Astro.url.pathname) === 'zh'
 const href = (p: string) => pathIn(zh ? 'zh' : 'en', p)
 
 const lang = zh ? 'zh' : 'en'
-const c = pick(lang, text)
-const { channels, hours, languages, insurance } = site
-const facts = pick(lang, { channels, hours, languages, insurance })
+const all = text(lang)
+const c = all.contact
+const facts = all.site
 ---
 
 <Base title={c.title} description={c.description}>
@@ -48,13 +47,13 @@ const facts = pick(lang, { channels, hours, languages, insurance })
       {c.areas}
       {areas.map((a, i) => (
         <>
-          {i > 0 && (zh ? '、' : ', ')}
+          {i > 0 && c.separator}
           <a href={href(areaPath(a))} class="text-brass underline">
             {a.name}
           </a>
         </>
       ))}
-      {zh ? '。' : '.'}
+      {c.fullStop}
     </p>
   </section>
 

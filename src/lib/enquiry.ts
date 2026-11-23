@@ -1,7 +1,6 @@
 // Validation for the enquiry form. Kept free of platform code so it can be tested with `npm test`.
 import { houseTypes, services, type JobSize } from '../data/site.ts'
-import { pick } from './text.ts'
-import errors from '../text/errors.ts'
+import { text } from './text.ts'
 
 export interface Enquiry {
   name: string
@@ -37,12 +36,12 @@ export function parseEnquiry(input: Record<string, unknown>): Parsed {
       .slice(0, 2000),
   }
   // Errors in the language of the page that sent the form (its hidden `lang` field).
-  const e = pick(input.lang === 'zh' ? 'zh' : 'en', errors.form)
+  const e = text(input.lang === 'zh' ? 'zh' : 'en').errors.form
   if (!value.name) return { ok: false, error: e.name }
   if (!/\d{6,}/.test(value.phone.replace(/\D/g, ''))) return { ok: false, error: e.phone }
   if (value.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.email)) return { ok: false, error: e.email }
   if (!value.suburb) return { ok: false, error: e.suburb }
-  if (value.houseType && !houseTypes.some((h) => h.value === value.houseType))
+  if (value.houseType && !(houseTypes as readonly string[]).includes(value.houseType))
     return { ok: false, error: e.houseType }
   if (new Set(ticked).size > value.services.length) return { ok: false, error: e.services }
   return { ok: true, spam: line(input.company, 10) !== '', value }

@@ -2,8 +2,7 @@
 import '../styles/global.css'
 import { site, nav, areas, areaPath } from '../data/site.ts'
 import { langOf, pathIn, LANG_COOKIE } from '../lib/i18n.ts'
-import { pick } from '../lib/text.ts'
-import text from '../text/layout.ts'
+import { text } from '../lib/text.ts'
 import StyleSwitcher from '../components/StyleSwitcher.astro'
 
 interface Props {
@@ -16,9 +15,9 @@ const lang = langOf(path)
 const zh = lang === 'zh'
 const canonical = new URL(path, Astro.site)
 const href = (p: string) => pathIn(lang, p)
-const t = pick(lang, text)
-const { tagline, insurance, channels, languages } = site
-const facts = pick(lang, { tagline, insurance, channels, languages })
+const all = text(lang)
+const t = all.layout
+const facts = all.site
 ---
 
 <!doctype html>
@@ -48,9 +47,7 @@ const facts = pick(lang, { tagline, insurance, channels, languages })
     <header class="border-b border-rule">
       <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-3 px-5 py-4">
         <a href={href('/')} class="mr-auto">
-          <span class="brand block text-lg font-semibold tracking-[.18em]">
-            {zh ? site.brandZh : site.brand.toUpperCase()}
-          </span>
+          <span class="brand block text-lg font-semibold tracking-[.18em]">{t.brand.toUpperCase()}</span>
           <span class="block text-[.7rem] uppercase tracking-[.14em] text-soft">{facts.tagline}</span>
         </a>
         <nav
@@ -59,7 +56,7 @@ const facts = pick(lang, { tagline, insurance, channels, languages })
         >
           {nav.map((n) => (
             <a href={href(n.href)} class="hover:text-brass">
-              {n.label[lang]}
+              {all.nav[n.id]}
             </a>
           ))}
         </nav>

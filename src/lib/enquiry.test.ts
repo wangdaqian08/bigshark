@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { parseEnquiry, jobSize } from './enquiry.ts'
 import { checkPhotos } from './photos.ts'
+import { text } from './text.ts'
 
 test('photos: up to 5 images, 25 MB in total', () => {
   const mb = 1024 * 1024
@@ -13,15 +14,16 @@ test('photos: up to 5 images, 25 MB in total', () => {
     ]),
     null,
   )
-  assert.match(checkPhotos(Array(6).fill({ type: 'image/png', size: mb }))!, /up to 5/)
-  assert.match(checkPhotos([{ type: 'application/pdf', size: mb }])!, /Only photos/)
-  assert.match(
+  assert.equal(checkPhotos(Array(6).fill({ type: 'image/png', size: mb })), 'tooMany')
+  assert.equal(checkPhotos([{ type: 'application/pdf', size: mb }]), 'notImage')
+  assert.equal(
     checkPhotos([
       { type: 'image/jpeg', size: 20 * mb },
       { type: 'image/jpeg', size: 6 * mb },
-    ])!,
-    /25 MB/,
+    ]),
+    'tooBig',
   )
+  assert.equal(text('en').errors.photos.tooBig, 'The photos add up to more than 25 MB. Please choose fewer.')
 })
 
 const good = {
@@ -80,5 +82,5 @@ test('a form from a Chinese page gets its errors in Chinese', () => {
   const r = parseEnquiry({ lang: 'zh', name: '', phone: '0412 345 678', suburb: 'Ryde' })
   assert.deepEqual(r, { ok: false, error: '请填写姓名。' })
   assert.equal(parseEnquiry({ name: '', phone: '0412 345 678', suburb: 'Ryde' }).ok, false)
-  assert.match(checkPhotos(Array(6).fill({ type: 'image/png', size: 1 }), 'zh')!, /最多选 5 张/)
+  assert.equal(text('zh').errors.photos.tooMany, '最多选 5 张照片。')
 })

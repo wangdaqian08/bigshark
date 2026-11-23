@@ -1,13 +1,12 @@
 ---
 import Base from '../layouts/Base.astro'
 import { langOf, pathIn } from '../lib/i18n.ts'
-import { pick } from '../lib/text.ts'
-import text from '../text/thanks.ts'
+import { text } from '../lib/text.ts'
 
 const zh = langOf(Astro.url.pathname) === 'zh'
 
 const lang = zh ? 'zh' : 'en'
-const c = pick(lang, text)
+const c = text(lang).thanks
 ---
 
 <Base title={c.title} description={c.description}>

@@ -3,15 +3,21 @@ import Base from '../layouts/Base.astro'
 import Split from '../components/Split.astro'
 import EnquiryForm from '../components/EnquiryForm.astro'
 import { langOf } from '../lib/i18n.ts'
-import { pick } from '../lib/text.ts'
-import text from '../text/projects.ts'
+import { text } from '../lib/text.ts'
 
 const zh = langOf(Astro.url.pathname) === 'zh'
 
 // All cases live on this one page. A case with no "before" photo shows finished photos only, without the slider.
 // Text from the builder's answers; Maroubra and Ashfield are waiting on details and photos.
 const lang = zh ? 'zh' : 'en'
-const c = pick(lang, text)
+const c = text(lang).projects
+// Cases in page order. `before` = a before photo exists, so the case gets the before/after slider.
+const projects = [
+  { id: 'newtown', before: true },
+  { id: 'ryde', before: false },
+  { id: 'maroubra', before: true },
+  { id: 'ashfield', before: false },
+].map((p) => ({ ...c.items[p.id as keyof typeof c.items], before: p.before }))
 ---
 
 <Base title={c.title} description={c.description}>
@@ -22,7 +28,7 @@ const c = pick(lang, text)
     </div>
   </section>
 
-  {c.projects.map((p) => (
+  {projects.map((p) => (
     <section class="mx-auto mt-20 max-w-6xl px-5">
       <h2 class="text-3xl">{p.title}</h2>
       <p class="text-soft">{p.meta}</p>

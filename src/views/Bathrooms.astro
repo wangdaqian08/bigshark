@@ -3,13 +3,12 @@ import Base from '../layouts/Base.astro'
 import EnquiryForm from '../components/EnquiryForm.astro'
 import ProcessTimeline from '../components/ProcessTimeline.astro'
 import { langOf } from '../lib/i18n.ts'
-import { pick } from '../lib/text.ts'
-import text from '../text/bathrooms.ts'
+import { text } from '../lib/text.ts'
 
 const zh = langOf(Astro.url.pathname) === 'zh'
 
 const lang = zh ? 'zh' : 'en'
-const c = pick(lang, text)
+const c = text(lang).bathrooms
 ---
 
 <Base title={c.title} description={c.description}>

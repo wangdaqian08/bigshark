@@ -1,61 +1,67 @@
-// Every piece of visible text is one item that holds both languages: { en, zh }.
-// Delete the item and both go; leave one language out and the build stops (scripts/i18n-lock.ts).
+// All visible text lives in src/locales/en.json and src/locales/zh.json, under the same keys.
+// text(lang) gives one language. Site facts fill {placeholders}, and a key that does not exist stops the build.
+// scripts/i18n-lock.ts checks that the two files match and that no language was changed alone.
+import en from '../locales/en.json' with { type: 'json' }
+import zh from '../locales/zh.json' with { type: 'json' }
+import { site } from '../data/site.ts'
+import { PHOTO_MAX } from './limits.ts'
 import type { Lang } from './i18n.ts'
 
-export type Text = { en: string; zh: string }
+export type Locale = typeof en
+export const locales: Record<Lang, Locale> = { en, zh }
 
-// Strings under these keys are data (ids, links), not text, so they need no translation.
-const DATA_KEYS = new Set(['id', 'fears', 'href', 'size', 'value', 'slug'])
-
-const isText = (v: unknown): v is Text =>
-  typeof v === 'object' &&
-  v !== null &&
-  typeof (v as Text).en === 'string' &&
-  typeof (v as Text).zh === 'string'
-const isHalf = (v: unknown) =>
-  typeof v === 'object' && v !== null && !Array.isArray(v) && ('en' in v || 'zh' in v)
-
-type Picked<T> = T extends Text ? string : T extends object ? { [K in keyof T]: Picked<T[K]> } : T
-
-// The tree in one language: each { en, zh } becomes a string, with {placeholders} filled from `vars`.
-// Stops on text written in one language only, or in none.
-export function pick<T>(lang: Lang, tree: T, vars: Record<string, string | number> = {}): Picked<T> {
-  const walk = (v: unknown, p: string, key: string): unknown => {
-    if (isText(v)) return fill(v[lang], vars)
-    if (isHalf(v)) throw new Error(`Text at ${p} has only one language. Write it as { en, zh }.`)
-    if (typeof v === 'string' && !DATA_KEYS.has(key))
-      throw new Error(`Text at ${p} has no language. Write it as { en, zh }.`)
-    if (Array.isArray(v)) return v.map((x, i) => walk(x, `${p}.${i}`, key))
-    if (typeof v === 'object' && v !== null && typeof v !== 'function')
-      return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x, p ? `${p}.${k}` : k, k)]))
-    return v
-  }
-  return walk(tree, '', '') as Picked<T>
-}
-
-// Puts values into a text: fill('In {name}', { name: 'Ryde' }) -> 'In Ryde'.
+// Puts values into a text: fill('In {name}', { name: 'Ryde' }) -> 'In Ryde'. Unknown placeholders stay.
 export const fill = (s: string, vars: Record<string, string | number>) =>
   s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))
 
-export type Entry = { key: string; en: string; zh: string }
-export type Problem = { key: string; message: string }
+// Values every text may use, so the JSON files hold no code.
+const facts = (lang: Lang) => ({
+  brand: lang === 'zh' ? site.brandZh : site.brand, // the name a reader of that language uses
+  company: site.company,
+  builder: site.builder,
+  licence: site.licence,
+  abn: site.abn,
+  phone: site.phone,
+  insurance: locales[lang].site.insurance,
+  count: PHOTO_MAX.count,
+  mb: PHOTO_MAX.totalMB,
+})
 
-// Every { en, zh } item in a tree, with its path as the key. `strict` also reports strings with no language.
-export function collect(tree: unknown, prefix: string, strict: boolean) {
-  const entries: Entry[] = []
-  const problems: Problem[] = []
-  const walk = (v: unknown, p: string, key: string) => {
-    if (isText(v)) return void entries.push({ key: p, en: v.en, zh: v.zh })
-    if (isHalf(v)) return void problems.push({ key: p, message: 'only one language' })
-    if (typeof v === 'string' && strict && !DATA_KEYS.has(key))
-      return void problems.push({ key: p, message: 'no language: write it as { en, zh }' })
-    if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${p}.${i}`, key))
-    else if (typeof v === 'object' && v !== null)
-      for (const [k, x] of Object.entries(v)) walk(x, `${p}.${k}`, k)
+// Keys a framework may probe on any object; they are not text, so asking for them is not an error.
+const PROBES = new Set(['then', 'toJSON', 'constructor', 'asymmetricMatch', '$$typeof'])
+
+// One language of the text, with placeholders filled from site facts and `vars`.
+// Reading a key that is not in the file throws, so a typo or a deleted key fails the build instead of showing blank.
+// Use `'key' in t` for text that only some items have.
+export function text(lang: Lang, vars: Record<string, string | number> = {}): Locale {
+  const all = { ...facts(lang), ...vars }
+  const guard = (v: unknown, path: string): unknown => {
+    if (typeof v === 'string') return fill(v, all)
+    if (v === null || typeof v !== 'object') return v
+    return new Proxy(v, {
+      get(target, key, receiver) {
+        const x = Reflect.get(target, key, receiver)
+        if (typeof key === 'symbol' || typeof x === 'function') return x
+        if (key in target) return guard(x, `${path}.${key}`)
+        if (PROBES.has(key)) return undefined
+        throw new Error(`Text key "${path}.${key}" is not in src/locales/${lang}.json.`)
+      },
+    })
   }
-  walk(tree, prefix, '')
-  return { entries, problems }
+  return guard(locales[lang], lang) as Locale
 }
+
+// ---- Checks used by scripts/i18n-lock.ts ----
+
+// Every text in a locale as "dotted.key" -> string. Arrays use the index: faqs.0.1
+export function flatten(tree: unknown, prefix = '', out: Record<string, unknown> = {}) {
+  if (tree !== null && typeof tree === 'object')
+    for (const [k, v] of Object.entries(tree)) flatten(v, prefix ? `${prefix}.${k}` : k, out)
+  else out[prefix] = tree
+  return out
+}
+
+export type Problem = { key: string; message: string }
 
 // Short fingerprint of a text (FNV-1a), so the lock file stays small and readable.
 export const hash = (s: string) => {
@@ -63,24 +69,41 @@ export const hash = (s: string) => {
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193)
   return (h >>> 0).toString(16).padStart(8, '0')
 }
-export const lockValue = (e: Entry) => `${hash(e.en)} ${hash(e.zh)}`
+const placeholders = (s: string) => [...new Set(s.match(/\{\w+\}/g) ?? [])].sort().join(' ')
 
-// The rule: a pair seen in the lock is fine; a pair that is new in both languages is fine.
-// If one language is still as it was in the lock but the other is new, the other was changed alone.
-// Matched by content, not position, so moving or deleting items is never reported.
-export function compare(entries: Entry[], lock: Record<string, string>, confirmed: string[] = []) {
-  const pairs = new Set(Object.values(lock))
-  const enSeen = new Set([...pairs].map((v) => v.split(' ')[0]))
-  const zhSeen = new Set([...pairs].map((v) => v.split(' ')[1]))
+// The rules. `lock` holds "enHash zhHash" per key from the last commit. Returns the problems and the new lock.
+export function check(
+  enTree: unknown,
+  zhTree: unknown,
+  lock: Record<string, string>,
+  confirmed: string[] = [],
+) {
+  const e = flatten(enTree)
+  const z = flatten(zhTree)
   const problems: Problem[] = []
-  for (const e of entries) {
-    if (confirmed.includes(e.key) || pairs.has(lockValue(e))) continue
-    if (enSeen.has(hash(e.en))) problems.push({ key: e.key, message: 'Chinese changed, English did not' })
-    else if (zhSeen.has(hash(e.zh)))
-      problems.push({ key: e.key, message: 'English changed, Chinese did not' })
+  const next: Record<string, string> = {}
+  for (const key of [...new Set([...Object.keys(e), ...Object.keys(z)])].sort()) {
+    const a = e[key]
+    const b = z[key]
+    if (!(key in z)) problems.push({ key, message: 'only in en.json' })
+    else if (!(key in e)) problems.push({ key, message: 'only in zh.json' })
+    else if (typeof a !== 'string' || typeof b !== 'string' || !a.trim() || !b.trim())
+      problems.push({ key, message: 'empty, or not text' })
+    else {
+      if (placeholders(a) !== placeholders(b))
+        problems.push({
+          key,
+          message: `placeholders differ: en "${placeholders(a) || 'none'}", zh "${placeholders(b) || 'none'}"`,
+        })
+      next[key] = `${hash(a)} ${hash(b)}`
+      const old = lock[key]?.split(' ')
+      if (old && !confirmed.includes(key)) {
+        const enChanged = old[0] !== hash(a)
+        const zhChanged = old[1] !== hash(b)
+        if (enChanged && !zhChanged) problems.push({ key, message: 'English changed, Chinese did not' })
+        if (zhChanged && !enChanged) problems.push({ key, message: 'Chinese changed, English did not' })
+      }
+    }
   }
-  return problems
+  return { problems, lock: next }
 }
-
-export const makeLock = (entries: Entry[]) =>
-  Object.fromEntries(entries.map((e) => [e.key, lockValue(e)]).sort(([a], [b]) => (a < b ? -1 : 1)))

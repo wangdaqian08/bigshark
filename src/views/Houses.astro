@@ -2,15 +2,14 @@
 import Base from '../layouts/Base.astro'
 import EnquiryForm from '../components/EnquiryForm.astro'
 import { langOf, pathIn } from '../lib/i18n.ts'
-import { pick, fill } from '../lib/text.ts'
-import text from '../text/houses.ts'
+import { text, fill } from '../lib/text.ts'
 
 const zh = langOf(Astro.url.pathname) === 'zh'
 const href = (p: string) => pathIn(zh ? 'zh' : 'en', p)
 
 // Curves are one of his strengths (questionnaire); the stage wording is general practice, to be checked with him.
 const lang = zh ? 'zh' : 'en'
-const c = pick(lang, text)
+const c = text(lang).houses
 ---
 
 <Base title={c.title} description={c.description}>

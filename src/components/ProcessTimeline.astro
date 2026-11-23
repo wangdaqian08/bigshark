@@ -2,11 +2,47 @@
 // From first call to handover. No script: the worry filter is radios + :has(), the line is a scroll-driven animation, details are native.
 // Wording from the builder's answers, docs/builder-answers-2026-11-23.md.
 import { langOf } from '../lib/i18n.ts'
-import { pick } from '../lib/text.ts'
-import text from '../text/timeline.ts'
+import { text } from '../lib/text.ts'
 
 const lang = langOf(Astro.url.pathname)
-const { heading: t, fears, tagLabel, phases } = pick(lang, text)
+const t = text(lang).timeline
+
+// The steps and the worries each one answers. The text is timeline.steps.<id> in the locale files.
+type Fear = 'price' | 'strip' | 'corner' | 'delay'
+const structure: { id: keyof typeof t.phases; steps: { id: keyof typeof t.steps; fears: Fear[] }[] }[] = [
+  {
+    id: 'before',
+    steps: [
+      { id: 'enquiry', fears: [] },
+      { id: 'visit', fears: ['price', 'strip'] },
+      { id: 'list', fears: ['price', 'strip', 'corner'] },
+      { id: 'contract', fears: ['price', 'delay'] },
+    ],
+  },
+  {
+    id: 'during',
+    steps: [
+      { id: 'strip', fears: ['price', 'strip'] },
+      { id: 'layers', fears: ['corner', 'delay'] },
+    ],
+  },
+  {
+    id: 'after',
+    steps: [
+      { id: 'walkthrough', fears: ['price', 'corner'] },
+      { id: 'handover', fears: ['corner'] },
+    ],
+  },
+]
+const fears = (['price', 'strip', 'corner', 'delay'] as const).map((id) => ({ id, label: t.fears[id] }))
+const tagLabel = t.tags
+const phases = structure.map((p) => ({
+  name: t.phases[p.id],
+  steps: p.steps.map((s) => {
+    const step = t.steps[s.id]
+    return { ...step, meta: 'meta' in step ? (step.meta as string) : undefined, fears: s.fears }
+  }),
+}))
 
 let n = 0
 ---

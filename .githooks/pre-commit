@@ -8,5 +8,5 @@ fi
 # Text in two languages: record the current text, or stop when one language was changed alone (scripts/i18n-lock.ts).
 if git diff --cached --name-only | grep -q '^src/'; then
   node scripts/i18n-lock.ts --write || exit 1
-  git add src/text/i18n.lock.json
+  git add src/locales/i18n.lock.json
 fi

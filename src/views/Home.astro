@@ -5,8 +5,7 @@ import Split from '../components/Split.astro'
 import EnquiryForm from '../components/EnquiryForm.astro'
 import { areas, areaPath } from '../data/site.ts'
 import { langOf, pathIn } from '../lib/i18n.ts'
-import { pick, fill } from '../lib/text.ts'
-import text from '../text/home.ts'
+import { text, fill } from '../lib/text.ts'
 // Stand-in images: a public domain photo and a drawing traced from it. Replace both with his own project.
 import photo from '../assets/mock/bathroom.jpg'
 import drawing from '../assets/mock/bathroom-lineart.png'
@@ -17,7 +16,7 @@ const href = (p: string) => pathIn(zh ? 'zh' : 'en', p)
 const heroSizes = '(min-width: 1024px) 660px, 100vw'
 
 const lang = zh ? 'zh' : 'en'
-const c = pick(lang, text)
+const c = text(lang).home
 ---
 
 <Base title={c.title} description={c.description}>

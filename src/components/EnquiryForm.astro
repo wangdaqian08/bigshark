@@ -2,11 +2,13 @@
 // The only form on the site. A plain HTML post: it works without script and the function redirects to /thanks/.
 import { houseTypes, services } from '../data/site.ts'
 import { langOf } from '../lib/i18n.ts'
-import { pick } from '../lib/text.ts'
-import text from '../text/form.ts'
+import { text } from '../lib/text.ts'
 
 const lang = langOf(Astro.url.pathname)
-const t = pick(lang, text)
+const all = text(lang)
+const t = all.form
+const photoErrors = all.errors.photos
+const serviceLabels = all.services as Record<string, string>
 ---
 
 <section id="enquiry" class="mx-auto mt-24 max-w-6xl px-5">
@@ -19,7 +21,9 @@ const t = pick(lang, text)
     action="/api/enquiry"
     enctype="multipart/form-data"
     class="mt-8 grid max-w-2xl gap-4 sm:grid-cols-2"
-    data-lang={lang}
+    data-too-many={photoErrors.tooMany}
+    data-not-image={photoErrors.notImage}
+    data-too-big={photoErrors.tooBig}
   >
     <input type="hidden" name="lang" value={lang} />
     <label class="grid gap-1 text-sm">
@@ -43,7 +47,7 @@ const t = pick(lang, text)
       <select name="houseType" class="field">
         <option value="">{t.choose}</option>
         {houseTypes.map((h) => (
-          <option value={h.value}>{h.label[lang]}</option>
+          <option value={h}>{all.houseTypes[h]}</option>
         ))}
       </select>
     </label>
@@ -55,7 +59,7 @@ const t = pick(lang, text)
         {services.map((s) => (
           <label class="flex cursor-pointer items-center gap-3 border border-rule px-3 py-2.5 has-[:checked]:border-brass">
             <input type="checkbox" name="service" value={s.id} class="size-4 accent-brass" />
-            {s.label[lang]}
+            {serviceLabels[s.id]}
           </label>
         ))}
       </div>
@@ -123,7 +127,8 @@ const t = pick(lang, text)
       }),
     )
     const error = document.getElementById('photo-error')!
-    error.textContent = checkPhotos(files, input.form?.dataset.lang === 'zh' ? 'zh' : 'en') ?? ''
+    const problem = checkPhotos(files)
+    error.textContent = problem ? (input.form?.dataset[problem] ?? '') : '' // messages come from the page, in its language
     error.hidden = !error.textContent
   })
 </script>

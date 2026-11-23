@@ -2,8 +2,7 @@
 import { parseEnquiry, jobSize } from '../../src/lib/enquiry.ts'
 import { services } from '../../src/data/site.ts'
 import { checkPhotos } from '../../src/lib/photos.ts'
-import { pick } from '../../src/lib/text.ts'
-import errors from '../../src/text/errors.ts'
+import { text } from '../../src/lib/text.ts'
 
 interface Env {
   RESEND_API_KEY?: string // secret
@@ -25,9 +24,9 @@ const safeName = (name: string, i: number) =>
 export const onRequestPost = async ({ request, env }: { request: Request; env: Env }) => {
   const form = await request.formData()
   const zh = form.get('lang') === 'zh' // the hidden field on Chinese pages
-  const t = pick(zh ? 'zh' : 'en', errors.reply)
+  const t = text(zh ? 'zh' : 'en').errors
   const sorry = (message: string, status: number) =>
-    new Response(`${message}\n\n${t.retry}`, {
+    new Response(`${message}\n\n${t.reply.retry}`, {
       status,
       headers: { 'content-type': 'text/plain; charset=utf-8' },
     })
@@ -35,20 +34,23 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   if (!parsed.ok) return sorry(parsed.error, 400)
   // An empty file input still sends one nameless, empty file.
   const photos = form.getAll('photos').filter((f): f is File => f instanceof File && f.size > 0)
-  const photoError = checkPhotos(photos, zh ? 'zh' : 'en')
-  if (photoError) return sorry(photoError, 400)
+  const photoError = checkPhotos(photos)
+  if (photoError) return sorry(t.photos[photoError], 400)
 
   const thanks = Response.redirect(new URL(zh ? '/zh/thanks/' : '/thanks/', request.url).toString(), 303)
   if (parsed.spam || env.ENQUIRY_DEMO === '1') return thanks // bots get the same answer as people
 
   // Never say "sent" when nothing was sent: an unconfigured site must fail loudly, not lose enquiries.
-  if (!env.RESEND_API_KEY || !env.ENQUIRY_TO || !env.ENQUIRY_FROM) return sorry(t.notSetUp, 503)
+  if (!env.RESEND_API_KEY || !env.ENQUIRY_TO || !env.ENQUIRY_FROM) return sorry(t.reply.notSetUp, 503)
 
   const e = parsed.value
   // The subject starts with the largest job ticked, so small jobs can be sorted or filtered in his inbox.
   const size = jobSize(e.services)
   const tag = size ? `[${size[0].toUpperCase()}${size.slice(1)} job]` : '[Job not stated]'
-  const ticked = services.filter((s) => e.services.includes(s.id)).map((s) => `  - ${s.label.en} (${s.size})`)
+  const labels = text('en').services as Record<string, string> // the email is in English for him
+  const ticked = services
+    .filter((s) => e.services.includes(s.id))
+    .map((s) => `  - ${labels[s.id]} (${s.size})`)
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
@@ -77,5 +79,5 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
       ),
     }),
   })
-  return res.ok ? thanks : sorry(t.notSent, 502)
+  return res.ok ? thanks : sorry(t.reply.notSent, 502)
 }
