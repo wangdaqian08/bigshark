@@ -135,8 +135,9 @@ let n = 0;
   /* The brass line draws down to where the reader is. Without support, or with reduced motion, it is simply drawn. */
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
-      .track::after { animation: draw linear both; animation-timeline: view(); animation-range: cover 50vh cover calc(100% - 50vh); }
-      .node { animation: lit linear both; animation-timeline: view(); animation-range: entry 100% cover 50%; }
+      /* Longhands on purpose: the minifier folds a shorthand + animation-timeline into one shorthand, which browsers reject. */
+      .track::after { animation-name: draw; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: view(); animation-range: cover 50vh cover calc(100% - 50vh); }
+      .node { animation-name: lit; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: view(); animation-range: entry 100% cover 50%; }
     }
   }
   @keyframes draw { from { transform: scaleY(0); } to { transform: scaleY(1); } }
