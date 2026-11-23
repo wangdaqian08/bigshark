@@ -1,69 +1,76 @@
 ---
 // The only form on the site. A plain HTML post: it works without script and the function redirects to /thanks/.
 import { houseTypes, services } from '../data/site.ts'
-import { PHOTO_MAX } from '../lib/photos.ts'
+import { langOf } from '../lib/i18n.ts'
+import { text } from '../lib/text.ts'
+
+const lang = langOf(Astro.url.pathname)
+const all = text(lang)
+const t = all.form
+const photoErrors = all.errors.photos
+const serviceLabels = all.services as Record<string, string>
 ---
 
 <section id="enquiry" class="mx-auto mt-24 max-w-6xl px-5">
   <div class="lead-rule">
-    <h2 class="text-3xl">Ask about your bathroom</h2>
-    <p class="mt-2 max-w-xl text-soft">
-      Tell me the suburb, the kind of home and what you want done. I call back within one working day.
-    </p>
+    <h2 class="text-3xl">{t.title}</h2>
+    <p class="mt-2 max-w-xl text-soft">{t.intro}</p>
   </div>
   <form
     method="post"
     action="/api/enquiry"
     enctype="multipart/form-data"
     class="mt-8 grid max-w-2xl gap-4 sm:grid-cols-2"
+    data-too-many={photoErrors.tooMany}
+    data-not-image={photoErrors.notImage}
+    data-too-big={photoErrors.tooBig}
   >
+    <input type="hidden" name="lang" value={lang} />
     <label class="grid gap-1 text-sm">
-      Name
+      {t.name}
       <input name="name" required maxlength="100" autocomplete="name" class="field" />
     </label>
     <label class="grid gap-1 text-sm">
-      Phone
+      {t.phone}
       <input name="phone" type="tel" required maxlength="30" autocomplete="tel" class="field" />
     </label>
     <label class="grid gap-1 text-sm">
-      Email
+      {t.email}
       <input name="email" type="email" maxlength="200" autocomplete="email" class="field" />
     </label>
     <label class="grid gap-1 text-sm">
-      Suburb
+      {t.suburb}
       <input name="suburb" required maxlength="80" autocomplete="address-level2" class="field" />
     </label>
     <label class="grid gap-1 text-sm sm:col-span-2">
-      Type of home
+      {t.home}
       <select name="houseType" class="field">
-        <option value="">Choose one</option>
-        {houseTypes.map((t) => (
-          <option>{t}</option>
+        <option value="">{t.choose}</option>
+        {houseTypes.map((h) => (
+          <option value={h}>{all.houseTypes[h]}</option>
         ))}
       </select>
     </label>
     <fieldset class="grid gap-2 text-sm sm:col-span-2">
       <legend class="mb-2">
-        What do you need? <span class="text-soft">Tick all that apply.</span>
+        {t.need} <span class="text-soft">{t.tick}</span>
       </legend>
       <div class="grid gap-2 sm:grid-cols-2">
         {services.map((s) => (
           <label class="flex cursor-pointer items-center gap-3 border border-rule px-3 py-2.5 has-[:checked]:border-brass">
             <input type="checkbox" name="service" value={s.id} class="size-4 accent-brass" />
-            {s.label}
+            {serviceLabels[s.id]}
           </label>
         ))}
       </div>
     </fieldset>
     <label class="grid gap-1 text-sm sm:col-span-2">
-      Anything else I should know?<textarea name="message" rows="4" maxlength="2000" class="field"></textarea>
+      {t.more}
+      <textarea name="message" rows="4" maxlength="2000" class="field"></textarea>
     </label>
     <div class="grid gap-2 text-sm sm:col-span-2">
       <span>
-        Photos of the room{' '}
-        <span class="text-soft">
-          Optional. Up to {PHOTO_MAX.count}, {PHOTO_MAX.totalMB} MB in total.
-        </span>
+        {t.photos} <span class="text-soft">{t.photosNote}</span>
       </span>
       <label class="drop flex cursor-pointer items-center gap-4 border border-dashed border-rule px-4 py-5 hover:border-brass">
         <svg
@@ -82,8 +89,8 @@ import { PHOTO_MAX } from '../lib/photos.ts'
           <path d="M19 9V2m-3 3 3-3 3 3" />
         </svg>
         <span>
-          <span class="block text-base">Add photos</span>
-          <span class="text-soft">Choose from your phone or computer</span>
+          <span class="block text-base">{t.add}</span>
+          <span class="text-soft">{t.from}</span>
         </span>
         <input id="photos" name="photos" type="file" accept="image/*" multiple class="sr-only" />
       </label>
@@ -96,7 +103,7 @@ import { PHOTO_MAX } from '../lib/photos.ts'
       <input name="company" tabindex="-1" autocomplete="off" />
     </label>
     <button class="justify-self-start rounded-sm bg-brass px-5 py-3 font-semibold text-ground sm:col-span-2">
-      Send enquiry
+      {t.send}
     </button>
   </form>
 </section>
@@ -120,7 +127,8 @@ import { PHOTO_MAX } from '../lib/photos.ts'
       }),
     )
     const error = document.getElementById('photo-error')!
-    error.textContent = checkPhotos(files) ?? ''
+    const problem = checkPhotos(files)
+    error.textContent = problem ? (input.form?.dataset[problem] ?? '') : '' // messages come from the page, in its language
     error.hidden = !error.textContent
   })
 </script>

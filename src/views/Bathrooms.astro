@@ -1,0 +1,122 @@
+---
+import Base from '../layouts/Base.astro'
+import EnquiryForm from '../components/EnquiryForm.astro'
+import ProcessTimeline from '../components/ProcessTimeline.astro'
+import { langOf } from '../lib/i18n.ts'
+import { text } from '../lib/text.ts'
+
+const zh = langOf(Astro.url.pathname) === 'zh'
+
+const lang = zh ? 'zh' : 'en'
+const c = text(lang).bathrooms
+---
+
+<Base title={c.title} description={c.description}>
+  <section class="mx-auto max-w-6xl px-5 pt-12">
+    <div class="lead-rule">
+      <h1 class="text-4xl sm:text-5xl">{c.h1}</h1>
+      <p class="mt-4 max-w-2xl text-soft">{c.intro}</p>
+    </div>
+    <div class="mt-8 grid gap-6 sm:grid-cols-3">
+      {c.tiers.map(([name, price, text]) => (
+        <div class="border-t border-rule pt-4">
+          <p class="text-lg">{name}</p>
+          <p class="font-serif text-3xl text-brass">{price}</p>
+          <p class="mt-1 text-soft">{text}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="mx-auto mt-24 max-w-6xl px-5">
+    <h2 class="lead-rule text-3xl">{c.layersTitle}</h2>
+    <div class="layers mt-8 grid items-start gap-10 lg:grid-cols-2">
+      <svg viewBox="0 0 400 250" role="img" aria-label={c.layersLabel}>
+        <rect class="l1" x="20" y="190" width="360" height="40" />
+        <rect class="l2" x="20" y="176" width="360" height="12" />
+        <path class="l3" d="M20 174H380V150L20 166Z" />
+        <path class="l4" d="M20 164L380 148V140L20 156Z" />
+        <path class="l5" d="M20 154L380 138V122L20 138Z" />
+        <path class="ticks" d="M110 151V135M200 147V131M290 143V127" />
+      </svg>
+      <ol class="grid gap-4">
+        {c.layers.map(([title, text], i) => (
+          <li>
+            <label class="flex cursor-pointer items-baseline gap-3 text-lg">
+              <input type="radio" name="layer" value={i + 1} checked={i === 0} class="accent-brass" />
+              {i + 1}. {title}
+            </label>
+            <p class="ml-7 text-soft">{text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <ProcessTimeline />
+
+  <section class="mx-auto mt-12 max-w-6xl px-5">
+    <div class="max-w-xl border border-rule p-5">
+      <p class="text-sm uppercase tracking-widest text-soft">{c.listTitle}</p>
+      <ul class="mt-3 grid gap-1">
+        {c.list.map((x) => (
+          <li>☐ {x}</li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="mx-auto mt-24 max-w-6xl px-5">
+    <h2 class="lead-rule text-3xl">{c.halfwayTitle}</h2>
+    <p class="mt-5 max-w-2xl text-soft">{c.halfway}</p>
+  </section>
+
+  <section class="mx-auto mt-24 max-w-6xl px-5">
+    <h2 class="lead-rule text-3xl">{c.licenceTitle}</h2>
+    <ul class="mt-5 grid max-w-2xl gap-2 text-soft">
+      {c.licence.map((x) => (
+        <li>{x}</li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="mx-auto mt-24 max-w-6xl px-5">
+    <h2 class="lead-rule text-3xl">{c.faqTitle}</h2>
+    <div class="mt-5 max-w-2xl">
+      {c.faqs.map(([q, a]) => (
+        <details class="border-b border-rule py-3">
+          <summary class="cursor-pointer text-lg">{q}</summary>
+          <p class="mt-2 text-soft">{a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <EnquiryForm />
+</Base>
+
+<style>
+  /* Every layer and its text is always in the page; choosing one only brings its band forward in the drawing. */
+  .layers svg :is(rect, path) {
+    fill: var(--color-rule);
+    stroke: var(--color-soft);
+    stroke-width: 1;
+    opacity: 0.45;
+    transition:
+      opacity 0.2s,
+      fill 0.2s;
+  }
+  .layers svg .ticks {
+    fill: none;
+    stroke: var(--color-ground);
+    opacity: 1;
+  }
+  .layers:has(input[value='1']:checked) .l1,
+  .layers:has(input[value='2']:checked) .l2,
+  .layers:has(input[value='3']:checked) .l3,
+  .layers:has(input[value='4']:checked) .l4,
+  .layers:has(input[value='5']:checked) .l5 {
+    fill: var(--color-brass);
+    opacity: 1;
+  }
+</style>

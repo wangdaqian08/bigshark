@@ -4,3 +4,9 @@ if [ "$(git symbolic-ref --short HEAD 2>/dev/null)" = "main" ]; then
   echo "Commit on main refused. Make a branch first: git switch -c <branch-name>" >&2
   exit 1
 fi
+
+# Text in two languages: record the current text, or stop when one language was changed alone (scripts/i18n-lock.ts).
+if git diff --cached --name-only | grep -q '^src/'; then
+  node scripts/i18n-lock.ts --write || exit 1
+  git add src/locales/i18n.lock.json
+fi

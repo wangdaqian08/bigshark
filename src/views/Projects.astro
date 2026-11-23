@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro'
+import Split from '../components/Split.astro'
+import EnquiryForm from '../components/EnquiryForm.astro'
+import { langOf } from '../lib/i18n.ts'
+import { text } from '../lib/text.ts'
+
+const zh = langOf(Astro.url.pathname) === 'zh'
+
+// All cases live on this one page. A case with no "before" photo shows finished photos only, without the slider.
+// Text from the builder's answers; Maroubra and Ashfield are waiting on details and photos.
+const lang = zh ? 'zh' : 'en'
+const c = text(lang).projects
+// Cases in page order. `before` = a before photo exists, so the case gets the before/after slider.
+const projects = [
+  { id: 'newtown', before: true },
+  { id: 'ryde', before: false },
+  { id: 'maroubra', before: true },
+  { id: 'ashfield', before: false },
+].map((p) => ({ ...c.items[p.id as keyof typeof c.items], before: p.before }))
+---
+
+<Base title={c.title} description={c.description}>
+  <section class="mx-auto max-w-6xl px-5 pt-12">
+    <div class="lead-rule">
+      <h1 class="text-4xl sm:text-5xl">{c.h1}</h1>
+      <p class="mt-4 max-w-2xl text-soft">{c.intro}</p>
+    </div>
+  </section>
+
+  {projects.map((p) => (
+    <section class="mx-auto mt-20 max-w-6xl px-5">
+      <h2 class="text-3xl">{p.title}</h2>
+      <p class="text-soft">{p.meta}</p>
+      <div class="mt-6 grid gap-10 lg:grid-cols-2">
+        <div>
+          <h3 class="text-xl text-brass">{c.hardTitle}</h3>
+          <p class="mt-2 text-soft">{p.hard}</p>
+          <h3 class="mt-6 text-xl text-brass">{c.didTitle}</h3>
+          <p class="mt-2 text-soft">{p.did}</p>
+        </div>
+        {p.before ? (
+          <Split label={c.splitLabel} left={c.before} right={c.after} start={50}>
+            <div slot="left" class="mock">
+              {c.beforePhoto}
+            </div>
+            <div slot="right" class="mock">
+              {c.afterPhoto}
+            </div>
+          </Split>
+        ) : (
+          <div class="mock aspect-[16/10]">{c.finishedPhoto}</div>
+        )}
+      </div>
+      <div class="mt-6 grid grid-cols-3 gap-4">
+        {[1, 2, 3].map(() => (
+          <div class="mock aspect-[4/3]">{c.detailPhoto}</div>
+        ))}
+      </div>
+    </section>
+  ))}
+
+  <EnquiryForm />
+</Base>

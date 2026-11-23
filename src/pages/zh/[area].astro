@@ -1,0 +1,10 @@
+---
+// One page per suburb in src/data/site.ts. The page body is in src/views/Area.astro.
+import Area from '../../views/Area.astro'
+import { areas } from '../../data/site.ts'
+
+export const getStaticPaths = () =>
+  areas.map((a) => ({ params: { area: `bathroom-renovations-${a.slug}` }, props: { area: a } }))
+---
+
+<Area area={Astro.props.area} />

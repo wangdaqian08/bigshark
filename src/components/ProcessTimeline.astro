@@ -1,136 +1,66 @@
 ---
 // From first call to handover. No script: the worry filter is radios + :has(), the line is a scroll-driven animation, details are native.
 // Wording from the builder's answers, docs/builder-answers-2026-11-23.md.
+import { langOf } from '../lib/i18n.ts'
+import { text } from '../lib/text.ts'
+
+const lang = langOf(Astro.url.pathname)
+const t = text(lang).timeline
+
+// The steps and the worries each one answers. The text is timeline.steps.<id> in the locale files.
 type Fear = 'price' | 'strip' | 'corner' | 'delay'
-
-const fears: { id: Fear; label: string }[] = [
-  { id: 'price', label: 'The price creeping up' },
-  { id: 'strip', label: 'Being told everything has to go' },
-  { id: 'corner', label: 'Corners cut' },
-  { id: 'delay', label: 'Delays, or a builder who disappears' },
-]
-const tagLabel: Record<Fear, string> = {
-  price: 'Price',
-  strip: 'Everything has to go',
-  corner: 'Corners cut',
-  delay: 'Delays or disappearing',
-}
-
-const phases: {
-  name: string
-  steps: { title: string; text: string; meta?: string; fears: Fear[]; more: string; points: string[] }[]
-}[] = [
+const structure: { id: keyof typeof t.phases; steps: { id: keyof typeof t.steps; fears: Fear[] }[] }[] = [
   {
-    name: 'Before you sign',
+    id: 'before',
     steps: [
-      {
-        title: 'Enquiry and a call',
-        text: 'Send the form, or call, text, WeChat or WhatsApp me. I call back within one working day to talk through the room, the home and a rough budget.',
-        fears: [],
-        more: 'What you get',
-        points: ['A straight answer on whether the job suits me, before anyone visits.'],
-      },
-      {
-        title: 'A free visit and a quote',
-        text: 'I come out once, free. I listen to what you want, suggest a few design ideas and give you a quote.',
-        fears: ['price', 'strip'],
-        more: 'What you get',
-        points: [
-          'Ideas that suit Australian homes and Australian costs. A lot of online videos are based on styles, labour and materials from overseas.',
-          'If the tiles come off, the waterproofing has to be redone too. I tell you that now, not halfway through.',
-        ],
-      },
-      {
-        title: 'The written list',
-        text: "If you like the quote, I write the job out in detail: what I will do, what I won't, what I promise, what might come up, the price and the dates.",
-        meta: '$200 · taken off the job if I build it',
-        fears: ['price', 'strip', 'corner'],
-        more: 'What protects you',
-        points: [
-          "The list is yours to keep, so the $200 is not refunded if you don't go ahead.",
-          'One price for everything on the list.',
-          'Change your mind during the job and the price moves by the difference, up or down. No surprise mark-ups.',
-          'The list is what we check at handover.',
-        ],
-      },
-      {
-        title: 'Contract and start date',
-        text: 'A written contract with the list attached and a start date.',
-        meta: 'Deposit no more than 10%',
-        fears: ['price', 'delay'],
-        more: 'What protects you',
-        points: [
-          'Over $20,000 you get five business days to change your mind.',
-          'Over $20,000 I take out Home Building Compensation cover before I start or ask for payment. It covers you if the builder dies, disappears or becomes insolvent.',
-        ],
-      },
+      { id: 'enquiry', fears: [] },
+      { id: 'visit', fears: ['price', 'strip'] },
+      { id: 'list', fears: ['price', 'strip', 'corner'] },
+      { id: 'contract', fears: ['price', 'delay'] },
     ],
   },
   {
-    name: 'During the work',
+    id: 'during',
     steps: [
-      {
-        title: 'Strip-out',
-        text: 'The old room comes out. In an older home, asbestos, tired pipes or faulty wiring can turn up behind the walls.',
-        fears: ['price', 'strip'],
-        more: 'If something turns up',
-        points: [
-          'I tell you first, with one or more ways to deal with it and a price for each.',
-          'You decide whether it is fixed, and how.',
-        ],
-      },
-      {
-        title: 'Built layer by layer',
-        text: 'Waterproofing, the fall, then tiles. I never save on waterproofing.',
-        meta: 'A progress report at least once a week',
-        fears: ['corner', 'delay'],
-        more: 'What protects you',
-        points: [
-          'The waterproofing is flood tested before tiling. On jobs with council approval a certifier inspects it and a waterproofing certificate follows. On other jobs you can have the certificate when the work is finished.',
-          'If something like old framing pushes the date back, I tell you early and give you a new date.',
-        ],
-      },
+      { id: 'strip', fears: ['price', 'strip'] },
+      { id: 'layers', fears: ['corner', 'delay'] },
     ],
   },
   {
-    name: 'Handover and after',
+    id: 'after',
     steps: [
-      {
-        title: 'Walk-through against the list',
-        text: 'We go through the list together, item by item. Anything not right is fixed and checked again before sign-off.',
-        meta: 'Final payment once everything is checked',
-        fears: ['price', 'corner'],
-        more: 'What you keep',
-        points: ['The ticked list.'],
-      },
-      {
-        title: 'After handover',
-        text: 'The same warranty as a new house, whether or not the job needed council approval. A contract cannot take it away.',
-        meta: '6 years major defects · 2 years everything else',
-        fears: ['corner'],
-        more: 'And after that',
-        points: ['I come back after three months to see how it is holding up.'],
-      },
+      { id: 'walkthrough', fears: ['price', 'corner'] },
+      { id: 'handover', fears: ['corner'] },
     ],
   },
 ]
+const fears = (['price', 'strip', 'corner', 'delay'] as const).map((id) => ({ id, label: t.fears[id] }))
+const tagLabel = t.tags
+const phases = structure.map((p) => ({
+  name: t.phases[p.id],
+  steps: p.steps.map((s) => {
+    const step = t.steps[s.id]
+    return { ...step, meta: 'meta' in step ? (step.meta as string) : undefined, fears: s.fears }
+  }),
+}))
 
 let n = 0
 ---
 
 <section class="tl mx-auto mt-24 max-w-6xl px-5" aria-labelledby="tl-title">
   <h2 id="tl-title" class="lead-rule text-3xl">
-    From first call to handover
+    {t.title}
   </h2>
-  <p class="mt-3 max-w-2xl text-lg">Tap what worries you most, and see the steps that deal with it.</p>
+  <p class="mt-3 max-w-2xl text-lg">{t.intro}</p>
 
   <div class="tl-grid mt-10">
     <fieldset class="fears">
-      <legend class="font-serif text-xl">What worries you most?</legend>
+      <legend class="font-serif text-xl">{t.legend}</legend>
       <div class="chips">
         <label class="chip">
           <input type="radio" name="fear" value="all" checked />
-          <span class="dot"></span>Show all steps
+          <span class="dot"></span>
+          {t.all}
         </label>
         {fears.map((f) => (
           <label class="chip">

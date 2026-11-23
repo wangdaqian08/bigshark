@@ -1,0 +1,440 @@
+{
+  "layout": {
+    "brand": "{brand}",
+    "cta": "Ask about your bathroom",
+    "mainNav": "Main",
+    "languages": "Language",
+    "licence": "Licence",
+    "contact": "Contact",
+    "areasIn": "Bathroom renovations in"
+  },
+  "site": {
+    "tagline": "Bathroom renovations · Sydney",
+    "channels": "Call, text, WeChat or WhatsApp",
+    "languages": "English and Mandarin",
+    "hours": "Weekdays and Saturday, daytime",
+    "insurance": "$10 million public liability"
+  },
+  "nav": {
+    "bathrooms": "Bathrooms",
+    "projects": "Projects",
+    "houses": "Houses",
+    "contact": "Contact"
+  },
+  "houseTypes": {
+    "House": "House",
+    "Terrace": "Terrace",
+    "Apartment": "Apartment",
+    "Other": "Other"
+  },
+  "services": {
+    "house": "A new house, extension or knock-down rebuild",
+    "new-bathroom": "A new bathroom or ensuite",
+    "full": "Full renovation of an existing bathroom",
+    "kitchen": "Kitchen renovation",
+    "move": "Moving pipes, drains or the layout",
+    "refresh": "New tiles and fittings, same layout",
+    "lighting": "Lights, exhaust fan or heated towel rail"
+  },
+  "form": {
+    "title": "Ask about your bathroom",
+    "intro": "Tell me the suburb, the kind of home and what you want done. I call back within one working day.",
+    "name": "Name",
+    "phone": "Phone",
+    "email": "Email",
+    "suburb": "Suburb",
+    "home": "Type of home",
+    "choose": "Choose one",
+    "need": "What do you need?",
+    "tick": "Tick all that apply.",
+    "more": "Anything else I should know?",
+    "photos": "Photos of the room",
+    "photosNote": "Optional. Up to {count}, {mb} MB in total.",
+    "add": "Add photos",
+    "from": "Choose from your phone or computer",
+    "send": "Send enquiry"
+  },
+  "errors": {
+    "form": {
+      "name": "Please give your name.",
+      "phone": "Please give a phone number.",
+      "email": "That email address does not look right.",
+      "suburb": "Please give your suburb.",
+      "houseType": "Please choose a type of home from the list.",
+      "services": "Please choose services from the list."
+    },
+    "photos": {
+      "tooMany": "Please choose up to {count} photos.",
+      "notImage": "Only photos can be attached.",
+      "tooBig": "The photos add up to more than {mb} MB. Please choose fewer."
+    },
+    "reply": {
+      "retry": "Please go back and try again, or call instead.",
+      "notSetUp": "The enquiry form is not set up yet.",
+      "notSent": "Your enquiry could not be sent."
+    }
+  },
+  "timeline": {
+    "title": "From first call to handover",
+    "intro": "Tap what worries you most, and see the steps that deal with it.",
+    "legend": "What worries you most?",
+    "all": "Show all steps",
+    "fears": {
+      "price": "The price creeping up",
+      "strip": "Being told everything has to go",
+      "corner": "Corners cut",
+      "delay": "Delays, or a builder who disappears"
+    },
+    "tags": {
+      "price": "Price",
+      "strip": "Everything has to go",
+      "corner": "Corners cut",
+      "delay": "Delays or disappearing"
+    },
+    "phases": {
+      "before": "Before you sign",
+      "during": "During the work",
+      "after": "Handover and after"
+    },
+    "steps": {
+      "enquiry": {
+        "title": "Enquiry and a call",
+        "text": "Send the form, or call, text, WeChat or WhatsApp me. I call back within one working day to talk through the room, the home and a rough budget.",
+        "more": "What you get",
+        "points": ["A straight answer on whether the job suits me, before anyone visits."]
+      },
+      "visit": {
+        "title": "A free visit and a quote",
+        "text": "I come out once, free. I listen to what you want, suggest a few design ideas and give you a quote.",
+        "more": "What you get",
+        "points": [
+          "Ideas that suit Australian homes and Australian costs. A lot of online videos are based on styles, labour and materials from overseas.",
+          "If the tiles come off, the waterproofing has to be redone too. I tell you that now, not halfway through."
+        ]
+      },
+      "list": {
+        "title": "The written list",
+        "text": "If you like the quote, I write the job out in detail: what I will do, what I won't, what I promise, what might come up, the price and the dates.",
+        "meta": "$200 · taken off the job if I build it",
+        "more": "What protects you",
+        "points": [
+          "The list is yours to keep, so the $200 is not refunded if you don't go ahead.",
+          "One price for everything on the list.",
+          "Change your mind during the job and the price moves by the difference, up or down. No surprise mark-ups.",
+          "The list is what we check at handover."
+        ]
+      },
+      "contract": {
+        "title": "Contract and start date",
+        "text": "A written contract with the list attached and a start date.",
+        "meta": "Deposit no more than 10%",
+        "more": "What protects you",
+        "points": [
+          "Over $20,000 you get five business days to change your mind.",
+          "Over $20,000 I take out Home Building Compensation cover before I start or ask for payment. It covers you if the builder dies, disappears or becomes insolvent."
+        ]
+      },
+      "strip": {
+        "title": "Strip-out",
+        "text": "The old room comes out. In an older home, asbestos, tired pipes or faulty wiring can turn up behind the walls.",
+        "more": "If something turns up",
+        "points": [
+          "I tell you first, with one or more ways to deal with it and a price for each.",
+          "You decide whether it is fixed, and how."
+        ]
+      },
+      "layers": {
+        "title": "Built layer by layer",
+        "text": "Waterproofing, the fall, then tiles. I never save on waterproofing.",
+        "meta": "A progress report at least once a week",
+        "more": "What protects you",
+        "points": [
+          "The waterproofing is flood tested before tiling. On jobs with council approval a certifier inspects it and a waterproofing certificate follows. On other jobs you can have the certificate when the work is finished.",
+          "If something like old framing pushes the date back, I tell you early and give you a new date."
+        ]
+      },
+      "walkthrough": {
+        "title": "Walk-through against the list",
+        "text": "We go through the list together, item by item. Anything not right is fixed and checked again before sign-off.",
+        "meta": "Final payment once everything is checked",
+        "more": "What you keep",
+        "points": ["The ticked list."]
+      },
+      "handover": {
+        "title": "After handover",
+        "text": "The same warranty as a new house, whether or not the job needed council approval. A contract cannot take it away.",
+        "meta": "6 years major defects · 2 years everything else",
+        "more": "And after that",
+        "points": ["I come back after three months to see how it is holding up."]
+      }
+    }
+  },
+  "home": {
+    "title": "{brand} | Bathroom renovations by a licensed builder, Sydney",
+    "description": "Bathroom renovations in Sydney by a licensed builder and civil engineer who also builds whole houses. One person from drawing to handover.",
+    "h1": "Builds whole houses. Renovates your bathroom.",
+    "byline": "{builder} · Licensed builder · Licence {licence}",
+    "cta": "Ask about your bathroom",
+    "splitLabel": "Drag the line: drawing on the left, the finished bathroom on the right",
+    "drawn": "Drawn",
+    "built": "Built",
+    "drawingAlt": "Line drawing of the same bathroom",
+    "photoAlt": "[Stand-in photo] A finished bathroom with a walk-in shower",
+    "closeTitle": "Look closely",
+    "closePhoto": "Close-up photo",
+    "details": ["Curves in ceilings and stairs", "Waterproofing, never cut", "Small rooms, well laid out"],
+    "builderPhoto": "Photo of the builder",
+    "personTitle": "The person who quotes is the person on site",
+    "person": [
+      "I'm {builder}. I studied civil engineering to a master's in project management, and have spent more than ten years in building. I moved to Sydney to run my own jobs, and have worked from the far west to the eastern suburbs: renovations, alterations, extensions, rebuilds and the approvals behind them.",
+      "I never save on waterproofing or structure, and I build to the engineer's drawings. When a drawing has a problem I would rather change it early than build it as drawn: it saves money and often ends up better. And with the same budget as anyone else, a small extra, a feature wall or the right lighting, is what makes a room stand out.",
+      "NSW builder licence {licence}."
+    ],
+    "housesLink": "He also designs and builds whole houses",
+    "awkwardTitle": "The awkward ones",
+    "projectPhoto": "Project photo",
+    "projects": [
+      ["Extension, Newtown", "A very old house in a heritage area, propped up while the new part goes on."],
+      [
+        "Knock-down rebuild, Ryde",
+        "Designed, approved and built by one person. Sold for a suburb record in 2026."
+      ]
+    ],
+    "startTitle": "How it starts",
+    "steps": [
+      ["Send an enquiry", "Suburb, type of home, what you want done."],
+      ["A free visit and a quote", "I come out once, free: ideas, advice and a quote."],
+      [
+        "A written list",
+        "If you like the quote: what I will do, what I won't, what I promise, what might come up, the price and the dates. $200, taken off the job if I build it. The list is yours to keep. We tick it off together at handover."
+      ]
+    ],
+    "pricesLink": "Prices, the process and what is in the list",
+    "whereTitle": "Where I work",
+    "areaLink": "Bathroom renovations in {name}"
+  },
+  "bathrooms": {
+    "title": "Bathroom renovations, Sydney | {brand}",
+    "description": "How a bathroom renovation is priced, built and handed over: three price bands, every layer explained, and a written list you check at the end.",
+    "h1": "Bathroom renovations",
+    "intro": "Full bathroom renovations in houses, terraces and homes built before 1950. Prices include GST and are a guide until I have seen the room.",
+    "tiers": [
+      ["Full renovation", "From $20–30k", "Stripped back, re-waterproofed and re-tiled. About four weeks."],
+      [
+        "Moving the toilet, shower or drains",
+        "+ about $3k",
+        "When everything is coming out anyway, moving pipes adds little."
+      ],
+      [
+        "Just new tiles?",
+        "Same as full",
+        "Once the tiles come off, the waterproofing has to be redone, so it becomes a full renovation."
+      ]
+    ],
+    "layersTitle": "One layer at a time",
+    "layersLabel": "Section through a bathroom floor showing five layers, from the existing floor up to the tiles",
+    "layers": [
+      [
+        "What is already there",
+        "Pipes, wiring, framing and the floor under the old tiles. What turns up here is sorted out before anything is covered again."
+      ],
+      [
+        "Waterproofing",
+        "The layer you never see. If it fails, the leak shows up next door or downstairs. I never save on it, and it is flood tested before tiling."
+      ],
+      ["The fall", "The slope under the tiles. Without it, water sits in the corners."],
+      ["Adhesive", "Full contact under every tile, so tiles do not sound hollow or crack."],
+      ["Tiles", "Wall joints set out to meet floor joints, from one line."]
+    ],
+    "listTitle": "What the list covers",
+    "list": [
+      "What I will do",
+      "What I won't do",
+      "What I promise",
+      "What might come up",
+      "The price and the dates"
+    ],
+    "halfwayTitle": "If something turns up halfway",
+    "halfway": "Asbestos, old pipes or faulty wiring that nobody could see before the walls were opened: I tell you first, with one or more ways to deal with it and a price for each. You decide whether it is fixed, and how. If you want to change something yourself, the price moves by the difference, up or down.",
+    "licenceTitle": "Licence, insurance and the contract",
+    "licence": [
+      "NSW builder licence {licence}. {builder} also holds a carpentry licence.",
+      "Plumbing and electrical work is done by licensed tradespeople I work with all the time.",
+      "{insurance} insurance.",
+      "In NSW any job over $5,000 needs a written contract with a licensed contractor.",
+      "Over $20,000 the contract includes a five business day cooling-off period and a Home Building Compensation certificate.",
+      "The deposit is never more than 10 per cent."
+    ],
+    "faqTitle": "Questions",
+    "faqs": [
+      [
+        "How much will it cost?",
+        "For an older home I come out once for free, talk through what you want, suggest some design ideas and give you a first price. Once every detail is settled you get the final price. Jobs that need council approval, such as a new house or an extension, get a full building contract with the price written in."
+      ],
+      ["How long does it take?", "About four weeks from strip-out to handover for a typical bathroom."],
+      [
+        "I saw it done differently in a video. Can we do it that way?",
+        "Many online videos, Chinese ones especially, show styles, labour and material costs from overseas, and not all of it suits Australian homes. I show you what is usually done here for what you want, with a rough price."
+      ],
+      [
+        "How do I know the work will last?",
+        "You check everything before the final payment. And whether or not the job needed approval, you get the same warranty as a new house."
+      ]
+    ]
+  },
+  "projects": {
+    "title": "Projects | {brand}",
+    "description": "Extensions, rebuilds and renovations of older Sydney homes: what made each one difficult and how it was solved.",
+    "h1": "Projects",
+    "intro": "Old houses, heritage rules and whole new homes. The harder the job, the more it helps that one person designs, gets it approved and builds it.",
+    "hardTitle": "What made it hard",
+    "didTitle": "What I did",
+    "splitLabel": "Drag the line: before on the left, after on the right",
+    "before": "Before",
+    "after": "After",
+    "beforePhoto": "Before photo",
+    "afterPhoto": "After photo, same view",
+    "finishedPhoto": "Finished photo",
+    "detailPhoto": "Detail photo",
+    "items": {
+      "newtown": {
+        "title": "Extension, Newtown",
+        "meta": "Heritage conservation area · Under way",
+        "hard": "Council's rules for a house in a conservation area, while getting the most out of the land. Then joining new work to a very old house so the two read as one, and holding the old house up, with its footings strengthened, while building beside it.",
+        "did": "Design, council approval and the build are all mine, so the heritage rules shaped the drawings from the start and the drawings can change on site when the old house asks for it."
+      },
+      "ryde": {
+        "title": "Knock-down rebuild, Ryde",
+        "meta": "New house · Completed · Suburb record sale, 2026",
+        "hard": "A whole house to design, take through approval, build and fit out, with no gaps between the people doing each part.",
+        "did": "I ran it as the project manager: design, approvals, construction and the interior design. The house sold for a suburb record in 2026."
+      },
+      "maroubra": {
+        "title": "Extension, Maroubra",
+        "meta": "[Details to come]",
+        "hard": "[What made it hard.]",
+        "did": "[What I did.]"
+      },
+      "ashfield": {
+        "title": "Alterations, Ashfield",
+        "meta": "[Details to come]",
+        "hard": "[What made it hard.]",
+        "did": "[What I did.]"
+      }
+    }
+  },
+  "houses": {
+    "title": "Design, approvals and whole houses | {brand}",
+    "description": "The same licensed builder designs, gets the approvals and builds whole houses. See how a curve is set out and built, and a completed home in Ryde.",
+    "h1": "One person draws it, gets it approved and builds it",
+    "intro": [
+      "When I manage the whole project I work out the design with the designer myself, and keep improving the drawings during the build. Nothing gets lost between designer, certifier and builder, and problems are fixed on paper before they cost money on site.",
+      "If you only need a builder, bring your own drawings, or I can introduce a designer I have worked with for years."
+    ],
+    "curveTitle": "How a curve gets built",
+    "curveLabel": "A curved ceiling shown in three stages: set out, framed and finished",
+    "stages": [
+      ["Set out", "The curve is marked from one centre point before anything is cut."],
+      ["Frame", "Ribs cut to that line hold the curve true along its whole length."],
+      ["Finish", "The lining follows the ribs, so the finished surface has no flat spots."]
+    ],
+    "stagePhoto": "{stage} photo",
+    "rydeTitle": "A whole house in Ryde",
+    "ryde": "A knock-down rebuild. I managed the design, approvals, construction and interior design. In 2026 it sold for a record price for the suburb.",
+    "rydePhoto": "Interior or detail photo",
+    "approvalsTitle": "Approvals I handle",
+    "approvals": [
+      "Complying Development Certificate (CDC)",
+      "Development Application (DA)",
+      "CDC and DA modifications",
+      "Construction Certificate",
+      "Occupation Certificate",
+      "Heritage conservation areas"
+    ],
+    "handsTitle": "The same hands on your bathroom",
+    "hands": "The setting-out that builds a house builds your bathroom: the same curves, the same waterproofing, the same eye for keeping the budget under control.",
+    "handsLink": "How a bathroom renovation works"
+  },
+  "contact": {
+    "title": "Contact | {brand}",
+    "description": "Ask {builder} about a bathroom renovation in Sydney. Call, text, WeChat or WhatsApp {phone}. A call back within one working day.",
+    "h1": "Contact",
+    "intro": "You deal with {builder} from the first call to the last tile.",
+    "phone": "Phone",
+    "when": "When",
+    "callBack": "Call back within one working day",
+    "language": "Language",
+    "licence": "Licence",
+    "areas": "Working across the Ryde, Ku-ring-gai, Inner West and City of Sydney council areas, up to about an hour from home. Area pages: ",
+    "separator": ", ",
+    "fullStop": "."
+  },
+  "thanks": {
+    "title": "Enquiry received | {brand}",
+    "description": "Your enquiry has been sent.",
+    "h1": "Got it",
+    "intro": "Your enquiry is with {builder}.",
+    "next": [
+      "I call you within one working day.",
+      "If you did not attach photos, you can send them to {phone} by text, WeChat or WhatsApp.",
+      "If the job suits us both, we book a site visit."
+    ],
+    "back": "Back to the home page"
+  },
+  "area": {
+    "title": "Bathroom renovations in {name} | {brand}",
+    "description": "Bathroom renovations in {name} {housing}: what makes them difficult and how a licensed builder handles each one.",
+    "h1": "Bathroom renovations in {name}",
+    "intro": "{builder} works on {housing} in {name}. Behind the tiles of an older home there is usually something that is not on any drawing. This is what turns up, and what I do about it.",
+    "hardTitle": "What makes these homes hard",
+    "drawingLabel": "Section through a typical {name} home with the difficult spots numbered",
+    "goTo": "Go to point {n}",
+    "jobTitle": "A job in {name}",
+    "jobPhoto": "Photo of a real project in {name}",
+    "jobMissing": "[A job in {name}: to come from {builder}.]",
+    "allProjects": "See all projects"
+  },
+  "areas": {
+    "newtown": {
+      "housing": "terraces and old houses in a heritage conservation area",
+      "project": "An extension to a very old house in the heritage conservation area, under way now. Design, council approval and the build are all mine."
+    },
+    "ryde": {
+      "housing": "family houses",
+      "project": "A knock-down rebuild: design, approvals, construction and interior design, all managed by me. It sold for a suburb record in 2026."
+    },
+    "st-ives": {
+      "housing": "family houses"
+    }
+  },
+  "difficulties": {
+    "heritage": {
+      "title": "Heritage rules",
+      "text": "Council sets what a house in a conservation area may look like. The work is getting the most out of the site while meeting those rules."
+    },
+    "oldNew": {
+      "title": "Old meets new",
+      "text": "New work has to sit with a very old house so the join does not show, inside or out."
+    },
+    "propping": {
+      "title": "Holding up the old house",
+      "text": "The old house is propped and its footings strengthened while new work goes on beside it."
+    },
+    "asbestos": {
+      "title": "Asbestos",
+      "text": "Older homes can have asbestos behind tiles and in wall sheets. If it turns up, I stop, tell you, and give you options with prices before anything else happens."
+    },
+    "pipes": {
+      "title": "Old pipes and wiring",
+      "text": "Tired pipes and faulty wiring show up once the walls are open. Same rule: you get the options and the prices, and you decide."
+    },
+    "framing": {
+      "title": "Framing that has had its day",
+      "text": "Old studs and joists sometimes need new timber beside them. If that moves the finish date, you hear it from me early, with a new date."
+    },
+    "waterproofing": {
+      "title": "Waterproofing",
+      "text": "I never save on it. Where the code asks for less, such as basements, I would rather do more."
+    }
+  }
+}

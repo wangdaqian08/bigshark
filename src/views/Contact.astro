@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro'
+import EnquiryForm from '../components/EnquiryForm.astro'
+import { site, areas, areaPath } from '../data/site.ts'
+import { langOf, pathIn } from '../lib/i18n.ts'
+import { text } from '../lib/text.ts'
+
+const zh = langOf(Astro.url.pathname) === 'zh'
+const href = (p: string) => pathIn(zh ? 'zh' : 'en', p)
+
+const lang = zh ? 'zh' : 'en'
+const all = text(lang)
+const c = all.contact
+const facts = all.site
+---
+
+<Base title={c.title} description={c.description}>
+  <section class="mx-auto max-w-6xl px-5 pt-12">
+    <div class="lead-rule">
+      <h1 class="text-4xl sm:text-5xl">{c.h1}</h1>
+      <p class="mt-4 max-w-2xl text-soft">{c.intro}</p>
+    </div>
+    <dl class="mt-8 grid gap-6 sm:grid-cols-3">
+      <div>
+        <dt class="text-soft">{c.phone}</dt>
+        <dd class="text-lg">
+          <a href={`tel:${site.phone.replace(/\s/g, '')}`} class="hover:text-brass">
+            {site.phone}
+          </a>
+        </dd>
+        <dd class="text-soft">{facts.channels}</dd>
+      </div>
+      <div>
+        <dt class="text-soft">{c.when}</dt>
+        <dd class="text-lg">{facts.hours}</dd>
+        <dd class="text-soft">{c.callBack}</dd>
+      </div>
+      <div>
+        <dt class="text-soft">{c.language}</dt>
+        <dd class="text-lg">{facts.languages}</dd>
+      </div>
+    </dl>
+    <p class="mt-6 text-soft">
+      {site.company} · {c.licence} {site.licence} · ABN {site.abn} · {facts.insurance}
+    </p>
+    <p class="mt-6">
+      {c.areas}
+      {areas.map((a, i) => (
+        <>
+          {i > 0 && c.separator}
+          <a href={href(areaPath(a))} class="text-brass underline">
+            {a.name}
+          </a>
+        </>
+      ))}
+      {c.fullStop}
+    </p>
+  </section>
+
+  <EnquiryForm />
+</Base>

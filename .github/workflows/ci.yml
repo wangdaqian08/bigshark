@@ -31,7 +31,7 @@ jobs:
       - run: npm run lint
 
   lint-rules:
-    name: Lint rules fire
+    name: Lint and text rules fire
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -43,6 +43,8 @@ jobs:
       - run: npm ci
       # Breaks every rule on purpose and fails if any rule stays silent, so a config change cannot switch linting off.
       - run: npm run lint:verify
+      # The same for the two-language text check: change one language alone and the build must stop.
+      - run: npm run i18n:verify
 
   test:
     name: Unit tests
@@ -68,7 +70,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # Starts with the text check: stops when one language was changed and the other was not.
       - run: npm run build
+      # The text record must be committed with the text (the commit hook does it; this catches a skipped hook).
+      - run: node scripts/i18n-lock.ts --ci
 
   green:
     name: CI green

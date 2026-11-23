@@ -1,6 +1,8 @@
 ---
 import '../styles/global.css'
 import { site, nav, areas, areaPath } from '../data/site.ts'
+import { langOf, pathIn, LANG_COOKIE } from '../lib/i18n.ts'
+import { text } from '../lib/text.ts'
 import StyleSwitcher from '../components/StyleSwitcher.astro'
 
 interface Props {
@@ -8,17 +10,27 @@ interface Props {
   description: string
 }
 const { title, description } = Astro.props
-const canonical = new URL(Astro.url.pathname, Astro.site)
+const path = Astro.url.pathname
+const lang = langOf(path)
+const zh = lang === 'zh'
+const canonical = new URL(path, Astro.site)
+const href = (p: string) => pathIn(lang, p)
+const all = text(lang)
+const t = all.layout
+const facts = all.site
 ---
 
 <!doctype html>
-<html lang="en-AU">
+<html lang={zh ? 'zh-Hans' : 'en-AU'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en-AU" href={new URL(pathIn('en', path), Astro.site)} />
+    <link rel="alternate" hreflang="zh-Hans" href={new URL(pathIn('zh', path), Astro.site)} />
+    <link rel="alternate" hreflang="x-default" href={new URL(pathIn('en', path), Astro.site)} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {site.skeleton && <meta name="robots" content="noindex, nofollow" />}
     {/* Apply the remembered style before first paint, so pages do not flash the other style. */}
@@ -34,19 +46,46 @@ const canonical = new URL(Astro.url.pathname, Astro.site)
   <body>
     <header class="border-b border-rule">
       <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-3 px-5 py-4">
-        <a href="/" class="mr-auto">
-          <span class="block text-lg font-semibold tracking-[.18em]">{site.brand.toUpperCase()}</span>
-          <span class="block text-[.7rem] uppercase tracking-[.14em] text-soft">{site.tagline}</span>
+        <a href={href('/')} class="mr-auto">
+          <span class="brand block text-lg font-semibold tracking-[.18em]">{t.brand.toUpperCase()}</span>
+          <span class="block text-[.7rem] uppercase tracking-[.14em] text-soft">{facts.tagline}</span>
         </a>
-        <nav aria-label="Main" class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+        <nav
+          aria-label={t.mainNav}
+          class="flex flex-wrap gap-x-6 gap-y-2 text-sm max-sm:order-2 max-sm:w-full"
+        >
           {nav.map((n) => (
-            <a href={n.href} class="hover:text-brass">
-              {n.label}
+            <a href={href(n.href)} class="hover:text-brass">
+              {all.nav[n.id]}
             </a>
           ))}
         </nav>
-        <a href="/contact/" class="rounded-sm bg-brass px-4 py-2 text-sm font-semibold text-ground">
-          Ask about your bathroom
+        {/* Language switch, option B of design/lang-switch.html. On a phone it sits beside the brand. */}
+        <div class="lang-switch" role="group" aria-label={t.languages}>
+          <a
+            href={pathIn('en', path)}
+            hreflang="en"
+            lang="en"
+            data-lang="en"
+            aria-current={zh ? undefined : 'page'}
+          >
+            EN
+          </a>
+          <a
+            href={pathIn('zh', path)}
+            hreflang="zh-Hans"
+            lang="zh-Hans"
+            data-lang="zh"
+            aria-current={zh ? 'page' : undefined}
+          >
+            中
+          </a>
+        </div>
+        <a
+          href={href('/contact/')}
+          class="rounded-sm bg-brass px-4 py-2 text-sm font-semibold text-ground max-sm:order-3"
+        >
+          {t.cta}
         </a>
       </div>
     </header>
@@ -59,31 +98,31 @@ const canonical = new URL(Astro.url.pathname, Astro.site)
       <div class="mx-auto grid max-w-6xl gap-8 px-5 py-10 sm:grid-cols-3">
         <div>
           <p class="text-ink">
-            {site.brand} <span lang="zh">{site.brandZh}</span>
+            {site.brand} <span lang="zh-Hans">{site.brandZh}</span>
           </p>
           <p>{site.company}</p>
           <p>
-            Licence {site.licence} · ABN {site.abn}
+            {t.licence} {site.licence} · ABN {site.abn}
           </p>
-          <p>{site.insurance}</p>
+          <p>{facts.insurance}</p>
         </div>
         <div>
-          <p class="text-ink">Contact</p>
+          <p class="text-ink">{t.contact}</p>
           <p>
             {site.builder} ·{' '}
             <a href={`tel:${site.phone.replace(/\s/g, '')}`} class="hover:text-brass">
               {site.phone}
             </a>
           </p>
-          <p>{site.channels}</p>
-          <p>{site.languages}</p>
+          <p>{facts.channels}</p>
+          <p>{facts.languages}</p>
         </div>
         <div>
-          <p class="text-ink">Bathroom renovations in</p>
+          <p class="text-ink">{t.areasIn}</p>
           <ul>
             {areas.map((a) => (
               <li>
-                <a href={areaPath(a)} class="block py-1.5 hover:text-brass">
+                <a href={href(areaPath(a))} class="block py-1.5 hover:text-brass">
                   {a.name}
                 </a>
               </li>
@@ -93,5 +132,13 @@ const canonical = new URL(Astro.url.pathname, Astro.site)
       </div>
     </footer>
     {site.styleSwitcher && <StyleSwitcher />}
+    {/* The switch remembers the choice, so the browser-language redirect (functions/_middleware.ts) stops applying.
+        shortcut: without script the choice is not remembered, so a Chinese browser is sent back to Chinese; add a ?lang= hand-off in the middleware if that matters. */}
+    <script is:inline define:vars={{ cookie: LANG_COOKIE }}>
+      document.addEventListener('click', (e) => {
+        const a = e.target instanceof Element && e.target.closest('[data-lang]')
+        if (a) document.cookie = `${cookie}=${a.dataset.lang}; path=/; max-age=31536000; samesite=lax`
+      })
+    </script>
   </body>
 </html>

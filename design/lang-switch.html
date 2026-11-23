@@ -1,0 +1,164 @@
+<title>Language Switch Options</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* Layout: one column of four candidates; each shows the real site header at desktop and phone width. */
+  :root {
+    --bg: #f4f3f0; --fg: #1a1c20; --soft: #5d6168; --line: #d8d5ce; --accent: #8a6420;
+    --serif: Georgia, 'Times New Roman', serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0d1015; --fg: #ece9e2; --soft: #9da2a9; --line: #2a3039; --accent: #d2a85e; color-scheme: dark } }
+  :root[data-theme="dark"] { --bg: #0d1015; --fg: #ece9e2; --soft: #9da2a9; --line: #2a3039; --accent: #d2a85e; color-scheme: dark }
+  body { background: var(--bg); color: var(--fg); font-family: var(--sans); line-height: 1.55; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding-block: 32px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 40px; }
+  h1, h2 { font-family: var(--serif); font-weight: 400; text-wrap: balance; margin: 0; }
+  h1 { font-size: 1.9rem; }
+  h2 { font-size: 1.35rem; }
+  p { margin: 0; }
+  .intro { display: grid; gap: 12px; max-width: 68ch; color: var(--soft); }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: .85rem; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+  .seg button { font: inherit; background: none; color: var(--fg); border: 0; padding: 6px 12px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+  .cand { display: grid; gap: 14px; border-top: 1px solid var(--line); padding-top: 24px; }
+  .cand-head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; }
+  .tag { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+  .rec { font-size: .72rem; border: 1px solid var(--accent); color: var(--accent); padding: 1px 8px; border-radius: 99px; }
+  .facts { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: .85rem; color: var(--soft); }
+  .facts b { color: var(--fg); font-weight: 600; }
+  .shots { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+  @media (max-width: 900px) { .shots { grid-template-columns: minmax(0, 1fr); } .phone { max-width: 340px; } }
+  .label { font-size: .72rem; color: var(--soft); margin-bottom: 6px; letter-spacing: .08em; text-transform: uppercase; }
+  .desk-scroll { overflow-x: auto; border: 1px solid var(--line); }
+  .desk-scroll .site { min-width: 760px; }
+  .phone .site { border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+
+  /* ----- The site mock: fixed site colours, independent of this page's theme ----- */
+  .site { --g: #10141a; --p: #171c24; --r: #2a313b; --i: #f2efe8; --s: #a3a8af; --b: #d2a85e; background: var(--g); color: var(--i); font-family: var(--sans); }
+  [data-style="paper"] .site { --g: #efeae0; --p: #f8f5ee; --r: #d3ccbd; --i: #121417; --s: #4b5058; --b: #1b3a8c; }
+  .hdr { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding: 16px 20px; border-bottom: 1px solid var(--r); }
+  .brand { margin-right: auto; text-decoration: none; color: inherit; }
+  .brand b { display: block; font-size: 1.05rem; letter-spacing: .18em; font-weight: 600; }
+  :lang(zh) .brand b { letter-spacing: .08em; }
+  .brand small { display: block; font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: var(--s); }
+  .nav { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: .85rem; }
+  .nav span { cursor: default; }
+  .cta { background: var(--b); color: var(--g); font-weight: 600; font-size: .85rem; padding: 8px 14px; border-radius: 2px; }
+  .hero { padding: 26px 20px 30px; }
+  .hero h3 { font-family: var(--serif); font-weight: 400; font-size: 1.6rem; margin: 0 0 6px; }
+  .hero p { color: var(--s); font-size: .88rem; }
+  .phone .hdr { gap: 12px 14px; padding: 14px 16px; }
+  .phone .nav { order: 3; width: 100%; gap: 6px 18px; }
+  .phone .cta { order: 4; }
+  .phone .hero h3 { font-size: 1.3rem; }
+
+  /* Shared switch parts */
+  .sw { font: inherit; font-size: .85rem; color: var(--i); background: none; border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 4px; position: relative; }
+  .sw:hover { color: var(--b); }
+  .sw:focus-visible, .sw-seg button:focus-visible, .menu button:focus-visible { outline: 2px solid var(--b); outline-offset: 2px; }
+  .sw svg { width: 20px; height: 20px; flex: none; }
+  /* A: globe + menu */
+  .menu { position: absolute; right: 0; top: calc(100% + 6px); background: var(--p); border: 1px solid var(--r); min-width: 130px; padding: 4px; z-index: 5; display: grid; }
+  .menu button { font: inherit; font-size: .85rem; text-align: left; background: none; border: 0; color: var(--i); padding: 8px 10px; cursor: pointer; display: flex; justify-content: space-between; gap: 12px; }
+  .menu button:hover { background: var(--g); }
+  .menu button[aria-checked="true"]::after { content: "✓"; color: var(--b); }
+  .a-wrap { position: relative; }
+  /* B: segmented */
+  .sw-seg { display: inline-flex; border: 1px solid var(--r); border-radius: 2px; }
+  .sw-seg button { font: inherit; font-size: .8rem; min-height: 32px; min-width: 40px; padding: 0 10px; background: none; border: 0; color: var(--s); cursor: pointer; }
+  .sw-seg button + button { border-left: 1px solid var(--r); }
+  .sw-seg button[aria-pressed="true"] { background: var(--i); color: var(--g); font-weight: 600; }
+  /* C: icon only */
+  .sw-icon { border: 1px solid var(--r); border-radius: 2px; width: 36px; justify-content: center; padding: 0; }
+  .sw-icon svg { width: 22px; height: 22px; }
+  /* D: label in the other language */
+  .sw-text { border-bottom: 1px solid currentColor; min-height: auto; padding: 2px 0; border-radius: 0; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="intro">
+    <span class="tag">Big Shark Buildings · i18n</span>
+    <h1>Language switch: four options</h1>
+    <p>Each option sits in the real site header. Click the switch to change the mock between English and Chinese; all mocks change together. Visitors first see the language of their phone or computer. The switch is for people who want the other one.</p>
+    <div class="bar">
+      <span>Site style</span>
+      <div class="seg" role="group" aria-label="Site style">
+        <button id="st-night" type="button" aria-pressed="true" data-st="night">Night &amp; brass</button>
+        <button id="st-paper" type="button" aria-pressed="false" data-st="paper">Drawing paper</button>
+      </div>
+    </div>
+  </header>
+  <div id="list" style="display:grid;gap:40px"></div>
+</div>
+
+<script>
+  const T = {
+    en: { brand: 'BIG SHARK BUILDINGS', tag: 'Bathroom renovations · Sydney', nav: ['Bathrooms', 'Projects', 'Houses', 'Contact'], cta: 'Ask about your bathroom', h: 'Bathrooms rebuilt in old Sydney homes', p: 'Licensed builder 235778C. One builder from the first call to handover.' },
+    zh: { brand: '大鲨鱼施工公司', tag: '悉尼 · 浴室翻新', nav: ['浴室翻新', '项目案例', '住宅建造', '联系我'], cta: '咨询浴室翻新', h: '悉尼老房子的浴室翻新', p: '持牌建筑商 235778C。从第一通电话到交付，全程一人负责。' },
+  }
+  const globe = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3Z"/></svg>'
+  const wenA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h9M7.5 3v2M5 5c.6 3 2.6 5.6 5.5 7M10 5c-.7 3.4-3 6.3-6.5 8"/><path d="M12.5 21l4-10 4 10M14 17.5h5"/></svg>'
+  const caret = '<svg viewBox="0 0 24 24" style="width:12px;height:12px" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'
+
+  const CANDS = [
+    { id: 'A', name: 'Globe with a menu', note: 'The globe is the sign most sites use for language. It opens a short list with both languages.', facts: [['Taps', '2'], ['Chinese-only reader finds it', 'Yes, by the globe'], ['Phone space', 'Small']] },
+    { id: 'B', name: 'EN | 中 side by side', rec: true, note: 'Both languages show all the time. The one in use is filled. One tap, and nobody has to guess what the button does.', facts: [['Taps', '1'], ['Chinese-only reader finds it', 'Yes, sees 中'], ['Phone space', 'Small']] },
+    { id: 'C', name: '文A icon only', note: 'The translate sign. It takes the least space, but some older visitors do not know it.', facts: [['Taps', '1'], ['Chinese-only reader finds it', 'Maybe'], ['Phone space', 'Smallest']] },
+    { id: 'D', name: 'The other language as a word', note: 'English pages show “中文”; Chinese pages show “English”. The word is always in the language the reader wants.', facts: [['Taps', '1'], ['Chinese-only reader finds it', 'Yes, reads 中文'], ['Phone space', 'Small']] },
+  ]
+
+  let lang = 'en', style = 'night', openMenu = null
+
+  function sw(id, where) {
+    const key = id + '-' + where
+    if (id === 'A') {
+      const open = openMenu === key
+      return `<span class="a-wrap"><button class="sw" type="button" data-act="menu" data-key="${key}" aria-haspopup="true" aria-expanded="${open}" aria-label="Language: ${lang === 'en' ? 'English' : '中文'}">${globe}<span>${lang === 'en' ? 'EN' : '中文'}</span>${caret}</button>` +
+        (open ? `<span class="menu" role="menu"><button type="button" role="menuitemradio" aria-checked="${lang === 'en'}" data-set="en" lang="en">English</button><button type="button" role="menuitemradio" aria-checked="${lang === 'zh'}" data-set="zh" lang="zh">中文</button></span>` : '') + '</span>'
+    }
+    if (id === 'B') return `<span class="sw-seg" role="group" aria-label="Language"><button type="button" lang="en" aria-pressed="${lang === 'en'}" data-set="en">EN</button><button type="button" lang="zh" aria-pressed="${lang === 'zh'}" data-set="zh">中</button></span>`
+    if (id === 'C') return `<button class="sw sw-icon" type="button" data-set="${lang === 'en' ? 'zh' : 'en'}" aria-label="${lang === 'en' ? '切换到中文' : 'Switch to English'}" title="${lang === 'en' ? '中文' : 'English'}">${wenA}</button>`
+    return `<button class="sw sw-text" type="button" data-set="${lang === 'en' ? 'zh' : 'en'}" lang="${lang === 'en' ? 'zh' : 'en'}">${lang === 'en' ? '中文' : 'English'}</button>`
+  }
+
+  function site(id, where) {
+    const t = T[lang]
+    return `<div class="site" lang="${lang === 'zh' ? 'zh-Hans' : 'en'}"><div class="hdr">
+      <span class="brand"><b>${t.brand}</b><small>${t.tag}</small></span>
+      <span class="nav">${t.nav.map((n) => `<span>${n}</span>`).join('')}</span>
+      ${sw(id, where)}
+      <span class="cta">${t.cta}</span>
+    </div><div class="hero"><h3>${t.h}</h3><p>${t.p}</p></div></div>`
+  }
+
+  function render() {
+    document.documentElement.dataset.style = style
+    document.getElementById('list').innerHTML = CANDS.map((c) => `
+      <section class="cand" aria-labelledby="h-${c.id}">
+        <div class="cand-head"><span class="tag">Option ${c.id}</span><h2 id="h-${c.id}">${c.name}</h2>${c.rec ? '<span class="rec">Recommended</span>' : ''}</div>
+        <p style="max-width:68ch">${c.note}</p>
+        <div class="facts">${c.facts.map(([k, v]) => `<span>${k}: <b>${v}</b></span>`).join('')}</div>
+        <div class="shots">
+          <div style="min-width:0"><div class="label">Desktop</div><div class="desk-scroll">${site(c.id, 'd')}</div></div>
+          <div class="phone"><div class="label">Phone</div>${site(c.id, 'p')}</div>
+        </div>
+      </section>`).join('')
+  }
+
+  document.addEventListener('click', (e) => {
+    const st = e.target.closest('[data-st]')
+    if (st) {
+      style = st.dataset.st
+      document.querySelectorAll('[data-st]').forEach((b) => b.setAttribute('aria-pressed', b === st))
+      render(); return
+    }
+    const m = e.target.closest('[data-act="menu"]')
+    if (m) { openMenu = openMenu === m.dataset.key ? null : m.dataset.key; render(); return }
+    const set = e.target.closest('[data-set]')
+    if (set) { lang = set.dataset.set; openMenu = null; render(); return }
+    if (openMenu && !e.target.closest('.menu')) { openMenu = null; render() }
+  })
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && openMenu) { openMenu = null; render() } })
+  render()
+</script>
