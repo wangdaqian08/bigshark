@@ -372,7 +372,7 @@
   "thanks": {
     "title": "Enquiry received | {brand}",
     "description": "Your enquiry has been sent.",
-    "h1": "Got it!",
+    "h1": "Got it",
     "intro": "Your enquiry is with {builder}.",
     "next": [
       "I call you within one working day.",
