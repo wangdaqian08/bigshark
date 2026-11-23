@@ -1,0 +1,8 @@
+#!/bin/sh
+# main only changes through a merged pull request. GitHub does not enforce branch rules on a free private repo.
+while read local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "Push to main refused. Push a branch and open a pull request instead." >&2
+    exit 1
+  fi
+done

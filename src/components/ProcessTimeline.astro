@@ -1,72 +1,177 @@
 ---
 // From first call to handover. No script: the worry filter is radios + :has(), the line is a scroll-driven animation, details are native.
-// Bracketed text is a draft to be confirmed by the builder.
-type Fear = 'price' | 'strip' | 'corner' | 'delay';
+// Wording from the builder's answers, docs/builder-answers-2026-11-23.md.
+type Fear = 'price' | 'strip' | 'corner' | 'delay'
 
 const fears: { id: Fear; label: string }[] = [
   { id: 'price', label: 'The price creeping up' },
   { id: 'strip', label: 'Being told everything has to go' },
   { id: 'corner', label: 'Corners cut' },
   { id: 'delay', label: 'Delays, or a builder who disappears' },
-];
-const tagLabel: Record<Fear, string> = { price: 'Price', strip: 'Everything has to go', corner: 'Corners cut', delay: 'Delays or disappearing' };
+]
+const tagLabel: Record<Fear, string> = {
+  price: 'Price',
+  strip: 'Everything has to go',
+  corner: 'Corners cut',
+  delay: 'Delays or disappearing',
+}
 
-const phases: { name: string; steps: { title: string; text: string; meta?: string; fears: Fear[]; more: string; points: string[] }[] }[] = [
-  { name: 'Before you sign', steps: [
-    { title: 'Enquiry and a call', text: 'Send the form or ring me. I call back within [one working day] to talk through the room, the home and a rough budget.',
-      fears: [], more: 'What you get', points: ['A straight answer on whether the job suits me, before anyone visits.'] },
-    { title: 'Site visit and the written list', text: "I measure up, check the pipes and the existing waterproofing, and tell you what can stay. Then you get the list: what I will do, what I won't, what I promise, the price and the dates.",
-      meta: "$200 · deductible from the job · refunded in full if you don't go ahead", fears: ['price', 'strip', 'corner'],
-      more: 'What protects you', points: ['What can stay is written down as staying.', '[One price for everything on the list.]', 'The list is what we check at handover.'] },
-    { title: 'Contract and start date', text: 'A written contract with the list attached and a start date.',
-      meta: 'Deposit no more than 10%', fears: ['price', 'delay'],
-      more: 'What protects you', points: ['Over $20,000 you get five business days to change your mind.', 'Over $20,000 I take out Home Building Compensation cover before I start or ask for payment. It covers you if the builder dies, disappears or becomes insolvent.'] },
-  ] },
-  { name: 'During the work', steps: [
-    { title: 'Strip-out', text: 'The old room comes out. What is behind the tiles is photographed before anything is covered again.',
-      fears: ['price', 'strip'], more: 'If something turns up', points: ['You get photos and a written price for the extra work.', 'Nothing extra is done until you agree in writing.'] },
-    { title: 'Built layer by layer', text: 'Waterproofing, the fall, then tiles set out from one line so wall joints meet floor joints.',
-      meta: '[Photo update every week]', fears: ['corner', 'delay'],
-      more: 'What protects you', points: ['Waterproofing is checked before the first tile goes on. [How: flood test or certificate.]', 'If a date moves, you hear it from me, with the new date in writing.'] },
-  ] },
-  { name: 'Handover and after', steps: [
-    { title: 'Walk-through against the list', text: 'We go through the list together, item by item. Anything not right is fixed and checked again before sign-off.',
-      meta: '[Final payment once the list is ticked]', fears: ['price', 'corner'], more: 'What you keep', points: ['The ticked list.', '[Waterproofing certificate and other documents.]'] },
-    { title: 'After handover', text: 'The work is covered by NSW statutory warranties. A contract cannot take them away.',
-      meta: '6 years major defects · 2 years everything else', fears: ['corner'], more: 'What else', points: ['[His own follow-up, for example a check after six months.]'] },
-  ] },
-];
+const phases: {
+  name: string
+  steps: { title: string; text: string; meta?: string; fears: Fear[]; more: string; points: string[] }[]
+}[] = [
+  {
+    name: 'Before you sign',
+    steps: [
+      {
+        title: 'Enquiry and a call',
+        text: 'Send the form, or call, text, WeChat or WhatsApp me. I call back within one working day to talk through the room, the home and a rough budget.',
+        fears: [],
+        more: 'What you get',
+        points: ['A straight answer on whether the job suits me, before anyone visits.'],
+      },
+      {
+        title: 'A free visit and a quote',
+        text: 'I come out once, free. I listen to what you want, suggest a few design ideas and give you a quote.',
+        fears: ['price', 'strip'],
+        more: 'What you get',
+        points: [
+          'Ideas that suit Australian homes and Australian costs. A lot of online videos are based on styles, labour and materials from overseas.',
+          'If the tiles come off, the waterproofing has to be redone too. I tell you that now, not halfway through.',
+        ],
+      },
+      {
+        title: 'The written list',
+        text: "If you like the quote, I write the job out in detail: what I will do, what I won't, what I promise, what might come up, the price and the dates.",
+        meta: '$200 · taken off the job if I build it',
+        fears: ['price', 'strip', 'corner'],
+        more: 'What protects you',
+        points: [
+          "The list is yours to keep, so the $200 is not refunded if you don't go ahead.",
+          'One price for everything on the list.',
+          'Change your mind during the job and the price moves by the difference, up or down. No surprise mark-ups.',
+          'The list is what we check at handover.',
+        ],
+      },
+      {
+        title: 'Contract and start date',
+        text: 'A written contract with the list attached and a start date.',
+        meta: 'Deposit no more than 10%',
+        fears: ['price', 'delay'],
+        more: 'What protects you',
+        points: [
+          'Over $20,000 you get five business days to change your mind.',
+          'Over $20,000 I take out Home Building Compensation cover before I start or ask for payment. It covers you if the builder dies, disappears or becomes insolvent.',
+        ],
+      },
+    ],
+  },
+  {
+    name: 'During the work',
+    steps: [
+      {
+        title: 'Strip-out',
+        text: 'The old room comes out. In an older home, asbestos, tired pipes or faulty wiring can turn up behind the walls.',
+        fears: ['price', 'strip'],
+        more: 'If something turns up',
+        points: [
+          'I tell you first, with one or more ways to deal with it and a price for each.',
+          'You decide whether it is fixed, and how.',
+        ],
+      },
+      {
+        title: 'Built layer by layer',
+        text: 'Waterproofing, the fall, then tiles. I never save on waterproofing.',
+        meta: 'A progress report at least once a week',
+        fears: ['corner', 'delay'],
+        more: 'What protects you',
+        points: [
+          'The waterproofing is flood tested before tiling. On jobs with council approval a certifier inspects it and a waterproofing certificate follows. On other jobs you can have the certificate when the work is finished.',
+          'If something like old framing pushes the date back, I tell you early and give you a new date.',
+        ],
+      },
+    ],
+  },
+  {
+    name: 'Handover and after',
+    steps: [
+      {
+        title: 'Walk-through against the list',
+        text: 'We go through the list together, item by item. Anything not right is fixed and checked again before sign-off.',
+        meta: 'Final payment once everything is checked',
+        fears: ['price', 'corner'],
+        more: 'What you keep',
+        points: ['The ticked list.'],
+      },
+      {
+        title: 'After handover',
+        text: 'The same warranty as a new house, whether or not the job needed council approval. A contract cannot take it away.',
+        meta: '6 years major defects · 2 years everything else',
+        fears: ['corner'],
+        more: 'And after that',
+        points: ['I come back after three months to see how it is holding up.'],
+      },
+    ],
+  },
+]
 
-const all = phases.flatMap((p) => p.steps);
-let n = 0;
+let n = 0
 ---
+
 <section class="tl mx-auto mt-24 max-w-6xl px-5" aria-labelledby="tl-title">
-  <h2 id="tl-title" class="lead-rule text-3xl">From first call to handover</h2>
+  <h2 id="tl-title" class="lead-rule text-3xl">
+    From first call to handover
+  </h2>
   <p class="mt-3 max-w-2xl text-lg">Tap what worries you most, and see the steps that deal with it.</p>
 
   <div class="tl-grid mt-10">
     <fieldset class="fears">
       <legend class="font-serif text-xl">What worries you most?</legend>
       <div class="chips">
-        <label class="chip"><input type="radio" name="fear" value="all" checked /><span class="dot"></span>Show all steps</label>
-        {fears.map((f) => <label class="chip"><input type="radio" name="fear" value={f.id} /><span class="dot"></span>{f.label}</label>)}
+        <label class="chip">
+          <input type="radio" name="fear" value="all" checked />
+          <span class="dot"></span>Show all steps
+        </label>
+        {fears.map((f) => (
+          <label class="chip">
+            <input type="radio" name="fear" value={f.id} />
+            <span class="dot"></span>
+            {f.label}
+          </label>
+        ))}
       </div>
     </fieldset>
 
     <ol class="track">
       {phases.map((p) => (
         <>
-          <li class="phase" aria-hidden="true">{p.name}</li>
+          <li class="phase" aria-hidden="true">
+            {p.name}
+          </li>
           {p.steps.map((s) => (
             <li class="step" data-f={s.fears.join(' ')}>
-              <span class="node" aria-hidden="true">{++n}</span>
+              <span class="node" aria-hidden="true">
+                {++n}
+              </span>
               <h3 class="font-serif text-xl">{s.title}</h3>
               <p class="text-soft">{s.text}</p>
               {s.meta && <span class="meta">{s.meta}</span>}
-              {s.fears.length > 0 && <div class="tags">{s.fears.map((f) => <span class="tag" data-t={f}>{tagLabel[f]}</span>)}</div>}
+              {s.fears.length > 0 && (
+                <div class="tags">
+                  {s.fears.map((f) => (
+                    <span class="tag" data-t={f}>
+                      {tagLabel[f]}
+                    </span>
+                  ))}
+                </div>
+              )}
               <details>
                 <summary>{s.more}</summary>
-                <ul>{s.points.map((x) => <li>{x}</li>)}</ul>
+                <ul>
+                  {s.points.map((x) => (
+                    <li>{x}</li>
+                  ))}
+                </ul>
               </details>
             </li>
           ))}
@@ -77,77 +182,321 @@ let n = 0;
 </section>
 
 <style>
-  .tl-grid { display: grid; gap: 2.5rem; grid-template-columns: minmax(0, 16rem) minmax(0, 1fr); align-items: start; }
+  .tl-grid {
+    display: grid;
+    gap: 2.5rem;
+    grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+    align-items: start;
+  }
 
-  .fears { position: sticky; top: 1.5rem; border: 0; padding: 0; margin: 0; min-width: 0; display: flex; flex-direction: column; gap: .75rem; }
-  .fears legend { padding: 0; margin-bottom: .75rem; }
-  .chips { display: flex; flex-direction: column; gap: .5rem; }
+  .fears {
+    position: sticky;
+    top: 1.5rem;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .fears legend {
+    padding: 0;
+    margin-bottom: 0.75rem;
+  }
+  .chips {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
   /* Choices look like buttons at rest: a fill, a border and a radio dot. position: relative keeps the hidden radio inside its scroll box on phones. */
-  .chip { position: relative; display: flex; align-items: center; gap: .6rem; cursor: pointer; padding: .7rem .9rem; min-height: 3rem; font-weight: 500;
-          background: var(--color-panel); border: 1px solid var(--color-rule); border-radius: 6px; transition: border-color .2s, background .2s, color .2s, transform .1s; }
-  .chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-  .dot { flex: none; width: 1rem; height: 1rem; border-radius: 50%; border: 2px solid var(--color-soft); }
-  .chip:hover { border-color: var(--color-brass); }
-  .chip:active { transform: translateY(1px); }
-  .chip:has(input:checked) { border-color: var(--color-brass); background: var(--color-brass); color: var(--color-ground); }
-  .chip:has(input:checked) .dot { border-color: var(--color-ground); background: var(--color-ground); box-shadow: inset 0 0 0 3px var(--color-brass); }
-  .chip:has(input:focus-visible) { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+  .chip {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    cursor: pointer;
+    padding: 0.7rem 0.9rem;
+    min-height: 3rem;
+    font-weight: 500;
+    background: var(--color-panel);
+    border: 1px solid var(--color-rule);
+    border-radius: 6px;
+    transition:
+      border-color 0.2s,
+      background 0.2s,
+      color 0.2s,
+      transform 0.1s;
+  }
+  .chip input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+  .dot {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    border: 2px solid var(--color-soft);
+  }
+  .chip:hover {
+    border-color: var(--color-brass);
+  }
+  .chip:active {
+    transform: translateY(1px);
+  }
+  .chip:has(input:checked) {
+    border-color: var(--color-brass);
+    background: var(--color-brass);
+    color: var(--color-ground);
+  }
+  .chip:has(input:checked) .dot {
+    border-color: var(--color-ground);
+    background: var(--color-ground);
+    box-shadow: inset 0 0 0 3px var(--color-brass);
+  }
+  .chip:has(input:focus-visible) {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
 
-  .track { list-style: none; padding: 0 0 0 3rem; margin: 0; position: relative; display: flex; flex-direction: column; gap: 1.75rem; }
-  .track::before, .track::after { content: ""; position: absolute; left: .75rem; top: .6rem; bottom: .6rem; width: 2px; background: var(--color-rule); }
-  .track::after { background: var(--color-brass); transform-origin: top; }
+  .track {
+    list-style: none;
+    padding: 0 0 0 3rem;
+    margin: 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+  .track::before,
+  .track::after {
+    content: '';
+    position: absolute;
+    left: 0.75rem;
+    top: 0.6rem;
+    bottom: 0.6rem;
+    width: 2px;
+    background: var(--color-rule);
+  }
+  .track::after {
+    background: var(--color-brass);
+    transform-origin: top;
+  }
 
-  .phase { font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; color: var(--color-brass); position: relative; padding-top: .75rem; }
-  .phase:first-child { padding-top: 0; }
-  .phase::before { content: ""; position: absolute; left: -2.6rem; bottom: .55rem; width: .9rem; height: 2px; background: var(--color-brass); }
+  .phase {
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-brass);
+    position: relative;
+    padding-top: 0.75rem;
+  }
+  .phase:first-child {
+    padding-top: 0;
+  }
+  .phase::before {
+    content: '';
+    position: absolute;
+    left: -2.6rem;
+    bottom: 0.55rem;
+    width: 0.9rem;
+    height: 2px;
+    background: var(--color-brass);
+  }
 
-  .step { position: relative; display: flex; flex-direction: column; gap: .4rem; transition: opacity .25s; }
-  .step > p { max-width: 36em; }
-  .node { position: absolute; left: -3rem; top: .1rem; width: 1.65rem; height: 1.65rem; border-radius: 50%; display: grid; place-items: center; z-index: 1;
-          font-size: .8rem; font-variant-numeric: tabular-nums; background: var(--color-ground); border: 2px solid var(--color-brass); color: var(--color-brass); transition: box-shadow .25s, background .25s, color .25s; }
-  .meta { align-self: flex-start; font-size: .875rem; color: var(--color-brass); border: 1px solid var(--color-brass); padding: .1rem .6rem; border-radius: 2px; font-variant-numeric: tabular-nums; }
-  .tags { display: flex; flex-wrap: wrap; gap: .4rem; }
-  .tag { font-size: .75rem; color: var(--color-soft); border: 1px solid var(--color-rule); padding: 0 .5rem; border-radius: 2px; transition: background .2s, color .2s, border-color .2s; }
+  .step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    transition: opacity 0.25s;
+  }
+  .step > p {
+    max-width: 36em;
+  }
+  .node {
+    position: absolute;
+    left: -3rem;
+    top: 0.1rem;
+    width: 1.65rem;
+    height: 1.65rem;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    z-index: 1;
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    background: var(--color-ground);
+    border: 2px solid var(--color-brass);
+    color: var(--color-brass);
+    transition:
+      box-shadow 0.25s,
+      background 0.25s,
+      color 0.25s;
+  }
+  .meta {
+    align-self: flex-start;
+    font-size: 0.875rem;
+    color: var(--color-brass);
+    border: 1px solid var(--color-brass);
+    padding: 0.1rem 0.6rem;
+    border-radius: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .tag {
+    font-size: 0.75rem;
+    color: var(--color-soft);
+    border: 1px solid var(--color-rule);
+    padding: 0 0.5rem;
+    border-radius: 2px;
+    transition:
+      background 0.2s,
+      color 0.2s,
+      border-color 0.2s;
+  }
 
-  details { max-width: 36em; interpolate-size: allow-keywords; }
-  summary { cursor: pointer; list-style: none; font-size: .95rem; display: inline-flex; gap: .5rem; align-items: center; padding-block: .25rem; }
-  summary::-webkit-details-marker { display: none; }
-  summary::before { content: "+"; color: var(--color-brass); width: 1ch; transition: transform .25s; }
-  details[open] summary::before { transform: rotate(45deg); }
-  details ul { margin-top: .4rem; padding-left: 1.1em; list-style: disc; color: var(--color-soft); display: flex; flex-direction: column; gap: .25rem; }
-  details::details-content { block-size: 0; overflow: hidden; transition: block-size .3s ease, content-visibility .3s allow-discrete; }
-  details[open]::details-content { block-size: auto; }
+  details {
+    max-width: 36em;
+    interpolate-size: allow-keywords;
+  }
+  summary {
+    cursor: pointer;
+    list-style: none;
+    font-size: 0.95rem;
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    padding-block: 0.25rem;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::before {
+    content: '+';
+    color: var(--color-brass);
+    width: 1ch;
+    transition: transform 0.25s;
+  }
+  details[open] summary::before {
+    transform: rotate(45deg);
+  }
+  details ul {
+    margin-top: 0.4rem;
+    padding-left: 1.1em;
+    list-style: disc;
+    color: var(--color-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  details::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition:
+      block-size 0.3s ease,
+      content-visibility 0.3s allow-discrete;
+  }
+  details[open]::details-content {
+    block-size: auto;
+  }
 
   /* Choosing a worry fades the steps that do not deal with it. Every step stays in the page and readable. */
-  .tl:has(input[value="price"]:checked)  .step:not([data-f~="price"]),
-  .tl:has(input[value="strip"]:checked)  .step:not([data-f~="strip"]),
-  .tl:has(input[value="corner"]:checked) .step:not([data-f~="corner"]),
-  .tl:has(input[value="delay"]:checked)  .step:not([data-f~="delay"]) { opacity: .28; }
-  .tl:has(input[value="price"]:checked)  .step[data-f~="price"]  .node,
-  .tl:has(input[value="strip"]:checked)  .step[data-f~="strip"]  .node,
-  .tl:has(input[value="corner"]:checked) .step[data-f~="corner"] .node,
-  .tl:has(input[value="delay"]:checked)  .step[data-f~="delay"]  .node { background: var(--color-brass); color: var(--color-ground); box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-brass) 18%, transparent); animation: none; }
-  .tl:has(input[value="price"]:checked)  .tag[data-t="price"],
-  .tl:has(input[value="strip"]:checked)  .tag[data-t="strip"],
-  .tl:has(input[value="corner"]:checked) .tag[data-t="corner"],
-  .tl:has(input[value="delay"]:checked)  .tag[data-t="delay"] { background: var(--color-brass); border-color: var(--color-brass); color: var(--color-ground); }
+  .tl:has(input[value='price']:checked) .step:not([data-f~='price']),
+  .tl:has(input[value='strip']:checked) .step:not([data-f~='strip']),
+  .tl:has(input[value='corner']:checked) .step:not([data-f~='corner']),
+  .tl:has(input[value='delay']:checked) .step:not([data-f~='delay']) {
+    opacity: 0.28;
+  }
+  .tl:has(input[value='price']:checked) .step[data-f~='price'] .node,
+  .tl:has(input[value='strip']:checked) .step[data-f~='strip'] .node,
+  .tl:has(input[value='corner']:checked) .step[data-f~='corner'] .node,
+  .tl:has(input[value='delay']:checked) .step[data-f~='delay'] .node {
+    background: var(--color-brass);
+    color: var(--color-ground);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-brass) 18%, transparent);
+    animation: none;
+  }
+  .tl:has(input[value='price']:checked) .tag[data-t='price'],
+  .tl:has(input[value='strip']:checked) .tag[data-t='strip'],
+  .tl:has(input[value='corner']:checked) .tag[data-t='corner'],
+  .tl:has(input[value='delay']:checked) .tag[data-t='delay'] {
+    background: var(--color-brass);
+    border-color: var(--color-brass);
+    color: var(--color-ground);
+  }
 
   /* The brass line draws down to where the reader is. Without support, or with reduced motion, it is simply drawn. */
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
       /* Longhands on purpose: the minifier folds a shorthand + animation-timeline into one shorthand, which browsers reject. */
-      .track::after { animation-name: draw; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: view(); animation-range: cover 50vh cover calc(100% - 50vh); }
-      .node { animation-name: lit; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: view(); animation-range: entry 100% cover 50%; }
+      .track::after {
+        animation-name: draw;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-duration: auto;
+        animation-timeline: view();
+        animation-range: cover 50vh cover calc(100% - 50vh);
+      }
+      .node {
+        animation-name: lit;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-duration: auto;
+        animation-timeline: view();
+        animation-range: entry 100% cover 50%;
+      }
     }
   }
-  @keyframes draw { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-  @keyframes lit { from { border-color: var(--color-rule); color: var(--color-soft); } to { border-color: var(--color-brass); color: var(--color-brass); } }
+  @keyframes draw {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+  @keyframes lit {
+    from {
+      border-color: var(--color-rule);
+      color: var(--color-soft);
+    }
+    to {
+      border-color: var(--color-brass);
+      color: var(--color-brass);
+    }
+  }
 
   @media (max-width: 760px) {
-    .tl-grid { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
-    .fears { top: 0; z-index: 2; background: var(--color-ground); padding-block: .6rem; }
-    .fears legend { font-size: 1.05rem; margin-bottom: .5rem; }
-    .chips { flex-direction: row; overflow-x: auto; padding-bottom: .25rem; }
-    .chip { flex: none; padding: .5rem .75rem; }
+    .tl-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.75rem;
+    }
+    .fears {
+      top: 0;
+      z-index: 2;
+      background: var(--color-ground);
+      padding-block: 0.6rem;
+    }
+    .fears legend {
+      font-size: 1.05rem;
+      margin-bottom: 0.5rem;
+    }
+    .chips {
+      flex-direction: row;
+      overflow-x: auto;
+      padding-bottom: 0.25rem;
+    }
+    .chip {
+      flex: none;
+      padding: 0.5rem 0.75rem;
+    }
   }
 </style>

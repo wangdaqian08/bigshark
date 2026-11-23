@@ -1,47 +1,52 @@
 // Cloudflare Pages Function: receives the enquiry form and emails it to the builder. No database.
-import { parseEnquiry, jobSize } from '../../src/lib/enquiry.ts';
-import { services } from '../../src/data/site.ts';
-import { checkPhotos } from '../../src/lib/photos.ts';
+import { parseEnquiry, jobSize } from '../../src/lib/enquiry.ts'
+import { services } from '../../src/data/site.ts'
+import { checkPhotos } from '../../src/lib/photos.ts'
 
 interface Env {
-  RESEND_API_KEY?: string; // secret
-  ENQUIRY_TO?: string; // the builder's inbox
-  ENQUIRY_FROM?: string; // a sender on a domain verified with the mail provider
-  ENQUIRY_DEMO?: string; // "1" = accept without sending, for local preview only
+  RESEND_API_KEY?: string // secret
+  ENQUIRY_TO?: string // the builder's inbox
+  ENQUIRY_FROM?: string // a sender on a domain verified with the mail provider
+  ENQUIRY_DEMO?: string // "1" = accept without sending, for local preview only
 }
 
 // Workers have no Buffer without nodejs_compat; chunks keep String.fromCharCode under the argument limit.
 const base64 = (buf: ArrayBuffer) => {
-  const bytes = new Uint8Array(buf);
-  let s = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(s);
-};
-const safeName = (name: string, i: number) => name.replace(/[^\w.\- ]+/g, '_').slice(-80) || `photo-${i + 1}.jpg`;
+  const bytes = new Uint8Array(buf)
+  let s = ''
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+  return btoa(s)
+}
+const safeName = (name: string, i: number) =>
+  name.replace(/[^\w.\- ]+/g, '_').slice(-80) || `photo-${i + 1}.jpg`
 
-const sorry =(message: string, status: number) =>
-  new Response(`${message}\n\nPlease go back and try again, or call instead.`, { status, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+const sorry = (message: string, status: number) =>
+  new Response(`${message}\n\nPlease go back and try again, or call instead.`, {
+    status,
+    headers: { 'content-type': 'text/plain; charset=utf-8' },
+  })
 
 export const onRequestPost = async ({ request, env }: { request: Request; env: Env }) => {
-  const form = await request.formData();
-  const parsed = parseEnquiry({ ...Object.fromEntries(form), services: form.getAll('service') }); // fromEntries keeps only one ticked box
-  if (!parsed.ok) return sorry(parsed.error, 400);
+  const form = await request.formData()
+  const parsed = parseEnquiry({ ...Object.fromEntries(form), services: form.getAll('service') }) // fromEntries keeps only one ticked box
+  if (!parsed.ok) return sorry(parsed.error, 400)
   // An empty file input still sends one nameless, empty file.
-  const photos = form.getAll('photos').filter((f): f is File => f instanceof File && f.size > 0);
-  const photoError = checkPhotos(photos);
-  if (photoError) return sorry(photoError, 400);
+  const photos = form.getAll('photos').filter((f): f is File => f instanceof File && f.size > 0)
+  const photoError = checkPhotos(photos)
+  if (photoError) return sorry(photoError, 400)
 
-  const thanks = Response.redirect(new URL('/thanks/', request.url).toString(), 303);
-  if (parsed.spam || env.ENQUIRY_DEMO === '1') return thanks; // bots get the same answer as people
+  const thanks = Response.redirect(new URL('/thanks/', request.url).toString(), 303)
+  if (parsed.spam || env.ENQUIRY_DEMO === '1') return thanks // bots get the same answer as people
 
   // Never say "sent" when nothing was sent: an unconfigured site must fail loudly, not lose enquiries.
-  if (!env.RESEND_API_KEY || !env.ENQUIRY_TO || !env.ENQUIRY_FROM) return sorry('The enquiry form is not set up yet.', 503);
+  if (!env.RESEND_API_KEY || !env.ENQUIRY_TO || !env.ENQUIRY_FROM)
+    return sorry('The enquiry form is not set up yet.', 503)
 
-  const e = parsed.value;
+  const e = parsed.value
   // The subject starts with the largest job ticked, so small jobs can be sorted or filtered in his inbox.
-  const size = jobSize(e.services);
-  const tag = size ? `[${size[0].toUpperCase()}${size.slice(1)} job]` : '[Job not stated]';
-  const ticked = services.filter((s) => e.services.includes(s.id)).map((s) => `  - ${s.label} (${s.size})`);
+  const size = jobSize(e.services)
+  const tag = size ? `[${size[0].toUpperCase()}${size.slice(1)} job]` : '[Job not stated]'
+  const ticked = services.filter((s) => e.services.includes(s.id)).map((s) => `  - ${s.label} (${s.size})`)
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
@@ -50,10 +55,25 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
       to: env.ENQUIRY_TO,
       ...(e.email && { reply_to: e.email }),
       subject: `${tag} Enquiry: ${e.name}, ${e.suburb}`,
-      text: [`Name: ${e.name}`, `Phone: ${e.phone}`, `Email: ${e.email || '-'}`, `Suburb: ${e.suburb}`, `Home: ${e.houseType || '-'}`,
-        'Wants:', ...(ticked.length ? ticked : ['  - (nothing ticked)']), `Photos: ${photos.length} attached`, '', e.message || '(no message)'].join('\n'),
-      attachments: await Promise.all(photos.map(async (f, i) => ({ filename: safeName(f.name, i), content: base64(await f.arrayBuffer()) }))),
+      text: [
+        `Name: ${e.name}`,
+        `Phone: ${e.phone}`,
+        `Email: ${e.email || '-'}`,
+        `Suburb: ${e.suburb}`,
+        `Home: ${e.houseType || '-'}`,
+        'Wants:',
+        ...(ticked.length ? ticked : ['  - (nothing ticked)']),
+        `Photos: ${photos.length} attached`,
+        '',
+        e.message || '(no message)',
+      ].join('\n'),
+      attachments: await Promise.all(
+        photos.map(async (f, i) => ({
+          filename: safeName(f.name, i),
+          content: base64(await f.arrayBuffer()),
+        })),
+      ),
     }),
-  });
-  return res.ok ? thanks : sorry('Your enquiry could not be sent.', 502);
-};
+  })
+  return res.ok ? thanks : sorry('Your enquiry could not be sent.', 502)
+}

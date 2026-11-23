@@ -1,48 +1,90 @@
 ---
-import Base from '../layouts/Base.astro';
-import Split from '../components/Split.astro';
-import EnquiryForm from '../components/EnquiryForm.astro';
-import { site } from '../data/site.ts';
+import Base from '../layouts/Base.astro'
+import Split from '../components/Split.astro'
+import EnquiryForm from '../components/EnquiryForm.astro'
+import { site } from '../data/site.ts'
 
 // All cases live on this one page. A case with no "before" photo shows finished photos only, without the slider.
+// Text from the builder's answers; Maroubra and Ashfield are waiting on details and photos.
 const projects = [
-  { title: '[Terrace bathroom, Newtown]', before: true },
-  { title: '[Second project, suburb]', before: true },
-  { title: '[Third project, suburb]', before: false },
-];
+  {
+    title: 'Extension, Newtown',
+    meta: 'Heritage conservation area · Under way',
+    hard: "Council's rules for a house in a conservation area, while getting the most out of the land. Then joining new work to a very old house so the two read as one, and holding the old house up, with its footings strengthened, while building beside it.",
+    did: 'Design, council approval and the build are all mine, so the heritage rules shaped the drawings from the start and the drawings can change on site when the old house asks for it.',
+    before: true,
+  },
+  {
+    title: 'Knock-down rebuild, Ryde',
+    meta: 'New house · Completed · Suburb record sale, 2026',
+    hard: 'A whole house to design, take through approval, build and fit out, with no gaps between the people doing each part.',
+    did: 'I ran it as the project manager: design, approvals, construction and the interior design. The house sold for a suburb record in 2026.',
+    before: false,
+  },
+  {
+    title: 'Extension, Maroubra',
+    meta: '[Details to come]',
+    hard: '[What made it hard.]',
+    did: '[What I did.]',
+    before: true,
+  },
+  {
+    title: 'Alterations, Ashfield',
+    meta: '[Details to come]',
+    hard: '[What made it hard.]',
+    did: '[What I did.]',
+    before: false,
+  },
+]
 ---
-<Base title={`Bathroom renovation projects | ${site.brand}`}
-      description="Bathroom renovations in terraces and older homes: what made each one difficult and how it was solved, with before and after photos.">
 
+<Base
+  title={`Projects | ${site.brand}`}
+  description="Extensions, rebuilds and renovations of older Sydney homes: what made each one difficult and how it was solved."
+>
   <section class="mx-auto max-w-6xl px-5 pt-12">
     <div class="lead-rule">
       <h1 class="text-4xl sm:text-5xl">Projects</h1>
-      <p class="mt-4 max-w-2xl text-soft">[One sentence: these are the jobs other people turned down or priced high.]</p>
+      <p class="mt-4 max-w-2xl text-soft">
+        Old houses, heritage rules and whole new homes. The harder the job, the more it helps that one person
+        designs, gets it approved and builds it.
+      </p>
     </div>
   </section>
 
   {projects.map((p) => (
     <section class="mx-auto mt-20 max-w-6xl px-5">
       <h2 class="text-3xl">{p.title}</h2>
-      <p class="text-soft">[Type of home] · [Weeks on site] · [Price band, if he agrees to show it]</p>
+      <p class="text-soft">{p.meta}</p>
       <div class="mt-6 grid gap-10 lg:grid-cols-2">
         <div>
           <h3 class="text-xl text-brass">What made it hard</h3>
-          <p class="mt-2 text-soft">[The problem, in plain words.]</p>
+          <p class="mt-2 text-soft">{p.hard}</p>
           <h3 class="mt-6 text-xl text-brass">What I did</h3>
-          <p class="mt-2 text-soft">[The solution, step by step.]</p>
+          <p class="mt-2 text-soft">{p.did}</p>
         </div>
         {p.before ? (
-          <Split label="Drag the line: before on the left, after on the right" left="Before" right="After" start={50}>
-            <div slot="left" class="mock">Before photo</div>
-            <div slot="right" class="mock">After photo, same view</div>
+          <Split
+            label="Drag the line: before on the left, after on the right"
+            left="Before"
+            right="After"
+            start={50}
+          >
+            <div slot="left" class="mock">
+              Before photo
+            </div>
+            <div slot="right" class="mock">
+              After photo, same view
+            </div>
           </Split>
         ) : (
           <div class="mock aspect-[16/10]">Finished photo</div>
         )}
       </div>
       <div class="mt-6 grid grid-cols-3 gap-4">
-        {[1, 2, 3].map(() => <div class="mock aspect-[4/3]">Detail photo</div>)}
+        {[1, 2, 3].map(() => (
+          <div class="mock aspect-[4/3]">Detail photo</div>
+        ))}
       </div>
     </section>
   ))}

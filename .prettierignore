@@ -1,0 +1,9 @@
+dist/
+.astro/
+.wrangler/
+package-lock.json
+# Research output, prototypes, the questionnaire and Chinese notes are kept as written.
+research/
+design/
+questionnaire/
+docs/

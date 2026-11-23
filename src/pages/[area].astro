@@ -1,43 +1,63 @@
 ---
-import Base from '../layouts/Base.astro';
-import EnquiryForm from '../components/EnquiryForm.astro';
-import { site, areas, type Area } from '../data/site.ts';
+import Base from '../layouts/Base.astro'
+import EnquiryForm from '../components/EnquiryForm.astro'
+import { site, areas, type Area } from '../data/site.ts'
 
 // One page per suburb in src/data/site.ts, at /bathroom-renovations-<suburb>/.
-export const getStaticPaths = () => areas.map((a) => ({ params: { area: `bathroom-renovations-${a.slug}` }, props: { area: a } }));
-const { area } = Astro.props as { area: Area };
+export const getStaticPaths = () =>
+  areas.map((a) => ({ params: { area: `bathroom-renovations-${a.slug}` }, props: { area: a } }))
+const { area } = Astro.props as { area: Area }
 
 // Where each numbered marker sits on the section drawing.
-const spots = [[70, 196], [150, 150], [215, 118], [300, 100], [200, 40]];
+const spots = [
+  [70, 196],
+  [150, 150],
+  [215, 118],
+  [300, 100],
+  [200, 40],
+]
 ---
-<Base title={`Bathroom renovations in ${area.name} | ${site.brand}`}
-      description={`Bathroom renovations in ${area.name} ${area.housing}: what makes them difficult and how a licensed builder handles each one.`}>
 
+<Base
+  title={`Bathroom renovations in ${area.name} | ${site.brand}`}
+  description={`Bathroom renovations in ${area.name} ${area.housing}: what makes them difficult and how a licensed builder handles each one.`}
+>
   <section class="mx-auto max-w-6xl px-5 pt-12">
     <div class="lead-rule">
       <h1 class="text-4xl sm:text-5xl">Bathroom renovations in {area.name}</h1>
-      <p class="mt-4 max-w-2xl text-soft">[One or two sentences about {area.housing} in {area.name} and why their bathrooms are not straightforward.]</p>
-      {!area.confirmed && <p class="mt-4 text-brass">Skeleton only: this suburb has not been chosen yet.</p>}
+      <p class="mt-4 max-w-2xl text-soft">
+        {site.builder} works on {area.housing} in {area.name}. Behind the tiles of an older home there is
+        usually something that is not on any drawing. This is what turns up, and what I do about it.
+      </p>
     </div>
   </section>
 
   <section class="mx-auto mt-24 max-w-6xl px-5">
     <h2 class="lead-rule text-3xl">What makes these homes hard</h2>
     <div class="mt-8 grid items-start gap-10 lg:grid-cols-2">
-      <svg viewBox="0 0 400 240" class="section" role="img" aria-label={`Section through a typical ${area.name} home with the difficult spots numbered`}>
+      <svg
+        viewBox="0 0 400 240"
+        class="section"
+        role="img"
+        aria-label={`Section through a typical ${area.name} home with the difficult spots numbered`}
+      >
         <path d="M40 220V70L200 20L360 70V220Z M40 130H360 M150 130V220 M250 70V220 M40 220H360" />
         <path d="M150 220L250 130" stroke-dasharray="4 4" />
         {area.difficulties.map((_, i) => (
           <a href={`#spot-${i + 1}`} aria-label={`Go to point ${i + 1}`}>
             <circle cx={spots[i][0]} cy={spots[i][1]} r="13" />
-            <text x={spots[i][0]} y={spots[i][1] + 5} text-anchor="middle">{i + 1}</text>
+            <text x={spots[i][0]} y={spots[i][1] + 5} text-anchor="middle">
+              {i + 1}
+            </text>
           </a>
         ))}
       </svg>
       <ol class="grid gap-4">
         {area.difficulties.map((d, i) => (
           <li id={`spot-${i + 1}`} class="spot border-l-2 border-rule pl-4">
-            <p class="text-lg">{i + 1}. {d.title}</p>
+            <p class="text-lg">
+              {i + 1}. {d.title}
+            </p>
             <p class="text-soft">{d.text}</p>
           </li>
         ))}
@@ -46,25 +66,17 @@ const spots = [[70, 196], [150, 150], [215, 118], [300, 100], [200, 40]];
   </section>
 
   <section class="mx-auto mt-24 max-w-6xl px-5">
-    <h2 class="lead-rule text-3xl">A bathroom in {area.name}</h2>
+    <h2 class="lead-rule text-3xl">A job in {area.name}</h2>
     <div class="mt-8 grid gap-10 lg:grid-cols-2">
       <div class="mock aspect-[16/10]">Photo of a real project in {area.name}</div>
       <div>
-        <p class="text-soft">[The project in three or four sentences: the home, the problem, what was done.]</p>
-        <p class="mt-4"><a href="/projects/" class="text-brass underline">See all projects</a></p>
+        <p class="text-soft">{area.project ?? `[A job in ${area.name}: to come from Collin.]`}</p>
+        <p class="mt-4">
+          <a href="/projects/" class="text-brass underline">
+            See all projects
+          </a>
+        </p>
       </div>
-    </div>
-  </section>
-
-  <section class="mx-auto mt-24 max-w-6xl px-5">
-    <h2 class="lead-rule text-3xl">Questions people in {area.name} ask</h2>
-    <div class="mt-5 max-w-2xl">
-      {['[Local question 1]', '[Local question 2]', '[Local question 3]'].map((q) => (
-        <details class="border-b border-rule py-3">
-          <summary class="cursor-pointer text-lg">{q}</summary>
-          <p class="mt-2 text-soft">[His answer.]</p>
-        </details>
-      ))}
     </div>
   </section>
 
@@ -72,10 +84,26 @@ const spots = [[70, 196], [150, 150], [215, 118], [300, 100], [200, 40]];
 </Base>
 
 <style>
-  .section path { fill: none; stroke: var(--color-soft); stroke-width: 2; }
-  .section circle { fill: var(--color-ground); stroke: var(--color-brass); stroke-width: 2; }
-  .section text { fill: var(--color-brass); font-size: 14px; font-family: var(--font-sans); }
+  .section path {
+    fill: none;
+    stroke: var(--color-soft);
+    stroke-width: 2;
+  }
+  .section circle {
+    fill: var(--color-ground);
+    stroke: var(--color-brass);
+    stroke-width: 2;
+  }
+  .section text {
+    fill: var(--color-brass);
+    font-size: 14px;
+    font-family: var(--font-sans);
+  }
   /* The marker links to its point in the list, which is then marked in brass. Every point is readable without clicking. */
-  .spot { scroll-margin-top: 2rem; }
-  .spot:target { border-color: var(--color-brass); }
+  .spot {
+    scroll-margin-top: 2rem;
+  }
+  .spot:target {
+    border-color: var(--color-brass);
+  }
 </style>

@@ -1,12 +1,16 @@
 ---
-import '../styles/global.css';
-import { site, nav, areas, areaPath } from '../data/site.ts';
-import StyleSwitcher from '../components/StyleSwitcher.astro';
+import '../styles/global.css'
+import { site, nav, areas, areaPath } from '../data/site.ts'
+import StyleSwitcher from '../components/StyleSwitcher.astro'
 
-interface Props { title: string; description: string }
-const { title, description } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+interface Props {
+  title: string
+  description: string
+}
+const { title, description } = Astro.props
+const canonical = new URL(Astro.url.pathname, Astro.site)
 ---
+
 <!doctype html>
 <html lang="en-AU">
   <head>
@@ -18,7 +22,14 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {site.skeleton && <meta name="robots" content="noindex, nofollow" />}
     {/* Apply the remembered style before first paint, so pages do not flash the other style. */}
-    {site.styleSwitcher && <script is:inline>try{var s=localStorage.getItem('bigshark-style');if(s&&s!=='night')document.documentElement.dataset.style=s}catch(e){}</script>}
+    {site.styleSwitcher && <script is:inline>
+      try {
+        const s = localStorage.getItem('bigshark-style')
+        if (s && s !== 'night') document.documentElement.dataset.style = s
+      } catch {
+        /* storage blocked: keep the default style */
+      }
+    </script>}
   </head>
   <body>
     <header class="border-b border-rule">
@@ -28,29 +39,56 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
           <span class="block text-[.7rem] uppercase tracking-[.14em] text-soft">{site.tagline}</span>
         </a>
         <nav aria-label="Main" class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-          {nav.map((n) => <a href={n.href} class="hover:text-brass">{n.label}</a>)}
+          {nav.map((n) => (
+            <a href={n.href} class="hover:text-brass">
+              {n.label}
+            </a>
+          ))}
         </nav>
-        <a href="/contact/" class="rounded-sm bg-brass px-4 py-2 text-sm font-semibold text-ground">Ask about your bathroom</a>
+        <a href="/contact/" class="rounded-sm bg-brass px-4 py-2 text-sm font-semibold text-ground">
+          Ask about your bathroom
+        </a>
       </div>
     </header>
 
-    <main><slot /></main>
+    <main>
+      <slot />
+    </main>
 
     <footer class="mt-24 border-t border-rule text-sm text-soft">
       <div class="mx-auto grid max-w-6xl gap-8 px-5 py-10 sm:grid-cols-3">
         <div>
-          <p class="text-ink">{site.brand}</p>
-          <p>{site.builder}, licensed builder</p>
-          <p>Licence {site.licence} · ABN {site.abn}</p>
+          <p class="text-ink">
+            {site.brand} <span lang="zh">{site.brandZh}</span>
+          </p>
+          <p>{site.company}</p>
+          <p>
+            Licence {site.licence} · ABN {site.abn}
+          </p>
+          <p>{site.insurance}</p>
         </div>
         <div>
           <p class="text-ink">Contact</p>
-          <p>{site.phone}</p>
-          <p>{site.email}</p>
+          <p>
+            {site.builder} ·{' '}
+            <a href={`tel:${site.phone.replace(/\s/g, '')}`} class="hover:text-brass">
+              {site.phone}
+            </a>
+          </p>
+          <p>{site.channels}</p>
+          <p>{site.languages}</p>
         </div>
         <div>
           <p class="text-ink">Bathroom renovations in</p>
-          <ul>{areas.map((a) => <li><a href={areaPath(a)} class="block py-1.5 hover:text-brass">{a.name}</a></li>)}</ul>
+          <ul>
+            {areas.map((a) => (
+              <li>
+                <a href={areaPath(a)} class="block py-1.5 hover:text-brass">
+                  {a.name}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </footer>
