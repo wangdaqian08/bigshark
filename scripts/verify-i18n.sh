@@ -25,21 +25,21 @@ expect() {
 }
 edit() { sed -i.bak "s/$2/$3/" "$1" && rm -f "$1.bak"; }
 
-grep -q '"h1": "Got it",' "$EN" && grep -q '"h1": "收到了",' "$ZH" || { echo "FAIL  fixture text not found"; exit 1; }
+grep -q '"h1": "Got it",' "$EN" && grep -q '"h1": "已收到",' "$ZH" || { echo "FAIL  fixture text not found"; exit 1; }
 
 edit "$EN" '"Got it"' '"Got it!"'
 expect 'English changed alone: npm run build stops' fail 'thanks.h1: English changed, Chinese did not' npm run build
 
-edit "$ZH" '"收到了"' '"收到啦"'
+edit "$ZH" '"已收到"' '"已收悉"'
 expect 'Chinese changed alone: stops' fail 'thanks.h1: Chinese changed, English did not' node scripts/i18n-lock.ts
 
-edit "$EN" '"Got it"' '"Got it!"'; edit "$ZH" '"收到了"' '"收到啦"'
+edit "$EN" '"Got it"' '"Got it!"'; edit "$ZH" '"已收到"' '"已收悉"'
 expect 'both languages changed: passes' pass - node scripts/i18n-lock.ts
 
 edit "$EN" '"h1": "Got it",' '"h1": "Got it", "extra": "More",'
 expect 'key in en.json only: stops' fail 'thanks.extra: only in en.json' node scripts/i18n-lock.ts
 
-edit "$ZH" '"收到了"' '"收到了 {name}"'
+edit "$ZH" '"已收到"' '"已收到 {name}"'
 expect 'different placeholders: stops' fail 'thanks.h1: placeholders differ' node scripts/i18n-lock.ts
 
 edit "$EN" '"Got it"' '""'
@@ -52,7 +52,7 @@ expect 'page uses a key that does not exist: the build stops' fail 'Text key "en
 edit "$EN" '"Got it"' '"Got it!"'
 expect 'one language changed, then confirmed: passes' pass - node scripts/i18n-lock.ts --confirm thanks.h1
 
-edit "$EN" '"Got it"' '"Got it!"'; edit "$ZH" '"收到了"' '"收到啦"'
+edit "$EN" '"Got it"' '"Got it!"'; edit "$ZH" '"已收到"' '"已收悉"'
 expect 'both changed but not recorded: CI stops' fail 'i18n.lock.json is out of date' node scripts/i18n-lock.ts --ci
 
 expect 'nothing changed: CI passes' pass - node scripts/i18n-lock.ts --ci
