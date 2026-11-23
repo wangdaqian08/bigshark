@@ -8,6 +8,7 @@
     "start": "npm run build && npm run preview",
     "preview": "npm run serve",
     "serve": "wrangler pages dev ./dist --port 8790 --ip 0.0.0.0 --compatibility-date 2026-11-01 --binding ENQUIRY_DEMO=1",
+    "stop": "pkill -f 'wrangler pages dev ./dist --port 8790' || true; astro dev stop; echo 'Stopped: preview (8790) and dev (4330).'",
     "test": "node --test \"src/lib/*.test.ts\""
   },
   "dependencies": {
