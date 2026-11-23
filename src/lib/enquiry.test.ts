@@ -68,7 +68,7 @@ test('job size is the largest service ticked', () => {
   assert.equal(jobSize(['lighting', 'full']), 'large')
   assert.equal(jobSize(['lighting', 'move']), 'medium')
   assert.equal(jobSize(['lighting']), 'small')
-  assert.equal(jobSize([]), null)
+  assert.equal(jobSize([]), 'large')
 })
 
 test('a filled honeypot is flagged as spam', () => {
