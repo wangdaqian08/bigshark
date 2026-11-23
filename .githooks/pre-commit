@@ -1,0 +1,6 @@
+#!/bin/sh
+# main only changes through a merged pull request. Turn on in a clone with: git config core.hooksPath .githooks
+if [ "$(git symbolic-ref --short HEAD 2>/dev/null)" = "main" ]; then
+  echo "Commit on main refused. Make a branch first: git switch -c <branch-name>" >&2
+  exit 1
+fi
