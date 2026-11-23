@@ -75,3 +75,10 @@ test('a filled honeypot is flagged as spam', () => {
   const r = parseEnquiry({ ...good, company: 'Acme' })
   assert.ok(r.ok && r.spam)
 })
+
+test('a form from a Chinese page gets its errors in Chinese', () => {
+  const r = parseEnquiry({ lang: 'zh', name: '', phone: '0412 345 678', suburb: 'Ryde' })
+  assert.deepEqual(r, { ok: false, error: '请填写姓名。' })
+  assert.equal(parseEnquiry({ name: '', phone: '0412 345 678', suburb: 'Ryde' }).ok, false)
+  assert.match(checkPhotos(Array(6).fill({ type: 'image/png', size: 1 }), 'zh')!, /最多选 5 张/)
+})

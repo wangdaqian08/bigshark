@@ -1,0 +1,177 @@
+---
+import Base from '../layouts/Base.astro'
+import EnquiryForm from '../components/EnquiryForm.astro'
+import { site } from '../data/site.ts'
+import { langOf, pathIn } from '../lib/i18n.ts'
+
+const zh = langOf(Astro.url.pathname) === 'zh'
+const href = (p: string) => pathIn(zh ? 'zh' : 'en', p)
+
+// Curves are one of his strengths (questionnaire); the stage wording is general practice, to be checked with him.
+const en = {
+  title: `Design, approvals and whole houses | ${site.brand}`,
+  description:
+    'The same licensed builder designs, gets the approvals and builds whole houses. See how a curve is set out and built, and a completed home in Ryde.',
+  h1: 'One person draws it, gets it approved and builds it',
+  intro: [
+    'When I manage the whole project I work out the design with the designer myself, and keep improving the drawings during the build. Nothing gets lost between designer, certifier and builder, and problems are fixed on paper before they cost money on site.',
+    'If you only need a builder, bring your own drawings, or I can introduce a designer I have worked with for years.',
+  ],
+  curveTitle: 'How a curve gets built',
+  curveLabel: 'A curved ceiling shown in three stages: set out, framed and finished',
+  stages: [
+    ['Set out', 'The curve is marked from one centre point before anything is cut.'],
+    ['Frame', 'Ribs cut to that line hold the curve true along its whole length.'],
+    ['Finish', 'The lining follows the ribs, so the finished surface has no flat spots.'],
+  ],
+  stagePhoto: (s: string) => `${s} photo`,
+  rydeTitle: 'A whole house in Ryde',
+  ryde: 'A knock-down rebuild. I managed the design, approvals, construction and interior design. In 2026 it sold for a record price for the suburb.',
+  rydePhoto: 'Interior or detail photo',
+  approvalsTitle: 'Approvals I handle',
+  approvals: [
+    'Complying Development Certificate (CDC)',
+    'Development Application (DA)',
+    'CDC and DA modifications',
+    'Construction Certificate',
+    'Occupation Certificate',
+    'Heritage conservation areas',
+  ],
+  handsTitle: 'The same hands on your bathroom',
+  hands:
+    'The setting-out that builds a house builds your bathroom: the same curves, the same waterproofing, the same eye for keeping the budget under control.',
+  handsLink: 'How a bathroom renovation works',
+}
+const c: typeof en = zh
+  ? {
+      title: `设计、审批和整屋建造 | ${site.brandZh}`,
+      description:
+        '同一位持牌建筑商负责设计、审批和整栋房屋的建造。看看弧线是怎么放线和施工的，以及 Ryde 一栋已完工的房子。',
+      h1: '一个人画图、报批、施工',
+      intro: [
+        '由我管理整个项目时，我会亲自和设计师一起确定设计，并在施工过程中不断完善图纸。设计师、认证师和建筑商之间不会有信息丢失，问题在图纸上就解决，不会到了工地才花冤枉钱。',
+        '如果你只需要建筑商，可以带上自己的图纸；也可以由我介绍合作多年的设计师。',
+      ],
+      curveTitle: '弧线是怎么做出来的',
+      curveLabel: '弧形天花板的三个阶段：放线、框架、完成面',
+      stages: [
+        ['放线', '下料之前，从一个圆心点把弧线画出来。'],
+        ['框架', '按这条线切出的龙骨，让整条弧线保持准确。'],
+        ['完成面', '面板顺着龙骨走，完成后的表面没有平点。'],
+      ],
+      stagePhoto: (s: string) => `${s}照片`,
+      rydeTitle: 'Ryde 的一整栋房子',
+      ryde: '推倒重建。设计、审批、施工和室内设计都由我管理。2026 年以该区创纪录的价格售出。',
+      rydePhoto: '室内或细节照片',
+      approvalsTitle: '我负责的审批',
+      approvals: [
+        '合规开发证书（CDC）',
+        '开发申请（DA）',
+        'CDC 和 DA 修改',
+        '施工证书（CC）',
+        '入住证书（OC）',
+        '遗产保护区',
+      ],
+      handsTitle: '同样的手艺，用在你的浴室',
+      hands: '建房子的放线功夫，同样用在你的浴室：同样的弧线，同样的防水，同样把预算控制住的眼光。',
+      handsLink: '浴室翻新是怎么做的',
+    }
+  : en
+---
+
+<Base title={c.title} description={c.description}>
+  <section class="mx-auto max-w-6xl px-5 pt-12">
+    <div class="lead-rule">
+      <h1 class="text-4xl sm:text-5xl">{c.h1}</h1>
+      {c.intro.map((p) => (
+        <p class="mt-4 max-w-2xl text-soft">{p}</p>
+      ))}
+    </div>
+  </section>
+
+  <section class="mx-auto mt-24 max-w-6xl px-5">
+    <h2 class="lead-rule text-3xl">{c.curveTitle}</h2>
+    <div class="curve mt-8 grid items-start gap-10 lg:grid-cols-2">
+      <svg viewBox="0 0 400 240" role="img" aria-label={c.curveLabel}>
+        <g class="c1">
+          <path d="M200 220L60 90M200 220L200 40M200 220L340 90" />
+          <circle cx="200" cy="220" r="4" />
+        </g>
+        <g class="c2">
+          <path d="M70 100L84 82M110 70L120 50M155 52L160 30M200 46L200 24M245 52L240 30M290 70L280 50M330 100L316 82" />
+        </g>
+        <path class="c3" d="M60 90Q200 -30 340 90" />
+      </svg>
+      <ol class="grid gap-4">
+        {c.stages.map(([title, text], i) => (
+          <li>
+            <label class="flex cursor-pointer items-baseline gap-3 text-lg">
+              <input type="radio" name="stage" value={i + 1} checked={i === 0} class="accent-brass" />
+              {i + 1}. {title}
+            </label>
+            <p class="ml-7 text-soft">{text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <div class="mt-8 grid grid-cols-3 gap-4">
+      {c.stages.map(([title]) => (
+        <div class="mock aspect-[4/3]">{c.stagePhoto(title)}</div>
+      ))}
+    </div>
+  </section>
+
+  <section class="mx-auto mt-24 max-w-6xl px-5">
+    <h2 class="lead-rule text-3xl">{c.rydeTitle}</h2>
+    <p class="mt-5 max-w-2xl text-soft">{c.ryde}</p>
+    <div class="mt-6 grid gap-4 sm:grid-cols-3">
+      {[1, 2, 3].map(() => (
+        <div class="mock aspect-[4/3]">{c.rydePhoto}</div>
+      ))}
+    </div>
+  </section>
+
+  <section class="mx-auto mt-24 max-w-6xl px-5">
+    <h2 class="lead-rule text-3xl">{c.approvalsTitle}</h2>
+    <ul class="mt-5 grid max-w-2xl gap-2 text-soft sm:grid-cols-2">
+      {c.approvals.map((x) => (
+        <li>{x}</li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="mx-auto mt-24 max-w-6xl px-5">
+    <h2 class="lead-rule text-3xl">{c.handsTitle}</h2>
+    <p class="mt-5 max-w-2xl text-soft">{c.hands}</p>
+    <p class="mt-4">
+      <a href={href('/bathroom-renovations/')} class="text-brass underline">
+        {c.handsLink}
+      </a>
+    </p>
+  </section>
+
+  <EnquiryForm />
+</Base>
+
+<style>
+  /* All three stages are always drawn; choosing one brightens it. */
+  .curve svg :is(path, circle) {
+    fill: none;
+    stroke: var(--color-soft);
+    stroke-width: 2;
+    stroke-linecap: round;
+    opacity: 0.3;
+    transition:
+      opacity 0.2s,
+      stroke 0.2s;
+  }
+  .curve svg .c3 {
+    stroke-width: 4;
+  }
+  .curve:has(input[value='1']:checked) .c1 :is(path, circle),
+  .curve:has(input[value='2']:checked) .c2 path,
+  .curve:has(input[value='3']:checked) .c3 {
+    stroke: var(--color-brass);
+    opacity: 1;
+  }
+</style>

@@ -1,0 +1,149 @@
+---
+import Base from '../layouts/Base.astro'
+import Split from '../components/Split.astro'
+import EnquiryForm from '../components/EnquiryForm.astro'
+import { site } from '../data/site.ts'
+import { langOf } from '../lib/i18n.ts'
+
+const zh = langOf(Astro.url.pathname) === 'zh'
+
+// All cases live on this one page. A case with no "before" photo shows finished photos only, without the slider.
+// Text from the builder's answers; Maroubra and Ashfield are waiting on details and photos.
+const en = {
+  title: `Projects | ${site.brand}`,
+  description:
+    'Extensions, rebuilds and renovations of older Sydney homes: what made each one difficult and how it was solved.',
+  h1: 'Projects',
+  intro:
+    'Old houses, heritage rules and whole new homes. The harder the job, the more it helps that one person designs, gets it approved and builds it.',
+  hardTitle: 'What made it hard',
+  didTitle: 'What I did',
+  splitLabel: 'Drag the line: before on the left, after on the right',
+  before: 'Before',
+  after: 'After',
+  beforePhoto: 'Before photo',
+  afterPhoto: 'After photo, same view',
+  finishedPhoto: 'Finished photo',
+  detailPhoto: 'Detail photo',
+  projects: [
+    {
+      title: 'Extension, Newtown',
+      meta: 'Heritage conservation area · Under way',
+      hard: "Council's rules for a house in a conservation area, while getting the most out of the land. Then joining new work to a very old house so the two read as one, and holding the old house up, with its footings strengthened, while building beside it.",
+      did: 'Design, council approval and the build are all mine, so the heritage rules shaped the drawings from the start and the drawings can change on site when the old house asks for it.',
+      before: true,
+    },
+    {
+      title: 'Knock-down rebuild, Ryde',
+      meta: 'New house · Completed · Suburb record sale, 2026',
+      hard: 'A whole house to design, take through approval, build and fit out, with no gaps between the people doing each part.',
+      did: 'I ran it as the project manager: design, approvals, construction and the interior design. The house sold for a suburb record in 2026.',
+      before: false,
+    },
+    {
+      title: 'Extension, Maroubra',
+      meta: '[Details to come]',
+      hard: '[What made it hard.]',
+      did: '[What I did.]',
+      before: true,
+    },
+    {
+      title: 'Alterations, Ashfield',
+      meta: '[Details to come]',
+      hard: '[What made it hard.]',
+      did: '[What I did.]',
+      before: false,
+    },
+  ],
+}
+const c: typeof en = zh
+  ? {
+      title: `项目案例 | ${site.brandZh}`,
+      description: '悉尼老房子的扩建、重建和翻新：每个项目难在哪里，又是怎么解决的。',
+      h1: '项目案例',
+      intro: '老房子、遗产保护规定和整栋新房。活越难，由一个人设计、报批并施工的好处就越明显。',
+      hardTitle: '难在哪里',
+      didTitle: '我做了什么',
+      splitLabel: '拖动中间的线：左边是施工前，右边是施工后',
+      before: '施工前',
+      after: '施工后',
+      beforePhoto: '施工前照片',
+      afterPhoto: '施工后照片，同一角度',
+      finishedPhoto: '完工照片',
+      detailPhoto: '细节照片',
+      projects: [
+        {
+          title: '扩建，Newtown',
+          meta: '遗产保护区 · 施工中',
+          hard: '市政府对保护区内房子的规定，同时还要把地块用到最好。然后把新建部分和一栋非常老的房子接在一起，看起来浑然一体；并且在旁边施工时撑住老房子、加固地基。',
+          did: '设计、市政府审批和施工都由我负责，所以遗产保护规定从一开始就体现在图纸里；老房子在现场出现情况时，图纸也能随时调整。',
+          before: true,
+        },
+        {
+          title: '推倒重建，Ryde',
+          meta: '新建房屋 · 已完工 · 2026 年创该区成交纪录',
+          hard: '一整栋房子要设计、报批、施工和室内装修，每个环节之间不能脱节。',
+          did: '我作为项目经理全程负责：设计、审批、施工和室内设计。2026 年这栋房子以该区创纪录的价格售出。',
+          before: false,
+        },
+        {
+          title: '扩建，Maroubra',
+          meta: '[详情待补充]',
+          hard: '[难在哪里。]',
+          did: '[我做了什么。]',
+          before: true,
+        },
+        {
+          title: '改建，Ashfield',
+          meta: '[详情待补充]',
+          hard: '[难在哪里。]',
+          did: '[我做了什么。]',
+          before: false,
+        },
+      ],
+    }
+  : en
+---
+
+<Base title={c.title} description={c.description}>
+  <section class="mx-auto max-w-6xl px-5 pt-12">
+    <div class="lead-rule">
+      <h1 class="text-4xl sm:text-5xl">{c.h1}</h1>
+      <p class="mt-4 max-w-2xl text-soft">{c.intro}</p>
+    </div>
+  </section>
+
+  {c.projects.map((p) => (
+    <section class="mx-auto mt-20 max-w-6xl px-5">
+      <h2 class="text-3xl">{p.title}</h2>
+      <p class="text-soft">{p.meta}</p>
+      <div class="mt-6 grid gap-10 lg:grid-cols-2">
+        <div>
+          <h3 class="text-xl text-brass">{c.hardTitle}</h3>
+          <p class="mt-2 text-soft">{p.hard}</p>
+          <h3 class="mt-6 text-xl text-brass">{c.didTitle}</h3>
+          <p class="mt-2 text-soft">{p.did}</p>
+        </div>
+        {p.before ? (
+          <Split label={c.splitLabel} left={c.before} right={c.after} start={50}>
+            <div slot="left" class="mock">
+              {c.beforePhoto}
+            </div>
+            <div slot="right" class="mock">
+              {c.afterPhoto}
+            </div>
+          </Split>
+        ) : (
+          <div class="mock aspect-[16/10]">{c.finishedPhoto}</div>
+        )}
+      </div>
+      <div class="mt-6 grid grid-cols-3 gap-4">
+        {[1, 2, 3].map(() => (
+          <div class="mock aspect-[4/3]">{c.detailPhoto}</div>
+        ))}
+      </div>
+    </section>
+  ))}
+
+  <EnquiryForm />
+</Base>

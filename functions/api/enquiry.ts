@@ -20,27 +20,27 @@ const base64 = (buf: ArrayBuffer) => {
 const safeName = (name: string, i: number) =>
   name.replace(/[^\w.\- ]+/g, '_').slice(-80) || `photo-${i + 1}.jpg`
 
-const sorry = (message: string, status: number) =>
-  new Response(`${message}\n\nPlease go back and try again, or call instead.`, {
-    status,
-    headers: { 'content-type': 'text/plain; charset=utf-8' },
-  })
-
 export const onRequestPost = async ({ request, env }: { request: Request; env: Env }) => {
   const form = await request.formData()
+  const zh = form.get('lang') === 'zh' // the hidden field on Chinese pages
+  const sorry = (message: string, status: number) =>
+    new Response(
+      `${message}\n\n${zh ? '请返回重试，或直接打电话。' : 'Please go back and try again, or call instead.'}`,
+      { status, headers: { 'content-type': 'text/plain; charset=utf-8' } },
+    )
   const parsed = parseEnquiry({ ...Object.fromEntries(form), services: form.getAll('service') }) // fromEntries keeps only one ticked box
   if (!parsed.ok) return sorry(parsed.error, 400)
   // An empty file input still sends one nameless, empty file.
   const photos = form.getAll('photos').filter((f): f is File => f instanceof File && f.size > 0)
-  const photoError = checkPhotos(photos)
+  const photoError = checkPhotos(photos, zh ? 'zh' : 'en')
   if (photoError) return sorry(photoError, 400)
 
-  const thanks = Response.redirect(new URL('/thanks/', request.url).toString(), 303)
+  const thanks = Response.redirect(new URL(zh ? '/zh/thanks/' : '/thanks/', request.url).toString(), 303)
   if (parsed.spam || env.ENQUIRY_DEMO === '1') return thanks // bots get the same answer as people
 
   // Never say "sent" when nothing was sent: an unconfigured site must fail loudly, not lose enquiries.
   if (!env.RESEND_API_KEY || !env.ENQUIRY_TO || !env.ENQUIRY_FROM)
-    return sorry('The enquiry form is not set up yet.', 503)
+    return sorry(zh ? '咨询表单尚未设置好。' : 'The enquiry form is not set up yet.', 503)
 
   const e = parsed.value
   // The subject starts with the largest job ticked, so small jobs can be sorted or filtered in his inbox.
@@ -54,7 +54,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
       from: env.ENQUIRY_FROM,
       to: env.ENQUIRY_TO,
       ...(e.email && { reply_to: e.email }),
-      subject: `${tag} Enquiry: ${e.name}, ${e.suburb}`,
+      subject: `${tag}${zh ? ' [中文]' : ''} Enquiry: ${e.name}, ${e.suburb}`,
       text: [
         `Name: ${e.name}`,
         `Phone: ${e.phone}`,
@@ -75,5 +75,5 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
       ),
     }),
   })
-  return res.ok ? thanks : sorry('Your enquiry could not be sent.', 502)
+  return res.ok ? thanks : sorry(zh ? '咨询没能发送出去。' : 'Your enquiry could not be sent.', 502)
 }
