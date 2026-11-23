@@ -38,21 +38,19 @@ const phases: { name: string; steps: { title: string; text: string; meta?: strin
 ];
 
 const all = phases.flatMap((p) => p.steps);
-const count = (f: Fear) => all.filter((s) => s.fears.includes(f)).length;
 let n = 0;
 ---
 <section class="tl mx-auto mt-24 max-w-6xl px-5" aria-labelledby="tl-title">
   <h2 id="tl-title" class="lead-rule text-3xl">From first call to handover</h2>
-  <p class="mt-3 max-w-2xl text-soft">{all.length} steps, in order. Each one says what happens and what protects you.</p>
+  <p class="mt-3 max-w-2xl text-lg">Tap what worries you most, and see the steps that deal with it.</p>
 
   <div class="tl-grid mt-10">
     <fieldset class="fears">
       <legend class="font-serif text-xl">What worries you most?</legend>
       <div class="chips">
-        <label class="chip"><input type="radio" name="fear" value="all" checked />All steps <small>{all.length}</small></label>
-        {fears.map((f) => <label class="chip"><input type="radio" name="fear" value={f.id} />{f.label} <small>{count(f.id)} steps</small></label>)}
+        <label class="chip"><input type="radio" name="fear" value="all" checked /><span class="dot"></span>Show all steps</label>
+        {fears.map((f) => <label class="chip"><input type="radio" name="fear" value={f.id} /><span class="dot"></span>{f.label}</label>)}
       </div>
-      <p class="hint">Pick one to bring forward the steps that deal with it.</p>
     </fieldset>
 
     <ol class="track">
@@ -84,14 +82,16 @@ let n = 0;
   .fears { position: sticky; top: 1.5rem; border: 0; padding: 0; margin: 0; min-width: 0; display: flex; flex-direction: column; gap: .75rem; }
   .fears legend { padding: 0; margin-bottom: .75rem; }
   .chips { display: flex; flex-direction: column; gap: .5rem; }
-  .chip { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; cursor: pointer; padding: .6rem .9rem; border: 1px solid var(--color-rule); border-radius: 2px; transition: border-color .2s, background .2s, color .2s; }
-  .chip small { color: var(--color-soft); font-size: .8rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  /* Choices look like buttons at rest: a fill, a border and a radio dot. position: relative keeps the hidden radio inside its scroll box on phones. */
+  .chip { position: relative; display: flex; align-items: center; gap: .6rem; cursor: pointer; padding: .7rem .9rem; min-height: 3rem; font-weight: 500;
+          background: var(--color-panel); border: 1px solid var(--color-rule); border-radius: 6px; transition: border-color .2s, background .2s, color .2s, transform .1s; }
   .chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-  .chip:hover { border-color: var(--color-soft); }
+  .dot { flex: none; width: 1rem; height: 1rem; border-radius: 50%; border: 2px solid var(--color-soft); }
+  .chip:hover { border-color: var(--color-brass); }
+  .chip:active { transform: translateY(1px); }
   .chip:has(input:checked) { border-color: var(--color-brass); background: var(--color-brass); color: var(--color-ground); }
-  .chip:has(input:checked) small { color: var(--color-ground); }
+  .chip:has(input:checked) .dot { border-color: var(--color-ground); background: var(--color-ground); box-shadow: inset 0 0 0 3px var(--color-brass); }
   .chip:has(input:focus-visible) { outline: 2px solid var(--color-ink); outline-offset: 2px; }
-  .hint { color: var(--color-soft); font-size: .875rem; }
 
   .track { list-style: none; padding: 0 0 0 3rem; margin: 0; position: relative; display: flex; flex-direction: column; gap: 1.75rem; }
   .track::before, .track::after { content: ""; position: absolute; left: .75rem; top: .6rem; bottom: .6rem; width: 2px; background: var(--color-rule); }
@@ -126,7 +126,7 @@ let n = 0;
   .tl:has(input[value="price"]:checked)  .step[data-f~="price"]  .node,
   .tl:has(input[value="strip"]:checked)  .step[data-f~="strip"]  .node,
   .tl:has(input[value="corner"]:checked) .step[data-f~="corner"] .node,
-  .tl:has(input[value="delay"]:checked)  .step[data-f~="delay"]  .node { background: var(--color-brass); color: var(--color-ground); box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-brass) 18%, transparent); }
+  .tl:has(input[value="delay"]:checked)  .step[data-f~="delay"]  .node { background: var(--color-brass); color: var(--color-ground); box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-brass) 18%, transparent); animation: none; }
   .tl:has(input[value="price"]:checked)  .tag[data-t="price"],
   .tl:has(input[value="strip"]:checked)  .tag[data-t="strip"],
   .tl:has(input[value="corner"]:checked) .tag[data-t="corner"],
@@ -135,8 +135,9 @@ let n = 0;
   /* The brass line draws down to where the reader is. Without support, or with reduced motion, it is simply drawn. */
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
-      .track::after { animation: draw linear both; animation-timeline: view(); animation-range: cover 50vh cover calc(100% - 50vh); }
-      .node { animation: lit linear both; animation-timeline: view(); animation-range: entry 100% cover 50%; }
+      /* Longhands on purpose: the minifier folds a shorthand + animation-timeline into one shorthand, which browsers reject. */
+      .track::after { animation-name: draw; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: view(); animation-range: cover 50vh cover calc(100% - 50vh); }
+      .node { animation-name: lit; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: view(); animation-range: entry 100% cover 50%; }
     }
   }
   @keyframes draw { from { transform: scaleY(0); } to { transform: scaleY(1); } }
@@ -148,6 +149,5 @@ let n = 0;
     .fears legend { font-size: 1.05rem; margin-bottom: .5rem; }
     .chips { flex-direction: row; overflow-x: auto; padding-bottom: .25rem; }
     .chip { flex: none; padding: .5rem .75rem; }
-    .hint { display: none; }
   }
 </style>
