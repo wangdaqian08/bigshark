@@ -1,5 +1,6 @@
 ---
-// From first call to handover. No script: the worry filter is radios + :has(), the line is a scroll-driven animation, details are native.
+// From first call to handover. The worry filter is radios + :has(), the line is a scroll-driven animation, details are native.
+// One small script marks the step the line has reached (design/timeline-current.html).
 // Wording from the builder's answers, docs/builder-answers-2026-11-23.md.
 import { langOf } from '../lib/i18n.ts'
 import { text } from '../lib/text.ts'
@@ -110,6 +111,31 @@ let n = 0
     </ol>
   </div>
 </section>
+
+<script>
+  // The current step is the last one whose circle has passed the middle of the screen, where the brass line ends.
+  const steps = [...document.querySelectorAll<HTMLElement>('.tl .step')]
+  let queued = false
+  const mark = () => {
+    queued = false
+    const mid = innerHeight / 2
+    let now = -1
+    steps.forEach((s, i) => {
+      const c = s.querySelector('.node')!.getBoundingClientRect()
+      if (c.top + c.height / 2 <= mid) now = i
+    })
+    steps.forEach((s, i) => s.classList.toggle('now', i === now))
+  }
+  const queue = () => {
+    if (!queued) {
+      queued = true
+      requestAnimationFrame(mark)
+    }
+  }
+  addEventListener('scroll', queue, { passive: true })
+  addEventListener('resize', queue)
+  mark()
+</script>
 
 <style>
   .tl-grid {
@@ -247,6 +273,9 @@ let n = 0
   .step > p {
     max-width: 36em;
   }
+  .step h3 {
+    transition: color 0.25s;
+  }
   .node {
     position: absolute;
     left: -3rem;
@@ -349,10 +378,19 @@ let n = 0
   .tl:has(input[value='strip']:checked) .step[data-f~='strip'] .node,
   .tl:has(input[value='corner']:checked) .step[data-f~='corner'] .node,
   .tl:has(input[value='delay']:checked) .step[data-f~='delay'] .node {
-    background: var(--color-brass);
-    color: var(--color-ground);
     box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-brass) 18%, transparent);
     animation: none;
+  }
+  /* The step the line has reached: its circle inverts. Solid brass means "you are here" and nothing else. */
+  .step.now .node {
+    animation: none;
+    background: var(--color-brass);
+    border-color: var(--color-brass);
+    color: var(--color-ground);
+    font-weight: 600;
+  }
+  .step.now h3 {
+    color: var(--color-brass);
   }
   .tl:has(input[value='price']:checked) .tag[data-t='price'],
   .tl:has(input[value='strip']:checked) .tag[data-t='strip'],
