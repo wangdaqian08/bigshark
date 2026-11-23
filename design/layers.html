@@ -1,0 +1,120 @@
+<title>Floor Layers Prototype</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* Layout: the site's night palette; notes on top, the section at desktop width, and a phone-width copy in a box that scrolls by itself.
+     The phone copy is a scrolling <div>, not an iframe: iOS stretches iframes to their full content height, so nothing inside them can pin or scroll. */
+  :root {
+    --ground: #10141a; --panel: #171c24; --rule: #2a313b;
+    --ink: #f2efe8; --soft: #a3a8af; --brass: #d2a85e;
+    --serif: Georgia, 'Times New Roman', 'Songti SC', serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'PingFang SC', sans-serif;
+    color-scheme: dark;
+  }
+  body { background: var(--ground); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.6;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 48px; }
+  .notes { max-width: 72rem; margin: 0 auto 32px; border: 1px dashed var(--rule); padding: 12px 16px; color: var(--soft); font-size: 14px; }
+  .notes b { color: var(--ink); font-weight: 600; }
+  .stage { max-width: 72rem; margin: 0 auto; display: grid; gap: 40px; }
+  @media (min-width: 1100px) { .stage { grid-template-columns: 1fr 390px; align-items: start; } }
+  @media (max-width: 1099px) { .desk-col { display: none; } }
+  .tag { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--soft); margin: 0 0 8px; }
+  .phone { height: 600px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+    border: 1px solid var(--rule); border-radius: 24px; padding: 0 16px; }
+  .phone .demo { padding-top: 16px; }
+  .demo { container-type: inline-size; }
+  .after { height: 420px; margin-top: 48px; border-top: 1px solid var(--rule); color: var(--soft); padding-top: 16px; }
+
+  /* ---- The section, as it will be on the site (container queries here stand in for the site's media queries) ---- */
+  h2 { font-family: var(--serif); font-weight: 400; font-size: 1.875rem; margin: 0; padding-left: 14px; border-left: 2px solid var(--brass); }
+  .layers { display: grid; gap: 40px; align-items: start; margin-top: 32px; }
+  .layers svg { width: 100%; display: block; }
+  .layers svg :is(rect, path) { fill: var(--rule); stroke: var(--soft); stroke-width: 1; opacity: .45; transition: opacity .2s, fill .2s; cursor: pointer; }
+  .layers svg .ticks { fill: none; stroke: var(--ground); opacity: 1; pointer-events: none; }
+  .layers ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .layers li { border-left: 2px solid transparent; padding: 8px 0 8px 14px; transition: border-color .2s, opacity .2s; opacity: .55; }
+  .layers label { display: flex; gap: 12px; align-items: baseline; font-size: 1.125rem; cursor: pointer; transition: color .2s; }
+  .layers input { accent-color: var(--brass); }
+  .layers p { margin: 0 0 0 28px; color: var(--soft); }
+  /* The chosen layer: its band in the drawing and its text light up together. */
+  .layers li:has(input:checked) { opacity: 1; border-left-color: var(--brass); }
+  .layers li:has(input:checked) label { color: var(--brass); }
+  .layers li:has(input:checked) p { color: var(--ink); }
+  .layers:has(input[value='1']:checked) .l1, .layers:has(input[value='2']:checked) .l2,
+  .layers:has(input[value='3']:checked) .l3, .layers:has(input[value='4']:checked) .l4,
+  .layers:has(input[value='5']:checked) .l5 { fill: var(--brass); opacity: 1; }
+  @container (min-width: 700px) { .layers { grid-template-columns: 1fr 1fr; } }
+  /* Phone width: the drawing stays at the top while the text scrolls under it. */
+  @container (max-width: 699px) {
+    .layers svg { position: sticky; top: 0; z-index: 1; background: var(--ground); padding-block: 12px; border-bottom: 1px solid var(--rule); }
+    .layers li { padding-block: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .layers * { transition: none !important; } }
+</style>
+
+<div class="notes">
+  <b>原型：One layer at a time</b><br>
+  <b>桌面</b>：鼠标移到左图任一层，或移到右侧任一行文字，图层和文字同时高亮。鼠标离开后保持最后一层。点击也可以。<br>
+  <b>手机</b>：图固定在顶部，文字从图下面滑过。滑到哪一行，哪一层和那行文字高亮。点击也可以。<br>
+  <b>怎么看手机效果</b>：在下面带圆角的框里上下滑动（iPhone 上只显示这个框）。
+</div>
+
+<div class="stage">
+  <div class="desk-col"><p class="tag">Desktop</p><div class="demo" id="desk"></div></div>
+  <div><p class="tag">Phone · 在框内上下滑动</p><div class="phone"><div class="demo" id="mobile"></div></div></div>
+</div>
+
+<template id="demo">
+  <h2>One layer at a time</h2>
+  <div class="layers">
+    <svg viewBox="10 112 380 128" role="img" aria-label="Section through a bathroom floor showing five layers, from the existing floor up to the tiles">
+      <rect class="l1" data-layer="1" x="20" y="190" width="360" height="40" />
+      <rect class="l2" data-layer="2" x="20" y="176" width="360" height="12" />
+      <path class="l3" data-layer="3" d="M20 174H380V150L20 166Z" />
+      <path class="l4" data-layer="4" d="M20 164L380 148V140L20 156Z" />
+      <path class="l5" data-layer="5" d="M20 154L380 138V122L20 138Z" />
+      <path class="ticks" d="M110 151V135M200 147V131M290 143V127" />
+    </svg>
+    <ol>
+      <li><label><input type="radio" value="1" checked> 1. What is already there</label><p>Pipes, wiring, framing and the floor under the old tiles. What turns up here is sorted out before anything is covered again.</p></li>
+      <li><label><input type="radio" value="2"> 2. Waterproofing</label><p>The layer you never see. If it fails, the leak shows up next door or downstairs. I never save on it, and it is flood tested before tiling.</p></li>
+      <li><label><input type="radio" value="3"> 3. The fall</label><p>The slope under the tiles. Without it, water sits in the corners.</p></li>
+      <li><label><input type="radio" value="4"> 4. Adhesive</label><p>Full contact under every tile, so tiles do not sound hollow or crack.</p></li>
+      <li><label><input type="radio" value="5"> 5. Tiles</label><p>Wall joints set out to meet floor joints, from one line.</p></li>
+    </ol>
+  </div>
+  <div class="after">(Next section: the 7-step timeline)</div>
+</template>
+
+<script>
+  // The radios hold the state, so the section works without this script (click only).
+  // `scroller` is the element that scrolls: the window on the site, the phone box here.
+  function wire(root, name, scroller) {
+    root.append(document.getElementById('demo').content.cloneNode(true))
+    const box = root.querySelector('.layers')
+    box.querySelectorAll('input').forEach((r) => (r.name = name))
+    const pick = (n) => { const r = box.querySelector(`input[value="${n}"]`); if (r && !r.checked) r.checked = true }
+    // Mouse: a band or a line of text under the pointer becomes the chosen layer.
+    box.addEventListener('pointerover', (e) => {
+      if (e.pointerType !== 'mouse') return
+      const band = e.target.closest('[data-layer]'); const li = e.target.closest('li')
+      if (band) pick(band.dataset.layer)
+      else if (li) pick(li.querySelector('input').value)
+    })
+    box.addEventListener('click', (e) => { const band = e.target.closest('[data-layer]'); if (band) pick(band.dataset.layer) })
+    // Phone width: the line of text that has scrolled to just under the pinned drawing is the chosen layer.
+    const svg = box.querySelector('svg'); const items = [...box.querySelectorAll('li')]
+    let queued = false
+    const onScroll = () => {
+      queued = false
+      if (box.clientWidth >= 700) return
+      const line = svg.getBoundingClientRect().bottom + 64
+      let n = 1
+      items.forEach((li, i) => { if (li.getBoundingClientRect().top <= line) n = i + 1 })
+      pick(n)
+    }
+    scroller.addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(onScroll) } }, { passive: true })
+  }
+  wire(document.getElementById('desk'), 'layer-desk', window)
+  wire(document.getElementById('mobile'), 'layer-phone', document.querySelector('.phone'))
+</script>
