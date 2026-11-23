@@ -2,8 +2,8 @@
 import { defineConfig } from 'astro/config'
 import tailwindcss from '@tailwindcss/vite'
 
-// Placeholder address until the bigshark domain suffix is decided. SITE_URL (env) overrides.
-const site = process.env.SITE_URL || 'https://bigshark.example'
+// Primary domain; bigshark.au 301-redirects here (set up in Cloudflare). SITE_URL (env) overrides.
+const site = process.env.SITE_URL || 'https://bigshark.com.au'
 
 export default defineConfig({
   site,
