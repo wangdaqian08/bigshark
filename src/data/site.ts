@@ -7,6 +7,7 @@ export const site = {
   tagline: 'Bathroom renovations · Sydney',
   // While true every page carries noindex, so mock content cannot reach Google. Set to false at launch.
   skeleton: true,
+  styleSwitcher: true, // style buttons at the bottom of every page, while the look is being chosen
   builder: 'Collin',
   licence: '235778C',
   abn: '86 696 903 189',

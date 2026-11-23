@@ -22,18 +22,20 @@
   .tl { border-top: 1px solid var(--rule); padding-top: 40px; display: grid; gap: 40px; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); align-items: start; }
   .tl-head { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px; }
   .tl-head h2 { font-size: clamp(28px, 4vw, 38px); padding-left: 18px; border-left: 2px solid var(--brass); }
-  .tl-head p { color: var(--soft); max-width: 38em; }
+  .tl-head .lede { color: var(--ink); font-size: 18px; max-width: 38em; }
 
   .fears { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); display: flex; flex-direction: column; gap: 12px; }
   .fears legend { font-family: var(--serif); font-size: 20px; padding: 0; }
   .fears fieldset { border: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .chips { display: flex; flex-direction: column; gap: 8px; }
-  .chip { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; cursor: pointer; padding: 10px 14px; border: 1px solid var(--rule); border-radius: 2px; transition: border-color .2s, background .2s, color .2s; }
-  .chip small { color: var(--soft); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .chip { position: relative; display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 12px 14px; min-height: 48px;
+          background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; font-weight: 500; transition: border-color .2s, background .2s, color .2s, transform .1s; }
   .chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-  .chip:hover { border-color: var(--soft); }
+  .dot { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--soft); }
+  .chip:hover { border-color: var(--brass); }
+  .chip:active { transform: translateY(1px); }
   .chip:has(input:checked) { border-color: var(--brass); background: var(--brass); color: var(--ground); }
-  .chip:has(input:checked) small { color: var(--ground); }
+  .chip:has(input:checked) .dot { border-color: var(--ground); background: var(--ground); box-shadow: inset 0 0 0 3px var(--brass); }
   .chip:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
   .fears .hint { color: var(--soft); font-size: 14px; }
 
@@ -75,7 +77,7 @@
   .tl:has(input[value="price"]:checked)  .step[data-f~="price"]  .node,
   .tl:has(input[value="strip"]:checked)  .step[data-f~="strip"]  .node,
   .tl:has(input[value="corner"]:checked) .step[data-f~="corner"] .node,
-  .tl:has(input[value="delay"]:checked)  .step[data-f~="delay"]  .node { background: var(--brass); color: var(--ground); box-shadow: 0 0 0 6px rgba(210, 168, 94, .18); }
+  .tl:has(input[value="delay"]:checked)  .step[data-f~="delay"]  .node { background: var(--brass); color: var(--ground); box-shadow: 0 0 0 6px rgba(210, 168, 94, .18); animation: none; }
   .tl:has(input[value="price"]:checked)  .tag[data-t="price"],
   .tl:has(input[value="strip"]:checked)  .tag[data-t="strip"],
   .tl:has(input[value="corner"]:checked) .tag[data-t="corner"],
@@ -97,7 +99,6 @@
     .fears legend { font-size: 17px; }
     .chips { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
     .chip { flex: none; padding: 8px 12px; }
-    .fears .hint { display: none; }
   }
 
   /* ---------- Design notes ---------- */
@@ -114,7 +115,7 @@
 <div class="wrap">
   <header class="note" lang="zh">
     <h1>流程时间线原稿</h1>
-    <p>放在卫浴翻新页"From first call to handover"的位置，替换骨架里那一排六个格子。下面是它在网站上的样子，可以直接点和滚动；最下方是改动说明。方括号里的内容待他确认。</p>
+    <p>卫浴翻新页"From first call to handover"区块。下面是它在网站上的样子，点左边的选项试试；最下方是这一版的改动。</p>
   </header>
 
   <div>
@@ -124,175 +125,104 @@
   <section class="tl" aria-labelledby="tl-title" lang="en">
     <div class="tl-head">
       <h2 id="tl-title">From first call to handover</h2>
-      <p>Seven steps, in order. Each one says what happens and what protects you.</p>
+      <p class="lede">Tap what worries you most, and see the steps that deal with it.</p>
     </div>
 
     <form class="fears" aria-label="Filter the steps by what worries you">
       <fieldset>
         <legend>What worries you most?</legend>
         <div class="chips">
-          <label class="chip"><input type="radio" name="fear" id="fear-all" value="all" checked>All steps <small>7</small></label>
-          <label class="chip"><input type="radio" name="fear" id="fear-price" value="price">The price creeping up <small>4 steps</small></label>
-          <label class="chip"><input type="radio" name="fear" id="fear-strip" value="strip">Being told everything has to go <small>2 steps</small></label>
-          <label class="chip"><input type="radio" name="fear" id="fear-corner" value="corner">Corners cut <small>4 steps</small></label>
-          <label class="chip"><input type="radio" name="fear" id="fear-delay" value="delay">Delays, or a builder who disappears <small>2 steps</small></label>
+          <label class="chip"><input type="radio" name="fear" id="fear-all" value="all" checked><span class="dot"></span>Show all steps</label>
+          <label class="chip"><input type="radio" name="fear" id="fear-price" value="price"><span class="dot"></span>The price creeping up</label>
+          <label class="chip"><input type="radio" name="fear" id="fear-strip" value="strip"><span class="dot"></span>Being told everything has to go</label>
+          <label class="chip"><input type="radio" name="fear" id="fear-corner" value="corner"><span class="dot"></span>Corners cut</label>
+          <label class="chip"><input type="radio" name="fear" id="fear-delay" value="delay"><span class="dot"></span>Delays, or a builder who disappears</label>
         </div>
       </fieldset>
-      <p class="hint">Pick one to bring forward the steps that deal with it.</p>
-    </form>
+          </form>
 
     <ol class="track">
       <li class="phase" aria-hidden="true">Before you sign</li>
-
       <li class="step" data-f="">
         <span class="node" aria-hidden="true">1</span>
         <h3>Enquiry and a call</h3>
-        <p>Send the form or ring me. I call back within <span class="ph">one working day</span> to talk through the room, the home and a rough budget.</p>
-        <details>
-          <summary>What you get</summary>
-          <ul><li>A straight answer on whether the job suits me, before anyone visits.</li></ul>
-        </details>
+        <p>Send the form, or call, text, WeChat or WhatsApp me. I call back within one working day to talk through the room, the home and a rough budget.</p>
+        <details><summary>What you get</summary><ul><li>A straight answer on whether the job suits me, before anyone visits.</li></ul></details>
       </li>
-
-      <li class="step" data-f="price strip corner">
+      <li class="step" data-f="price strip">
         <span class="node" aria-hidden="true">2</span>
-        <h3>Site visit and the written list</h3>
-        <p>I measure up, check the pipes and the existing waterproofing, and tell you what can stay. Then you get the list: what I will do, what I won't, what I promise, the price and the dates.</p>
-        <span class="meta">$200 · deductible from the job · refunded in full if you don't go ahead</span>
-        <div class="tags"><span class="tag" data-t="price">Price</span><span class="tag" data-t="strip">Everything has to go</span><span class="tag" data-t="corner">Corners cut</span></div>
-        <details>
-          <summary>What protects you</summary>
-          <ul>
-            <li>What can stay is written down as staying.</li>
-            <li><span class="ph">One price for everything on the list.</span></li>
-            <li>The list is what we check at handover.</li>
-          </ul>
-        </details>
+        <h3>A free visit and a quote</h3>
+        <p>I come out once, free. I listen to what you want, suggest a few design ideas and give you a quote.</p>
+        <div class="tags"><span class="tag" data-t="price">Price</span><span class="tag" data-t="strip">Everything has to go</span></div>
+        <details><summary>What you get</summary><ul><li>Ideas that suit Australian homes and Australian costs. A lot of online videos are based on styles, labour and materials from overseas.</li><li>If the tiles come off, the waterproofing has to be redone too. I tell you that now, not halfway through.</li></ul></details>
       </li>
-
-      <li class="step" data-f="price delay">
+      <li class="step" data-f="price strip corner">
         <span class="node" aria-hidden="true">3</span>
+        <h3>The written list</h3>
+        <p>If you like the quote, I write the job out in detail: what I will do, what I won&#x27;t, what I promise, what might come up, the price and the dates.</p>
+        <span class="meta">$200 · taken off the job if I build it</span>
+        <div class="tags"><span class="tag" data-t="price">Price</span><span class="tag" data-t="strip">Everything has to go</span><span class="tag" data-t="corner">Corners cut</span></div>
+        <details><summary>What protects you</summary><ul><li>The list is yours to keep, so the $200 is not refunded if you don&#x27;t go ahead.</li><li>One price for everything on the list.</li><li>Change your mind during the job and the price moves by the difference, up or down. No surprise mark-ups.</li><li>The list is what we check at handover.</li></ul></details>
+      </li>
+      <li class="step" data-f="price delay">
+        <span class="node" aria-hidden="true">4</span>
         <h3>Contract and start date</h3>
         <p>A written contract with the list attached and a start date.</p>
         <span class="meta">Deposit no more than 10%</span>
-        <div class="tags"><span class="tag" data-t="price">Price</span><span class="tag" data-t="delay">Builder disappears</span></div>
-        <details>
-          <summary>What protects you</summary>
-          <ul>
-            <li>Over $20,000 you get five business days to change your mind.</li>
-            <li>Over $20,000 I take out Home Building Compensation cover before I start or ask for payment. It covers you if the builder dies, disappears or becomes insolvent.</li>
-          </ul>
-        </details>
+        <div class="tags"><span class="tag" data-t="price">Price</span><span class="tag" data-t="delay">Delays or disappearing</span></div>
+        <details><summary>What protects you</summary><ul><li>Over $20,000 you get five business days to change your mind.</li><li>Over $20,000 I take out Home Building Compensation cover before I start or ask for payment. It covers you if the builder dies, disappears or becomes insolvent.</li></ul></details>
       </li>
-
       <li class="phase" aria-hidden="true">During the work</li>
-
       <li class="step" data-f="price strip">
-        <span class="node" aria-hidden="true">4</span>
-        <h3>Strip-out</h3>
-        <p>The old room comes out. What is behind the tiles is photographed before anything is covered again.</p>
-        <div class="tags"><span class="tag" data-t="price">Price</span><span class="tag" data-t="strip">Everything has to go</span></div>
-        <details>
-          <summary>If something turns up</summary>
-          <ul>
-            <li>You get photos and a written price for the extra work.</li>
-            <li>Nothing extra is done until you agree in writing.</li>
-          </ul>
-        </details>
-      </li>
-
-      <li class="step" data-f="corner delay">
         <span class="node" aria-hidden="true">5</span>
-        <h3>Built layer by layer</h3>
-        <p>Waterproofing, the fall, then tiles set out from one line so wall joints meet floor joints.</p>
-        <span class="meta"><span class="ph">Photo update every week</span></span>
-        <div class="tags"><span class="tag" data-t="corner">Corners cut</span><span class="tag" data-t="delay">Delays</span></div>
-        <details>
-          <summary>What protects you</summary>
-          <ul>
-            <li>Waterproofing is checked before the first tile goes on. <span class="ph">How: flood test or certificate</span></li>
-            <li>If a date moves, you hear it from me, with the new date in writing.</li>
-          </ul>
-        </details>
+        <h3>Strip-out</h3>
+        <p>The old room comes out. In an older home, asbestos, tired pipes or faulty wiring can turn up behind the walls.</p>
+        <div class="tags"><span class="tag" data-t="price">Price</span><span class="tag" data-t="strip">Everything has to go</span></div>
+        <details><summary>If something turns up</summary><ul><li>I tell you first, with one or more ways to deal with it and a price for each.</li><li>You decide whether it is fixed, and how.</li></ul></details>
       </li>
-
-      <li class="phase" aria-hidden="true">Handover and after</li>
-
-      <li class="step" data-f="price corner">
+      <li class="step" data-f="corner delay">
         <span class="node" aria-hidden="true">6</span>
+        <h3>Built layer by layer</h3>
+        <p>Waterproofing, the fall, then tiles. I never save on waterproofing.</p>
+        <span class="meta">A progress report at least once a week</span>
+        <div class="tags"><span class="tag" data-t="corner">Corners cut</span><span class="tag" data-t="delay">Delays or disappearing</span></div>
+        <details><summary>What protects you</summary><ul><li>The waterproofing is flood tested before tiling. On jobs with council approval a certifier inspects it and a waterproofing certificate follows. On other jobs you can have the certificate when the work is finished.</li><li>If something like old framing pushes the date back, I tell you early and give you a new date.</li></ul></details>
+      </li>
+      <li class="phase" aria-hidden="true">Handover and after</li>
+      <li class="step" data-f="price corner">
+        <span class="node" aria-hidden="true">7</span>
         <h3>Walk-through against the list</h3>
         <p>We go through the list together, item by item. Anything not right is fixed and checked again before sign-off.</p>
-        <span class="meta"><span class="ph">Final payment once the list is ticked</span></span>
+        <span class="meta">Final payment once everything is checked</span>
         <div class="tags"><span class="tag" data-t="price">Price</span><span class="tag" data-t="corner">Corners cut</span></div>
-        <details>
-          <summary>What you keep</summary>
-          <ul>
-            <li>The ticked list.</li>
-            <li><span class="ph">Waterproofing certificate and other documents</span></li>
-          </ul>
-        </details>
+        <details><summary>What you keep</summary><ul><li>The ticked list.</li></ul></details>
       </li>
-
       <li class="step" data-f="corner">
-        <span class="node" aria-hidden="true">7</span>
+        <span class="node" aria-hidden="true">8</span>
         <h3>After handover</h3>
-        <p>The work is covered by NSW statutory warranties. A contract cannot take them away.</p>
+        <p>The same warranty as a new house, whether or not the job needed council approval. A contract cannot take it away.</p>
         <span class="meta">6 years major defects · 2 years everything else</span>
         <div class="tags"><span class="tag" data-t="corner">Corners cut</span></div>
-        <details>
-          <summary>What else</summary>
-          <ul><li><span class="ph">His own follow-up, for example a check after six months</span></li></ul>
-        </details>
+        <details><summary>And after that</summary><ul><li>I come back after three months to see how it is holding up.</li></ul></details>
       </li>
     </ol>
   </section>
 
   <div class="notes" lang="zh">
-    <section>
-      <h2>和骨架相比改了什么</h2>
+    <section class="wide">
+      <h2>这一版改了什么</h2>
       <ul>
-        <li><b>询盘和电话合并成第 1 步</b>，不写"免费"。</li>
-        <li><b>上门和清单合并成第 2 步</b>，因为 200 元收的就是这份清单。写明 deductible：做就从工程款里扣，不做原数退还。</li>
-        <li><b>签约后补了四步</b>：拆除（发现意外怎么办）、分层施工（防水检查、进度、延期）、按清单验收、保修。</li>
-        <li><b>分成三段</b>：签约前、施工中、交付后，访客一眼看到签约后还有什么。</li>
-      </ul>
-    </section>
-    <section>
-      <h2>你提到的几项放在哪</h2>
-      <ul>
-        <li><b>保险</b>：没有单独成步，放进第 3 步。法律上它和合同绑定，签约时就要办好。</li>
-        <li><b>意外</b>：第 4 步，拆开后发现问题，先拍照、书面报价、同意后才做。</li>
-        <li><b>延期</b>：第 5 步，日期变了由他本人通知，新日期写下来。</li>
-        <li><b>验收交付</b>：第 6 步，按清单逐项核对。</li>
-        <li><b>alignment</b>：我理解为施工中和客人保持一致，体现在第 4、5 步的书面确认。如果你指的是砖缝对齐，它在第 5 步一句话带过，详细的在"一层一层看"区块。</li>
-      </ul>
-    </section>
-    <section>
-      <h2>三个互动</h2>
-      <ol>
-        <li><b>滚动画线</b>：往下读时，黄铜线跟着画到正在读的位置，圆点依次亮起。浏览器不支持时线直接画满。</li>
-        <li><b>选择担心的事</b>：左边五个选项对应客户的四种担心。选一个，相关的步骤亮起，其他变暗，步骤里对应的标签变成黄铜色。手机上这一栏变成顶部横排，滚动时跟随。</li>
-        <li><b>展开细节</b>：每步下面"What protects you"点开看具体保障。</li>
-      </ol>
-    </section>
-    <section>
-      <h2>为什么不影响 SEO</h2>
-      <ul>
-        <li>这一块<b>没有一行脚本</b>，三个互动都用样式实现。</li>
-        <li>所有文字都在页面里，包括折叠的部分，Google 可以完整读到。</li>
-        <li>不支持新样式的浏览器看到的是一条完整的静态时间线。</li>
+        <li><b>删掉了选项后面的数字</b>（7、4、2、4、2）。</li>
+        <li><b>标题下面那句改成操作提示</b>："Tap what worries you most, and see the steps that deal with it."，手机上也显示。</li>
+        <li><b>选项改成按钮样式</b>：不选时也有底色和边框，左边一个圆点，选中后整块变黄铜色、圆点填满；鼠标移上去边框变色，按下时往下沉一点。</li>
+        <li><b>内容换成 PR #3 的 8 步</b>：免费上门和报价，$200 的书面清单（做就抵扣，不做不退，因为清单归客人），每周汇报进度，防水测试和证书，延期，三个月回访。</li>
       </ul>
     </section>
     <section class="wide">
-      <h2>已核对的事实</h2>
+      <h2>没改的</h2>
       <ul>
-        <li>定金不超过 10%；超过 $20,000 有五个工作日冷静期和 Home Building Compensation（之前已核对）。</li>
-        <li>Home Building Compensation 在建筑商死亡、失踪、破产时保障业主，须在开工或收款前办好：<a href="https://www.nsw.gov.au/housing-and-construction/building-or-renovating-a-home/protecting-yourself-case-of-builder-insolvency">NSW Government</a>、<a href="https://www.icare.nsw.gov.au/builders-and-homeowners/builders-and-distributors/what-does-hbcf-cover">icare</a>。</li>
-        <li>法定保修：重大缺陷 6 年，其他缺陷 2 年，合同不能排除：<a href="https://www.fairtrading.nsw.gov.au/housing-and-property/building-and-renovating/preparing-to-build-and-renovate/contracts">NSW Fair Trading</a>、<a href="https://www.planningportal.nsw.gov.au/myhome-planner/phases/phase-4/defects-and-warranties">NSW Planning Portal</a>。</li>
-      </ul>
-      <h2>待他确认</h2>
-      <ul>
-        <li>回电时间、每周照片更新、防水怎么检查、清单价格是否一口价、尾款是否验收后付、交付哪些文件、保修之外的回访。这些我写成了他可能的做法，方括号标出，他不同意就删掉。</li>
+        <li>滚动时黄铜线跟着画下去的效果保留。它需要较新的浏览器，不支持时线是完整画好的，看起来是静止的。</li>
+        <li>点开每一步的 "What protects you" 还是原来的样子。</li>
       </ul>
     </section>
   </div>

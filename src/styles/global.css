@@ -27,3 +27,64 @@ h1, h2, h3 { font-family: var(--font-serif); font-weight: 400; text-wrap: balanc
 .lead-rule { border-left: 2px solid var(--color-brass); padding-left: 1.25rem; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* ---------- Drawing-paper style ----------
+   Drafting paper with a fine grain, ink text, and the builder's drawing as cyanotype blue:
+   the hero drawing, the enquiry and the footer sit on whole fields of blueprint blue.
+   No grid lines: texture and colour fields carry the look, so the text stays the strongest thing.
+   Switched with the style buttons (StyleSwitcher) while the look is being chosen. */
+html[data-style="paper"] {
+  --blueprint: #1b3a8c;
+  --color-ground: #efeae0;
+  --color-panel: #f8f5ee;
+  --color-rule: #d3ccbd;
+  --color-ink: #121417;
+  --color-soft: #4b5058;
+  --color-brass: #1b3a8c;
+  --accent-hover: #132b6b;
+  --accent-press: #0d1f50;
+  color-scheme: light;
+  /* Paper grain: fractal noise at 7% so it reads as paper, never as a pattern. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* Inside a blueprint field the same tokens turn over: paper-white ink, paper as the accent. */
+html[data-style="paper"] :is(#enquiry, body > footer) {
+  --color-ground: var(--blueprint);
+  --color-panel: #22449a;
+  --color-rule: rgb(255 255 255 / .24);
+  --color-ink: #f6f2ea;
+  --color-soft: #c6d1ec;
+  --color-brass: #f6f2ea;
+  --accent-hover: #ffffff;
+  --accent-press: #dfe6f5;
+  color: var(--color-ink);
+}
+/* Full-bleed field behind a centred section: the fill reaches both screen edges, the content keeps its column. */
+html[data-style="paper"] #enquiry {
+  margin-top: 8rem; padding-block: 4.5rem 3.5rem;
+  background: var(--blueprint); box-shadow: 0 0 0 100vmax var(--blueprint); clip-path: inset(0 -100vmax);
+}
+html[data-style="paper"] body > footer { margin-top: 0; background: var(--blueprint); border-top-color: var(--color-rule); }
+html[data-style="paper"] main:not(:has(#enquiry)) + footer { margin-top: 6rem; }
+html[data-style="paper"] body > header { background: #e6e0d3; border-bottom-color: transparent; }
+
+/* The section lead-in: a solid blueprint bar instead of a hairline. */
+html[data-style="paper"] .lead-rule { border-left-width: 4px; }
+/* Photo stand-ins: a tone step, no dashed outline. */
+html[data-style="paper"] .mock { background: #e3ddcf; border-color: transparent; color: var(--color-soft); }
+
+/* The hero drawing is shown as a blueprint: its light lines on cyanotype blue, beside the finished photo. */
+html[data-style="paper"] .split .over { background: var(--blueprint); }
+html[data-style="paper"] .split .divider { background: #f6f2ea; }
+html[data-style="paper"] .split .divider span { background: var(--blueprint); border-color: #f6f2ea; color: #f6f2ea; }
+html[data-style="paper"] .split .tag { color: #f6f2ea; text-shadow: 0 1px 6px rgb(0 0 0 / .6); }
+
+/* Ink deepens under the finger: hover tints, press darkens, on every link, button and choice. */
+html[data-style="paper"] :is(a, button, summary, label:not(:has(input:checked))):not(.bg-brass) { transition: background-color .15s, color .15s; }
+html[data-style="paper"] :is(a, summary, label:not(:has(input:checked))):not(.bg-brass):hover { background-color: color-mix(in srgb, var(--color-brass) 9%, transparent); }
+html[data-style="paper"] :is(a, summary, label:not(:has(input:checked)), button:not(.bg-brass)):active { background-color: color-mix(in srgb, var(--color-brass) 20%, transparent); }
+html[data-style="paper"] .bg-brass { transition: background-color .15s, transform .1s; }
+html[data-style="paper"] .bg-brass:hover { background-color: var(--accent-hover); }
+html[data-style="paper"] .bg-brass:active { background-color: var(--accent-press); transform: translateY(1px); }
+/* The spacer under the footer (room for the style buttons) continues the blue field. */
+html[data-style="paper"] body > footer + div { background: var(--blueprint); }
