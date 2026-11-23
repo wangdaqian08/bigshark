@@ -30,6 +30,20 @@ jobs:
       - run: npm ci
       - run: npm run lint
 
+  lint-rules:
+    name: Lint rules fire
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Breaks every rule on purpose and fails if any rule stays silent, so a config change cannot switch linting off.
+      - run: npm run lint:verify
+
   test:
     name: Unit tests
     runs-on: ubuntu-latest
@@ -59,7 +73,7 @@ jobs:
   green:
     name: CI green
     if: always()
-    needs: [lint, test, build]
+    needs: [lint, lint-rules, test, build]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
