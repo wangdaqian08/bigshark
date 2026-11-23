@@ -29,7 +29,7 @@ case "$1" in
   stop)
     pkill -f "wrangler pages dev ./dist --port $PREVIEW_PORT" 2>/dev/null
     npx astro dev stop >/dev/null 2>&1
-    sleep 1
+    i=0; while { running $PREVIEW_PORT || running $DEV_PORT; } && [ $i -lt 10 ]; do i=$((i + 1)); sleep 1; done
     if running $PREVIEW_PORT || running $DEV_PORT; then echo "Something is still running. Check: ./site.sh status"; exit 1; fi
     echo "Stopped."
     ;;
