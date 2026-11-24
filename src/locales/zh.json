@@ -183,6 +183,7 @@
     "closeTitle": "细节",
     "closePhoto": "细节照片",
     "details": ["天花板与楼梯的弧线", "防水，从不节省", "小空间，合理布局"],
+    "detailsLink": "项目案例中的更多细节",
     "builderPhoto": "建筑商本人照片",
     "personTitle": "为您报价的人，就是在工地施工的人",
     "person": [
@@ -191,6 +192,7 @@
       "新州建筑商牌照 {licence}。"
     ],
     "housesLink": "他也设计并建造整栋房屋",
+    "contactLink": "直接联系 {builder}",
     "awkwardTitle": "有难度的工程",
     "projectPhoto": "项目照片",
     "projects": [

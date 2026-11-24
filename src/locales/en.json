@@ -183,6 +183,7 @@
     "closeTitle": "Look closely",
     "closePhoto": "Close-up photo",
     "details": ["Curves in ceilings and stairs", "Waterproofing, never cut", "Small rooms, well laid out"],
+    "detailsLink": "More close-ups in Projects",
     "builderPhoto": "Photo of the builder",
     "personTitle": "The person who quotes is the person on site",
     "person": [
@@ -191,6 +192,7 @@
       "NSW builder licence {licence}."
     ],
     "housesLink": "He also designs and builds whole houses",
+    "contactLink": "Talk to {builder} directly",
     "awkwardTitle": "The awkward ones",
     "projectPhoto": "Project photo",
     "projects": [

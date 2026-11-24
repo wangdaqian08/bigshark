@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro'
 import EnquiryForm from '../components/EnquiryForm.astro'
+import Builder from '../components/Builder.astro'
 import { site, areas, areaPath } from '../data/site.ts'
 import { langOf, pathIn } from '../lib/i18n.ts'
 import { text } from '../lib/text.ts'
@@ -56,6 +57,8 @@ const facts = all.site
       {c.fullStop}
     </p>
   </section>
+
+  <Builder />
 
   <EnquiryForm />
 </Base>
