@@ -1,0 +1,35 @@
+---
+// "The person who quotes": on the home page and on the contact page (#builder), so both show the same text.
+import { langOf, pathIn } from '../lib/i18n.ts'
+import { text } from '../lib/text.ts'
+
+interface Props {
+  home?: boolean // the home copy also links on to the contact page
+}
+const { home = false } = Astro.props
+const lang = langOf(Astro.url.pathname)
+const c = text(lang).home
+const href = (p: string) => pathIn(lang, p)
+---
+
+<section id="builder" class="mx-auto mt-24 grid max-w-6xl items-center gap-10 px-5 sm:grid-cols-[1fr_2fr]">
+  <div class="mock aspect-square">{c.builderPhoto}</div>
+  <div>
+    <h2 class="lead-rule text-3xl">{c.personTitle}</h2>
+    {c.person.map((p, i) => (
+      <p class:list={['text-soft', i ? 'mt-4' : 'mt-5']}>{p}</p>
+    ))}
+    <p class="mt-4">
+      <a href={href('/design-and-approvals/')} class="text-brass underline">
+        {c.housesLink}
+      </a>
+    </p>
+    {home && (
+      <p class="mt-2">
+        <a href={href('/contact/#builder')} class="text-brass underline">
+          {c.contactLink}
+        </a>
+      </p>
+    )}
+  </div>
+</section>
