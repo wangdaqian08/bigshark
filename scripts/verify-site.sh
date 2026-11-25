@@ -87,6 +87,13 @@ expect 'sitemap misses a page' sitemap sitemap.xml 's#<url><loc>https://bigshark
 expect 'robots.txt blocks the site' robots robots.txt 's#Allow: /#Disallow: /#'
 expect 'robots.txt names the sitemap before launch' robots robots.txt 's#$#\nSitemap: https://bigshark.com.au/sitemap.xml\n#'
 
+# The site address as SITE_URL may give it: with a trailing slash, or another domain. Build and check must agree.
+for url in https://bigshark.com.au/ https://staging.example.com; do
+  if (cd "$REPO" && SITE_URL=$url npx astro build --outDir "$TMP/url" >/dev/null 2>&1 &&
+    SITE_URL=$url node scripts/check-site.ts "$TMP/url" >/dev/null 2>&1); then echo "PASS  SITE_URL=$url builds and passes"; else
+    echo "FAIL  SITE_URL=$url fails the check"; (cd "$REPO" && SITE_URL=$url node scripts/check-site.ts "$TMP/url" 2>&1 | sed -n 2,4p); fail=1; fi
+done
+
 # The check runs inside `npm run build`: a dead link in a page source must stop it.
 edit "$REPO/src/views/Thanks.astro" 's#</h1>#</h1><a href={pathIn(zh ? "zh" : "en", "/no-such-page/")}>x</a>#'
 grep -q 'no-such-page' "$REPO/src/views/Thanks.astro" || { echo "FAIL  could not plant the dead link"; fail=1; }
