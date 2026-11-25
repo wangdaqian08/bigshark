@@ -371,6 +371,13 @@
     "separator": ", ",
     "fullStop": "."
   },
+  "notFound": {
+    "title": "Page not found | {brand}",
+    "description": "This page does not exist.",
+    "h1": "Page not found",
+    "text": "The page may have moved. Start again from the home page.",
+    "home": "Home page"
+  },
   "thanks": {
     "title": "Enquiry received | {brand}",
     "description": "Your enquiry has been sent.",
