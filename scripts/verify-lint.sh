@@ -42,6 +42,26 @@ expect_rule "$FIX/Set.astro" astro/no-conflict-set-directives         # eslint-p
 printf -- '---\nconst c = 1\n---\n<p>x</p>\n<style define:vars={{ c }}>\n  p { color: red; }\n</style>\n' >"$FIX/Vars.astro"
 expect_rule "$FIX/Vars.astro" astro/no-unused-define-vars-in-style    # eslint-plugin-astro recommended
 
+printf '<div set:html={"<b>x</b>"} />\n' >"$FIX/Html.astro"
+expect_rule "$FIX/Html.astro" astro/no-set-html-directive              # set:html skips escaping (eslint.config.mjs)
+
+# An internal link as plain text loses the page language, in each of the three ways it can be written.
+printf '<a href="/projects/">x</a>\n' >"$FIX/Link1.astro"
+expect_rule "$FIX/Link1.astro" no-restricted-syntax                   # href="/…"
+printf "<a href={'/projects/'}>x</a>\n" >"$FIX/Link2.astro"
+expect_rule "$FIX/Link2.astro" no-restricted-syntax                   # href={'/…'}
+printf -- '---\nconst n = 1\n---\n<a href={`/projects/#${n}`}>x</a>\n' >"$FIX/Link3.astro"
+expect_rule "$FIX/Link3.astro" no-restricted-syntax                   # href={`/…`}
+# …and the right way passes: href() / pathIn(), a same-page #id, tel:, another site.
+printf -- '---\nconst href = (p: string) => p\n---\n<a href={href("/projects/")}>a</a><a href="#x">b</a><a href="tel:1">c</a><a href="https://example.com/">d</a>\n' >"$FIX/LinkOk.astro"
+if npx eslint "$FIX/LinkOk.astro" >/dev/null 2>&1; then echo "PASS  links written with href(), #id, tel: or another site pass"; else
+  echo "FAIL  an allowed link was rejected"; npx eslint "$FIX/LinkOk.astro"; fail=1; fi
+
+# Switching these two rules off in a file is allowed in one place only: the structured data, which is JSON.
+others=$(grep -rln 'eslint-disable[^*]*\(no-set-html-directive\|no-restricted-syntax\)' src functions scripts | grep -v '^src/components/BusinessSchema.astro$' | grep -v '__lint_fixtures__')
+if [ -z "$others" ]; then echo "PASS  only BusinessSchema.astro switches off no-set-html-directive"; else
+  echo "FAIL  these files switch off a protected rule: $others"; fail=1; fi
+
 # Broken Astro syntax is stopped by the parser before any rule runs (astro/valid-compile covers what parses).
 printf -- '---\nconst a = 1\n---\n<div>{a</div>\n' >"$FIX/Bad.astro"
 if npx eslint "$FIX/Bad.astro" 2>&1 | grep -q 'Parsing error'; then

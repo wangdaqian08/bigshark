@@ -34,4 +34,5 @@ const ld = {
 const json = JSON.stringify(ld).replace(/</g, '\\u003c')
 ---
 
+{/* eslint-disable-next-line astro/no-set-html-directive -- JSON, not HTML: "<" is escaped above, and a script tag's text cannot be set any other way. */}
 <script type="application/ld+json" set:html={json} />
