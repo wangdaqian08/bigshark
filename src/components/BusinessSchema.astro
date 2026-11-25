@@ -4,6 +4,7 @@
 // One business, one @id: every page gives the same values (English home page and text), so they never conflict.
 import { site, listing } from '../data/site.ts'
 import { text } from '../lib/text.ts'
+import { intlPhone } from '../lib/phone.ts'
 
 const ld = {
   '@context': 'https://schema.org',
@@ -15,7 +16,7 @@ const ld = {
   url: new URL('/', Astro.site).href,
   image: new URL('/og.jpg', Astro.site).href,
   description: text('en').home.description,
-  telephone: '+61 ' + site.phone.slice(1),
+  telephone: intlPhone(site.phone),
   taxID: site.abn,
   identifier: { '@type': 'PropertyValue', propertyID: 'NSW contractor licence', value: site.licence },
   knowsLanguage: ['en', 'zh'],
