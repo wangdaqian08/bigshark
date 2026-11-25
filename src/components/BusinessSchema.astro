@@ -1,0 +1,37 @@
+---
+// Structured data that tells search engines who the business is: name, phone, licence, ABN and areas served.
+// Used on the home and contact pages. Facts we do not have yet (null in `listing`) are left out.
+import { site, listing } from '../data/site.ts'
+import { langOf, pathIn } from '../lib/i18n.ts'
+import { text } from '../lib/text.ts'
+
+const lang = langOf(Astro.url.pathname)
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'GeneralContractor',
+  '@id': new URL('/#business', Astro.site).href,
+  name: site.brand,
+  alternateName: site.brandZh,
+  legalName: site.company,
+  url: new URL(pathIn(lang, '/'), Astro.site).href,
+  image: new URL('/og.jpg', Astro.site).href,
+  description: text(lang).home.description,
+  telephone: '+61 ' + site.phone.slice(1),
+  taxID: site.abn,
+  identifier: { '@type': 'PropertyValue', propertyID: 'NSW contractor licence', value: site.licence },
+  knowsLanguage: ['en', 'zh'],
+  areaServed: listing.councils.map((name) => ({ '@type': 'AdministrativeArea', name })),
+  address: {
+    '@type': 'PostalAddress',
+    ...(listing.locality && { addressLocality: listing.locality }),
+    ...(listing.postcode && { postalCode: listing.postcode }),
+    addressRegion: 'NSW',
+    addressCountry: 'AU',
+  },
+  ...(listing.googleBusinessUrl && { sameAs: [listing.googleBusinessUrl] }),
+}
+// "<" escaped so no text can close the script tag early.
+const json = JSON.stringify(ld).replace(/</g, '\\u003c')
+---
+
+<script type="application/ld+json" set:html={json} />
