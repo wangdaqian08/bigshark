@@ -8,8 +8,9 @@ import StyleSwitcher from '../components/StyleSwitcher.astro'
 interface Props {
   title: string
   description: string
+  noindex?: boolean // keep this page out of search even after launch (the thanks page)
 }
-const { title, description } = Astro.props
+const { title, description, noindex = false } = Astro.props
 const path = Astro.url.pathname
 const lang = langOf(path)
 const zh = lang === 'zh'
@@ -32,7 +33,7 @@ const facts = all.site
     <link rel="alternate" hreflang="zh-Hans" href={new URL(pathIn('zh', path), Astro.site)} />
     <link rel="alternate" hreflang="x-default" href={new URL(pathIn('en', path), Astro.site)} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    {site.skeleton && <meta name="robots" content="noindex, nofollow" />}
+    {(site.skeleton || noindex) && <meta name="robots" content="noindex, nofollow" />}
     {/* Apply the remembered style before first paint, so pages do not flash the other style. */}
     {site.styleSwitcher && <script is:inline>
       try {
