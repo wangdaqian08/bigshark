@@ -51,8 +51,11 @@ const urlPath = (file: string) => {
 }
 
 // Width and height from a JPEG's frame header.
+// null when the file is not a JPEG: no start marker (FF D8), or a segment that does not begin with FF.
 function jpegSize(buf: Buffer) {
+  if (buf[0] !== 0xff || buf[1] !== 0xd8) return null
   for (let i = 2; i < buf.length - 9;) {
+    if (buf[i] !== 0xff) return null
     const marker = buf[i + 1]
     if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker))
       return { height: buf.readUInt16BE(i + 5), width: buf.readUInt16BE(i + 7) }
@@ -190,11 +193,16 @@ const blocks = [...pages].flatMap(([p, html]) =>
 for (const p of LD_PAGES)
   if (!blocks.some((b) => b.p === p)) fail('json-ld', p, 'no business structured data')
 for (const { p, json } of blocks) {
-  let d: Record<string, unknown>
+  let d: Record<string, unknown> // checked to be an object below
   try {
     d = JSON.parse(json)
   } catch {
     fail('json-ld', p, 'not valid JSON')
+    continue
+  }
+  // null, a list or a plain value parses too; the business data must be one object.
+  if (typeof d !== 'object' || d === null || Array.isArray(d)) {
+    fail('json-ld', p, 'not a JSON object')
     continue
   }
   if (json !== blocks[0].json)
