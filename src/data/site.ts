@@ -54,3 +54,28 @@ export const areas: Area[] = [
 ]
 
 export const areaPath = (a: Area) => `/bathroom-renovations-${a.slug}/`
+
+// Business facts for search engines (structured data on the home and contact pages).
+// null = not known yet: left out of the page until filled in (see launchTodo).
+export const listing = {
+  councils: ['City of Ryde', 'Ku-ring-gai Council', 'Inner West Council', 'City of Sydney'],
+  locality: null as string | null, // suburb of the business address
+  postcode: null as string | null,
+  googleBusinessUrl: null as string | null,
+}
+
+// Open before launch: facts and content we do not have yet. The pages use stand-ins until then.
+// While this list is not empty, turning `skeleton` off stops the build, so no stand-in reaches Google.
+export const launchTodo: string[] = [
+  'Projects: Maroubra and Ashfield text (projects.items.* in the locale files) and photos',
+  'Photos: replace every stand-in box and the mock hero photo; give each photo alt text with the suburb',
+  'Share image: replace public/og.jpg (a crop of the mock photo) with his own photo, 1200 x 630, and update og:image:alt in src/layouts/Base.astro (now the hero photo alt) to describe it',
+  'Area St Ives: confirm he wants a page for it (see areas above)',
+  'Business address: suburb and postcode (listing.locality, listing.postcode)',
+  'Google Business Profile: create it with the same name and phone as the site, then set listing.googleBusinessUrl',
+]
+if (!site.skeleton && launchTodo.length) {
+  throw new Error(
+    `Not ready to launch. Still open in src/data/site.ts launchTodo:\n- ${launchTodo.join('\n- ')}`,
+  )
+}

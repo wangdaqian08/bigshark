@@ -5,8 +5,8 @@ import { text, fill, check } from './text.ts'
 test('text gives one language with site facts filled in', () => {
   assert.equal(text('en').thanks.h1, 'Got it')
   assert.equal(text('zh').thanks.h1, '已收到')
-  assert.match(text('en').home.title, /^Big Shark Buildings \|/)
-  assert.match(text('zh').home.title, /^大鲨鱼施工公司 \|/)
+  assert.match(text('en').home.title, /\| Big Shark Buildings$/)
+  assert.match(text('zh').home.title, /\| 大鲨鱼施工公司$/)
   assert.equal(text('zh', { name: 'Ryde' }).area.h1, 'Ryde 浴室翻新')
 })
 

@@ -8,9 +8,11 @@ import StyleSwitcher from '../components/StyleSwitcher.astro'
 interface Props {
   title: string
   description: string
+  noindex?: boolean // keep this page out of search even after launch (thanks, 404)
+  switchTo?: string // where the language switch goes; the 404 page has no copy in the other language
 }
-const { title, description } = Astro.props
 const path = Astro.url.pathname
+const { title, description, noindex = false, switchTo = path } = Astro.props
 const lang = langOf(path)
 const zh = lang === 'zh'
 const canonical = new URL(path, Astro.site)
@@ -27,12 +29,31 @@ const facts = all.site
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    <link rel="alternate" hreflang="en-AU" href={new URL(pathIn('en', path), Astro.site)} />
-    <link rel="alternate" hreflang="zh-Hans" href={new URL(pathIn('zh', path), Astro.site)} />
-    <link rel="alternate" hreflang="x-default" href={new URL(pathIn('en', path), Astro.site)} />
+    {/* A noindex page names no canonical or language copies: the 404 page has no address of its own. */}
+    {!noindex && (
+      <>
+        <link rel="canonical" href={canonical} />
+        <link rel="alternate" hreflang="en-AU" href={new URL(pathIn('en', path), Astro.site)} />
+        <link rel="alternate" hreflang="zh-Hans" href={new URL(pathIn('zh', path), Astro.site)} />
+        <link rel="alternate" hreflang="x-default" href={new URL(pathIn('en', path), Astro.site)} />
+        <meta property="og:url" content={canonical} />
+      </>
+    )}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    {site.skeleton && <meta name="robots" content="noindex, nofollow" />}
+    {/* Link previews in WhatsApp, WeChat, Facebook and Messages. public/og.jpg is a stand-in (see launchTodo). */}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={zh ? site.brandZh : site.brand} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={zh ? 'zh_CN' : 'en_AU'} />
+    <meta property="og:locale:alternate" content={zh ? 'en_AU' : 'zh_CN'} />
+    <meta property="og:image" content={new URL('/og.jpg', Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    {/* shortcut: reuses the hero photo alt while og.jpg is a crop of that photo; give it its own text with the new image (launchTodo). */}
+    <meta property="og:image:alt" content={all.home.photoAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {(site.skeleton || noindex) && <meta name="robots" content="noindex, nofollow" />}
     {/* Apply the remembered style before first paint, so pages do not flash the other style. */}
     {site.styleSwitcher && <script is:inline>
       try {
@@ -63,7 +84,7 @@ const facts = all.site
         {/* Language switch, option B of design/lang-switch.html. On a phone it sits beside the brand. */}
         <div class="lang-switch" role="group" aria-label={t.languages}>
           <a
-            href={pathIn('en', path)}
+            href={pathIn('en', switchTo)}
             hreflang="en"
             lang="en"
             data-lang="en"
@@ -72,7 +93,7 @@ const facts = all.site
             EN
           </a>
           <a
-            href={pathIn('zh', path)}
+            href={pathIn('zh', switchTo)}
             hreflang="zh-Hans"
             lang="zh-Hans"
             data-lang="zh"
