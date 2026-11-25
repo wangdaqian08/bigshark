@@ -170,7 +170,7 @@
     }
   },
   "home": {
-    "title": "{brand} | Bathroom renovations by a licensed builder, Sydney",
+    "title": "Licensed bathroom builder, Sydney | {brand}",
     "description": "Bathroom renovations in Sydney by a licensed builder and civil engineer who also builds whole houses. One person from drawing to handover.",
     "h1": "Builds whole houses. Renovates your bathroom.",
     "byline": "{builder} · Licensed builder · Licence {licence}",
@@ -285,7 +285,7 @@
     ]
   },
   "projects": {
-    "title": "Projects | {brand}",
+    "title": "Sydney building projects | {brand}",
     "description": "Extensions, rebuilds and renovations of older Sydney homes: what made each one difficult and how it was solved.",
     "h1": "Projects",
     "intro": "Old houses, heritage rules and whole new homes. The harder the job, the more it helps that one person designs, gets it approved and builds it.",
@@ -358,7 +358,7 @@
     "handsLink": "How a bathroom renovation works"
   },
   "contact": {
-    "title": "Contact | {brand}",
+    "title": "Contact a Sydney bathroom builder | {brand}",
     "description": "Ask {builder} about a bathroom renovation in Sydney. Call, text, WeChat or WhatsApp {phone}. A call back within one working day.",
     "h1": "Contact",
     "intro": "You deal with {builder} from the first call to the last tile.",
