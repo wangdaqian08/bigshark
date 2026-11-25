@@ -87,6 +87,10 @@ expect 'sitemap misses a page' sitemap sitemap.xml 's#<url><loc>https://bigshark
 expect 'robots.txt blocks the site' robots robots.txt 's#Allow: /#Disallow: /#'
 expect 'robots.txt names the sitemap before launch' robots robots.txt 's#$#\nSitemap: https://bigshark.com.au/sitemap.xml\n#'
 
+# Astro leaves ">" unescaped inside attribute values; a correct page with one must still pass.
+expect_pass 'a ">" inside a description' contact/index.html 's#(<meta name="description" content=")#${1}Kitchen -> bathroom. #; s#(<meta property="og:description" content=")#${1}Kitchen -> bathroom. #'
+expect_pass 'a ">" in an attribute before an id' contact/index.html 's#<section id="builder"#<section data-note="a>b" id="builder"#'
+
 # The site address as SITE_URL may give it: with a trailing slash, or another domain. Build and check must agree.
 for url in https://bigshark.com.au/ https://staging.example.com; do
   if (cd "$REPO" && SITE_URL=$url npx astro build --outDir "$TMP/url" >/dev/null 2>&1 &&

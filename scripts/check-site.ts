@@ -25,9 +25,10 @@ const decode = (s: string) =>
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&amp;/g, '&')
-// All <name ...> tags in the page, each as a map of its attributes. Astro writes every attribute in double quotes.
+// All <name ...> tags in the page, each as a map of its attributes. Astro writes every attribute in double quotes
+// and leaves ">" unescaped inside them, so a quoted value is read whole before the tag may end.
 function tags(html: string, name: string) {
-  return [...html.matchAll(new RegExp(`<${name}\\b([^>]*)>`, 'g'))].map((m) => {
+  return [...html.matchAll(new RegExp(`<${name}\\b((?:"[^"]*"|[^">])*)>`, 'g'))].map((m) => {
     const attrs = new Map<string, string>()
     for (const a of m[1].matchAll(/([\w:-]+)(?:="([^"]*)")?/g)) attrs.set(a[1], decode(a[2] ?? ''))
     return attrs
