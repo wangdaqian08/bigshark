@@ -54,3 +54,17 @@ export const areas: Area[] = [
 ]
 
 export const areaPath = (a: Area) => `/bathroom-renovations-${a.slug}/`
+
+// Open before launch: facts and content we do not have yet. The pages use stand-ins until then.
+// While this list is not empty, turning `skeleton` off stops the build, so no stand-in reaches Google.
+export const launchTodo: string[] = [
+  'Projects: Maroubra and Ashfield text (projects.items.* in the locale files) and photos',
+  'Photos: replace every stand-in box and the mock hero photo; give each photo alt text with the suburb',
+  'Area St Ives: confirm he wants a page for it (see areas above)',
+  'Google Business Profile: create it with the same name and phone as the site',
+]
+if (!site.skeleton && launchTodo.length) {
+  throw new Error(
+    `Not ready to launch. Still open in src/data/site.ts launchTodo:\n- ${launchTodo.join('\n- ')}`,
+  )
+}
