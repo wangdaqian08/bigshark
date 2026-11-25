@@ -69,7 +69,7 @@ export const listing = {
 export const launchTodo: string[] = [
   'Projects: Maroubra and Ashfield text (projects.items.* in the locale files) and photos',
   'Photos: replace every stand-in box and the mock hero photo; give each photo alt text with the suburb',
-  'Share image: replace public/og.jpg (a crop of the mock photo) with his own photo, 1200 x 630',
+  'Share image: replace public/og.jpg (a crop of the mock photo) with his own photo, 1200 x 630, and update og:image:alt in src/layouts/Base.astro (now the hero photo alt) to describe it',
   'Area St Ives: confirm he wants a page for it (see areas above)',
   'Business address: suburb and postcode (listing.locality, listing.postcode)',
   'Google Business Profile: create it with the same name and phone as the site, then set listing.googleBusinessUrl',
