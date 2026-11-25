@@ -47,18 +47,26 @@ expect_rule "$FIX/Html.astro" astro/no-set-html-directive              # set:htm
 
 # An internal link as plain text loses the page language, in each of the three ways it can be written.
 printf '<a href="/projects/">x</a>\n' >"$FIX/Link1.astro"
-expect_rule "$FIX/Link1.astro" no-restricted-syntax                   # href="/…"
+expect_rule "$FIX/Link1.astro" local/internal-link                    # href="/…"
 printf "<a href={'/projects/'}>x</a>\n" >"$FIX/Link2.astro"
-expect_rule "$FIX/Link2.astro" no-restricted-syntax                   # href={'/…'}
+expect_rule "$FIX/Link2.astro" local/internal-link                    # href={'/…'}
 printf -- '---\nconst n = 1\n---\n<a href={`/projects/#${n}`}>x</a>\n' >"$FIX/Link3.astro"
-expect_rule "$FIX/Link3.astro" no-restricted-syntax                   # href={`/…`}
+expect_rule "$FIX/Link3.astro" local/internal-link                    # href={`/…`}
+printf -- '---\nconst x = true\n---\n<a href={x ? "/projects/" : "/contact/"}>x</a>\n' >"$FIX/Link4.astro"
+expect_rule "$FIX/Link4.astro" local/internal-link                    # href={x ? "/…" : "/…"}
+printf -- '---\nconst y = "a"\n---\n<a href={"/projects/" + y}>x</a>\n' >"$FIX/Link5.astro"
+expect_rule "$FIX/Link5.astro" local/internal-link                    # href={"/…" + y}
+printf -- '---\nconst x = ""\n---\n<a href={x || "/zh/"}>x</a>\n' >"$FIX/Link6.astro"
+expect_rule "$FIX/Link6.astro" local/internal-link                    # href={x || "/…"}
+printf '{[1, 2].map((n) => <a href="/projects/">{n}</a>)}\n' >"$FIX/Link7.astro"
+expect_rule "$FIX/Link7.astro" local/internal-link                    # inside a .map() list
 # …and the right way passes: href() / pathIn(), a same-page #id, tel:, another site.
-printf -- '---\nconst href = (p: string) => p\n---\n<a href={href("/projects/")}>a</a><a href="#x">b</a><a href="tel:1">c</a><a href="https://example.com/">d</a>\n' >"$FIX/LinkOk.astro"
+printf -- '---\nconst href = (p: string) => p\n---\n<a href={href("/projects/")}>a</a><a href={href("/a/") + "#x"}>e</a><a href="#x">b</a><a href="tel:1">c</a><a href="https://example.com/">d</a>\n' >"$FIX/LinkOk.astro"
 if npx eslint "$FIX/LinkOk.astro" >/dev/null 2>&1; then echo "PASS  links written with href(), #id, tel: or another site pass"; else
   echo "FAIL  an allowed link was rejected"; npx eslint "$FIX/LinkOk.astro"; fail=1; fi
 
 # Switching these two rules off in a file is allowed in one place only: the structured data, which is JSON.
-others=$(grep -rln 'eslint-disable[^*]*\(no-set-html-directive\|no-restricted-syntax\)' src functions scripts | grep -v '^src/components/BusinessSchema.astro$' | grep -v '__lint_fixtures__')
+others=$(grep -rln 'eslint-disable[^*]*\(no-set-html-directive\|internal-link\)' src functions scripts | grep -v '^src/components/BusinessSchema.astro$' | grep -v '__lint_fixtures__')
 if [ -z "$others" ]; then echo "PASS  only BusinessSchema.astro switches off no-set-html-directive"; else
   echo "FAIL  these files switch off a protected rule: $others"; fail=1; fi
 
