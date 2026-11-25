@@ -75,15 +75,23 @@ const indexable = [...pages.keys()].filter((p) => !PRIVATE.has(p))
 // 404: without dist/404.html, Cloudflare Pages answers every missing address with the home page and status 200.
 if (!pages.has('/404.html')) fail('404', '/404.html', 'missing: add src/pages/404.astro')
 
-// dead-link: every link on every page leads to a file that exists, and its #id exists on that page.
+// A link as the browser reads it on page `from` (relative, root or full address): its path and #id on this site,
+// or null for another site, tel: or mailto:.
+const origin = new URL(siteUrl).origin
+function onSite(from: string, href: string) {
+  const u = new URL(href, siteUrl + from)
+  return u.origin === origin
+    ? { path: decodeURI(u.pathname), frag: decodeURIComponent(u.hash.slice(1)) }
+    : null
+}
+
+// dead-link: every link on every page leads to a file (not a folder) that exists, and its #id exists on that page.
 function resolves(from: string, href: string) {
-  const own = href.startsWith(siteUrl + '/') ? href.slice(siteUrl.length) : href
-  if (!own.startsWith('/') && !own.startsWith('#')) return true // tel:, mailto:, other sites
-  const [path, frag] = own.split('#')
-  const target = path === '' ? from : path.split('?')[0]
-  const file = join(DIST, target.endsWith('/') ? target + 'index.html' : target)
-  if (!existsSync(file)) return false
-  return !frag || (ids.get(urlPath(file))?.has(frag) ?? false)
+  const t = onSite(from, href)
+  if (!t) return true
+  const file = join(DIST, t.path.endsWith('/') ? t.path + 'index.html' : t.path)
+  if (!existsSync(file) || !statSync(file).isFile()) return false
+  return !t.frag || (ids.get(urlPath(file))?.has(t.frag) ?? false)
 }
 for (const [p, html] of pages) {
   for (const a of tags(html, 'a')) {
@@ -103,9 +111,10 @@ for (const [p, html] of pages) {
   if (p === '/404.html') continue
   const zh = p.startsWith('/zh/')
   for (const a of tags(html, 'a')) {
-    const href = a.get('href') ?? ''
-    if (!href.startsWith('/') || a.has('hreflang') || /\.[a-z0-9]+$/i.test(href.split(/[?#]/)[0])) continue
-    if (zh !== (href === '/zh/' || href.startsWith('/zh/')))
+    const href = a.get('href')
+    const t = href && !a.has('hreflang') ? onSite(p, href) : null
+    if (!t || /\.[a-z0-9]+$/i.test(t.path)) continue // the switch, other sites, files such as og.jpg
+    if (zh !== t.path.startsWith('/zh/'))
       fail(
         'lang-link',
         p,
