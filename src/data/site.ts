@@ -60,6 +60,7 @@ export const areaPath = (a: Area) => `/bathroom-renovations-${a.slug}/`
 export const launchTodo: string[] = [
   'Projects: Maroubra and Ashfield text (projects.items.* in the locale files) and photos',
   'Photos: replace every stand-in box and the mock hero photo; give each photo alt text with the suburb',
+  'Share image: replace public/og.jpg (a crop of the mock photo) with his own photo, 1200 x 630',
   'Area St Ives: confirm he wants a page for it (see areas above)',
   'Google Business Profile: create it with the same name and phone as the site',
 ]
