@@ -12,6 +12,7 @@
     "test": "node --test \"src/lib/*.test.ts\"",
     "lint": "eslint . && prettier --check .",
     "lint:verify": "sh scripts/verify-lint.sh",
+    "site:verify": "sh scripts/verify-site.sh",
     "format": "prettier --write .",
     "i18n:lock": "node scripts/i18n-lock.ts --write",
     "i18n:confirm": "node scripts/i18n-lock.ts --confirm",
