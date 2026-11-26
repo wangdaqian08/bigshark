@@ -85,7 +85,12 @@ rm "$FIX"/Off*
 # folders below may be ignored), comments cannot switch rules there, and each protected rule is an error except in its
 # one allowed file. Widening an override, ignoring a folder or allowing comments again for a folder fails here.
 # A crash of the check is a failure too, never an empty PASS.
-exceptions=$(node scripts/lint-coverage.mjs) || exceptions="the exception check crashed (exit $?)"
+out=$(node scripts/lint-coverage.mjs) || out="the exception check crashed (exit $?)"
+# The last line must be its own "checked N files": silence from an emptied or cut-short script is not a PASS.
+exceptions=$(echo "$out" | grep -v '^checked [0-9][0-9]* files$')
+if ! echo "$out" | tail -1 | grep -q '^checked [0-9][0-9]* files$'; then
+  exceptions="$exceptions (the exception check did not finish: no 'checked N files' line)"
+fi
 if [ -z "$exceptions" ]; then echo "PASS  every tracked file is linted, without rule comments, exceptions in their one file"; else
   echo "FAIL  rules do not apply everywhere:"; echo "$exceptions"; fail=1; fi
 # A rule comment does nothing now, so ESLint warns about it, and lint allows no warnings: one left in the code fails.
