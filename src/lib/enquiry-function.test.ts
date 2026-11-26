@@ -89,19 +89,25 @@ test('a good form goes to the thanks page (demo mode sends nothing)', async () =
 for (const native of [true, false]) {
   test(`photos reach the email intact (${native ? 'native Base64' : 'fallback loop'})`, async () => {
     const photo = new Uint8Array(300_000).map((_, i) => (i * 2654435761) & 255) // over one 0x8000 chunk
-    const f = form()
+    const f = form({ 'cf-turnstile-response': 'token-from-widget' })
     f.append('photos', new File([photo], 'kitchen.jpg', { type: 'image/jpeg' }))
     const proto = Uint8Array.prototype as Uint8Array & { toBase64?: () => string }
     const saved = proto.toBase64
     const realFetch = globalThis.fetch
     let sent: { attachments: { filename: string; content: string }[] } | undefined
-    globalThis.fetch = (async (_url: string, init: RequestInit) => {
+    globalThis.fetch = (async (url: string, init: RequestInit) => {
+      if (String(url).includes('turnstile')) return new Response(JSON.stringify({ success: true }))
       sent = JSON.parse(String(init.body))
       return new Response('{}', { status: 200 })
     }) as typeof fetch
     if (!native) delete proto.toBase64
     try {
-      const env = { RESEND_API_KEY: 'k', ENQUIRY_TO: 'to@example.com', ENQUIRY_FROM: 'from@example.com' }
+      const env = {
+        RESEND_API_KEY: 'k',
+        ENQUIRY_TO: 'to@example.com',
+        ENQUIRY_FROM: 'from@example.com',
+        TURNSTILE_SECRET: 's',
+      }
       const r = await onRequestPost({ request: post(f), env })
       assert.equal(r.status, 303)
     } finally {
@@ -115,3 +121,80 @@ for (const native of [true, false]) {
     )
   })
 }
+
+// Cloudflare Turnstile: the form's spam check. The verify call and the mail API are both stand-ins here.
+const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
+async function withApis(verify: () => Response | Promise<Response>, run: (calls: string[]) => Promise<void>) {
+  const realFetch = globalThis.fetch
+  const calls: string[] = []
+  globalThis.fetch = (async (url: string, init: RequestInit) => {
+    calls.push(String(url))
+    if (String(url) === SITEVERIFY) {
+      const body = new URLSearchParams(String(init.body))
+      assert.equal(body.get('secret'), 'secret-key')
+      assert.equal(body.get('response'), 'token-from-widget')
+      return verify()
+    }
+    return new Response('{}', { status: 200 })
+  }) as typeof fetch
+  try {
+    await run(calls)
+  } finally {
+    globalThis.fetch = realFetch
+  }
+}
+const live = {
+  RESEND_API_KEY: 'k',
+  ENQUIRY_TO: 'to@x.au',
+  ENQUIRY_FROM: 'from@x.au',
+  TURNSTILE_SECRET: 'secret-key',
+}
+const passed = () => new Response(JSON.stringify({ success: true }))
+
+test('Turnstile passed: the enquiry is sent', async () => {
+  await withApis(passed, async (calls) => {
+    const r = await onRequestPost({
+      request: post(form({ 'cf-turnstile-response': 'token-from-widget' })),
+      env: live,
+    })
+    assert.equal(r.status, 303)
+    assert.deepEqual(calls, [SITEVERIFY, 'https://api.resend.com/emails'])
+  })
+})
+
+test('Turnstile failed or missing: 403 with the reason, nothing sent', async () => {
+  await withApis(
+    () => new Response(JSON.stringify({ success: false, 'error-codes': ['invalid-input-response'] })),
+    async (calls) => {
+      const bad = await onRequestPost({
+        request: post(form({ 'cf-turnstile-response': 'token-from-widget' })),
+        env: live,
+      })
+      assert.equal(bad.status, 403)
+      assert.match(await bad.text(), new RegExp(text('en').errors.reply.notVerified))
+      const none = await onRequestPost({ request: post(form()), env: live }) // no widget token at all
+      assert.equal(none.status, 403)
+      assert.ok(!calls.includes('https://api.resend.com/emails'))
+    },
+  )
+})
+
+test('Turnstile unreachable: 403, not a crash and not sent', async () => {
+  await withApis(
+    () => Promise.reject(new TypeError('network down')),
+    async (calls) => {
+      const r = await onRequestPost({
+        request: post(form({ 'cf-turnstile-response': 'token-from-widget' })),
+        env: live,
+      })
+      assert.equal(r.status, 403)
+      assert.ok(!calls.includes('https://api.resend.com/emails'))
+    },
+  )
+})
+
+test('no Turnstile secret on a live site: 503 not set up, never sent unchecked', async () => {
+  const noSecret = { ...live, TURNSTILE_SECRET: undefined }
+  const r = await onRequestPost({ request: post(form({ 'cf-turnstile-response': 't' })), env: noSecret })
+  assert.equal(r.status, 503)
+})

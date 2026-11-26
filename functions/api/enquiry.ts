@@ -9,6 +9,23 @@ interface Env {
   ENQUIRY_TO?: string // the builder's inbox
   ENQUIRY_FROM?: string // a sender on a domain verified with the mail provider
   ENQUIRY_DEMO?: string // "1" = accept without sending, for local preview only
+  TURNSTILE_SECRET?: string // secret: Cloudflare Turnstile, the form's spam check
+}
+
+// Asks Cloudflare whether the widget's token is from a person. False on any failure, Cloudflare unreachable included:
+// an unchecked enquiry is never sent, and the reply tells the visitor to call instead.
+async function isPerson(token: string, secret: string, ip: string | null) {
+  if (!token) return false
+  try {
+    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      body: new URLSearchParams({ secret, response: token, ...(ip && { remoteip: ip }) }),
+    })
+    const out = (await res.json()) as { success?: boolean }
+    return out.success === true
+  } catch {
+    return false
+  }
 }
 
 // Native Base64 (Uint8Array.toBase64): 10 MB in about 1 ms in the Workers runtime, against about 250 ms for the
@@ -61,6 +78,14 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   const zh = form.get('lang') === 'zh' // the hidden field on Chinese pages
   const t = text(zh ? 'zh' : 'en').errors
   const sorry = (message: string, status: number) => reply(zh, message, status)
+
+  // The spam check comes first, so bots cost no further work. Local preview (demo) may run without a secret; a live
+  // site without one is not set up, and never sends an unchecked enquiry.
+  if (env.TURNSTILE_SECRET) {
+    const token = String(form.get('cf-turnstile-response') ?? '')
+    if (!(await isPerson(token, env.TURNSTILE_SECRET, request.headers.get('cf-connecting-ip'))))
+      return sorry(t.reply.notVerified, 403)
+  } else if (env.ENQUIRY_DEMO !== '1') return sorry(t.reply.notSetUp, 503)
   const parsed = parseEnquiry({ ...Object.fromEntries(form), services: form.getAll('service') }) // fromEntries keeps only one ticked box
   if (!parsed.ok) return sorry(parsed.error, 400)
   // An empty file input still sends one nameless, empty file.

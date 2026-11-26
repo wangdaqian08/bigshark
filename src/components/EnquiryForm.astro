@@ -1,6 +1,7 @@
 ---
-// The only form on the site. A plain HTML post: it works without script and the function redirects to /thanks/.
-import { houseTypes, services } from '../data/site.ts'
+// The only form on the site. A plain HTML post; the function redirects to /thanks/. Its spam check (Cloudflare
+// Turnstile) needs script: without it, the page says to call instead.
+import { houseTypes, services, site } from '../data/site.ts'
 import { langOf } from '../lib/i18n.ts'
 import { HONEYPOT } from '../lib/enquiry.ts'
 import { text } from '../lib/text.ts'
@@ -112,11 +113,23 @@ const serviceLabels = all.services as Record<string, string>
         data-form-type="other"
       />
     </label>
+    <!-- Cloudflare Turnstile: puts a token in the hidden field cf-turnstile-response, which the function checks. -->
+    <div
+      class="cf-turnstile sm:col-span-2"
+      data-sitekey={site.turnstileSiteKey}
+      data-language={lang === 'zh' ? 'zh-cn' : 'en'}
+      data-theme="auto"
+    ></div>
+    <noscript class="sm:col-span-2">
+      <p class="text-brass">{t.noScript}</p>
+    </noscript>
     <button class="justify-self-start rounded-sm bg-brass px-5 py-3 font-semibold text-ground sm:col-span-2">
       {t.send}
     </button>
   </form>
 </section>
+
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
 <script>
   // Shrinks large photos, shows thumbnails and warns early. Without script the original photos upload, and the
