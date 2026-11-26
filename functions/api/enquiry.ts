@@ -9,7 +9,7 @@ interface Env {
   RESEND_API_KEY?: string // secret
   ENQUIRY_TO?: string // the builder's inbox
   ENQUIRY_FROM?: string // a sender on a domain verified with the mail provider
-  ENQUIRY_DEMO?: string // "1" = accept without sending, for local preview only
+  ENQUIRY_DEMO?: string // "1" = accept without sending: local preview and preview deployments, never production
   TURNSTILE_SECRET?: string // secret: Cloudflare Turnstile, the form's spam check
 }
 
@@ -88,7 +88,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   if (photoError) return sorry(t.photos[photoError], 400)
 
   // The spam check comes after the checks above: they cost no network call, and a token works only once, so a form
-  // refused for a mistake must not spend it. Local preview (demo) may run without a secret; a live site without one is
+  // refused for a mistake must not spend it. Demo mode (local preview, preview deployments) may run without a secret; a live site without one is
   // not set up, and never sends an unchecked enquiry.
   if (
     env.TURNSTILE_SECRET &&

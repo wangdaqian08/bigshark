@@ -198,7 +198,7 @@ const serviceLabels = all.services as Record<string, string>
     const photoError = document.getElementById('photo-error')!
     if (!photoError.hidden) {
       // Focus on the photo input reads its message (aria-describedby) and shows where to fix it.
-      document.getElementById('photos')!.focus()
+      document.getElementById('photos')!.focus({ preventScroll: true })
       photoError.scrollIntoView({ block: 'center' })
       return e.preventDefault()
     }
