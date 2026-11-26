@@ -146,6 +146,19 @@ if build "$BASE" && check "$BASE" >/dev/null 2>&1; then echo "PASS  the launched
   echo "FAIL  the launched site fails the check"; check "$BASE"; fail=1; fi
 expect 'public page with noindex after launch' noindex contact/index.html 's#</title>#</title><meta name="robots" content="noindex">#'
 expect 'robots.txt without the sitemap after launch' robots robots.txt 's#Sitemap:[^\n]*##'
+# The function, launched: a Turnstile test secret lets every token pass, so it must answer "not set up" (503).
+fn=$(cd "$REPO" && node --input-type=module -e "
+import { onRequestPost } from './functions/api/enquiry.ts'
+// Stand-ins, so the check needs no network: Turnstile passes every token, the mail API refuses.
+globalThis.fetch = async (url) => new Response(String(url).includes('turnstile') ? '{\"success\":true}' : '{}', { status: String(url).includes('turnstile') ? 200 : 500 })
+const f = new FormData()
+for (const [k, v] of Object.entries({ lang: 'en', name: 'Sam', phone: '0400000000', suburb: 'Newtown', 'cf-turnstile-response': 't' })) f.append(k, v)
+const env = { TURNSTILE_SECRET: '1x0000000000000000000000000000000AA', RESEND_API_KEY: 'k', ENQUIRY_TO: 'a@b.au', ENQUIRY_FROM: 'c@d.au' }
+const r = await onRequestPost({ request: new Request('https://x.au/api/enquiry', { method: 'POST', body: f }), env })
+const demo = await onRequestPost({ request: new Request('https://x.au/api/enquiry', { method: 'POST', body: f }), env: { ...env, ENQUIRY_DEMO: '1' } })
+console.log(r.status, demo.status)" 2>&1)
+if [ "$fn" = "503 303" ]; then echo "PASS  launched: a Turnstile test secret is refused (503); preview (demo) may use it"; else
+  echo "FAIL  launched with a Turnstile test secret the function answered: $fn (want 503 303)"; fail=1; fi
 edit "$SITE" "s/turnstileSiteKey: '[^']*'/turnstileSiteKey: '1x00000000000000000000AA'/"
 out=$(build "$TMP/testkey" && check "$TMP/testkey" 2>&1); code=$?
 if [ $code -ne 0 ] && echo "$out" | grep -qF '[turnstile] /: site.turnstileSiteKey is a Cloudflare test key'; then

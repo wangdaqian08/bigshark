@@ -1,6 +1,7 @@
 // Cloudflare Pages Function: receives the enquiry form and emails it to the builder. No database.
 import { parseEnquiry, jobSize } from '../../src/lib/enquiry.ts'
-import { services } from '../../src/data/site.ts'
+import { services, site } from '../../src/data/site.ts'
+import { testSecretOnLiveSite } from '../../src/lib/turnstile.ts'
 import { checkPhotos, PHOTO_MAX } from '../../src/lib/photos.ts'
 import { text } from '../../src/lib/text.ts'
 
@@ -89,6 +90,11 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   // The spam check comes after the checks above: they cost no network call, and a token works only once, so a form
   // refused for a mistake must not spend it. Local preview (demo) may run without a secret; a live site without one is
   // not set up, and never sends an unchecked enquiry.
+  if (
+    env.TURNSTILE_SECRET &&
+    testSecretOnLiveSite(env.TURNSTILE_SECRET, { skeleton: site.skeleton, demo: env.ENQUIRY_DEMO === '1' })
+  )
+    return sorry(t.reply.notSetUp, 503) // a test secret lets every token pass: no spam check, so not set up
   if (env.TURNSTILE_SECRET) {
     const token = String(form.get('cf-turnstile-response') ?? '')
     if (!(await isPerson(token, env.TURNSTILE_SECRET, request.headers.get('cf-connecting-ip'))))

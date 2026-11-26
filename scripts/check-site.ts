@@ -7,6 +7,7 @@ import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { site } from '../src/data/site.ts'
 import { siteUrl } from '../src/data/url.ts'
+import { isTestKey } from '../src/lib/turnstile.ts'
 
 const DIST = process.argv[2] ?? join(import.meta.dirname, '../dist')
 // Pages that must stay out of search: they carry noindex and name no canonical or language copies.
@@ -252,7 +253,7 @@ for (const [p, html] of pages) {
       `data-sitekey is ${JSON.stringify(widget.get('data-sitekey'))}, want site.turnstileSiteKey`,
     )
 }
-if (!site.skeleton && /^[123]x0{4}/.test(site.turnstileSiteKey))
+if (!site.skeleton && isTestKey(site.turnstileSiteKey))
   fail(
     'turnstile',
     '/',
