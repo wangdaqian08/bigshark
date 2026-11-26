@@ -50,11 +50,16 @@ expect() {
     echo "FAIL  [${rule%%]*}] stayed silent: $name (exit $code)"; echo "$out" | tail -3; fail=1
   fi
 }
-# expect_pass <name> <file edit>…: the edits keep the site correct, so the check must pass.
+# expect_pass <name> <file edit>…: the edits keep the site correct, so the check must pass. A file that does not
+# exist yet is created empty first.
 expect_pass() {
   name=$1; shift
   rm -rf "$TMP/case" && cp -R "$BASE" "$TMP/case"
-  while [ $# -gt 0 ]; do edit "$TMP/case/$1" "$2"; shift 2; done
+  while [ $# -gt 0 ]; do
+    [ -e "$TMP/case/$1" ] || : >"$TMP/case/$1"
+    edit "$TMP/case/$1" "$2"
+    shift 2
+  done
   if out=$(check "$TMP/case" 2>&1); then echo "PASS  $name"; else
     echo "FAIL  $name: the check rejected a correct page"; echo "$out" | tail -3; fail=1; fi
 }
@@ -96,6 +101,10 @@ expect '_routes.json excludes the enquiry form' routes _routes.json 's#"exclude"
 expect '_routes.json excludes a page' routes _routes.json 's#"exclude": \[#"exclude": ["/contact/", #'
 expect 'an asset folder not excluded' routes _routes.json 's#"/fonts/\*", ##'
 expect 'a root file not excluded' routes _routes.json 's#, "/og.jpg"##'
+expect 'a wildcard that also excludes a page' routes _routes.json 's#"exclude": \[#"exclude": ["/con*", #'
+expect '_routes.json is null' 'routes] /_routes.json: not a JSON object' _routes.json 's#\A.*\z#null#s'
+expect_pass 'a "*" rule covers the share image' _routes.json 's#"/og.jpg"#"/*.jpg"#'
+expect_pass 'Cloudflare config files (_headers) need no rule' _headers 's#\A#/fonts/*\n  Cache-Control: max-age=31536000\n#'
 expect 'robots.txt blocks the site' robots robots.txt 's#Allow: /#Disallow: /#'
 expect 'robots.txt names the sitemap before launch' robots robots.txt 's#$#\nSitemap: https://bigshark.com.au/sitemap.xml\n#'
 

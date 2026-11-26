@@ -244,15 +244,20 @@ else {
 const routesFile = join(DIST, '_routes.json')
 if (!existsSync(routesFile)) fail('routes', '/_routes.json', 'missing: add public/_routes.json')
 else {
-  let routes: { version?: number; include?: string[]; exclude?: string[] } = {}
+  let routes: { version?: unknown; include?: unknown; exclude?: unknown } = {}
   try {
-    routes = JSON.parse(readFileSync(routesFile, 'utf8'))
+    const parsed = JSON.parse(readFileSync(routesFile, 'utf8'))
+    if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) routes = parsed
+    else fail('routes', '/_routes.json', 'not a JSON object')
   } catch {
     fail('routes', '/_routes.json', 'not valid JSON')
   }
-  const exclude = routes.exclude ?? []
+  const exclude = Array.isArray(routes.exclude) ? routes.exclude.map(String) : []
+  if (routes.exclude !== undefined && !Array.isArray(routes.exclude))
+    fail('routes', '/_routes.json', 'exclude must be a list')
+  // Cloudflare's matching: "*" matches anything, "/" included, anywhere in the rule.
   const matches = (rule: string, path: string) =>
-    rule.endsWith('/*') ? path.startsWith(rule.slice(0, -1)) : path === rule
+    new RegExp('^' + rule.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$').test(path)
   if (routes.version !== 1) fail('routes', '/_routes.json', 'version must be 1')
   if (JSON.stringify(routes.include) !== '["/*"]') fail('routes', '/_routes.json', 'include must be ["/*"]')
   if (exclude.length + 1 > 100) fail('routes', '/_routes.json', 'more than 100 rules (the Cloudflare limit)')
@@ -260,7 +265,8 @@ else {
     for (const rule of exclude)
       if (p !== '/404.html' && matches(rule, p)) fail('routes', '/_routes.json', `"${rule}" excludes ${p}`)
   for (const entry of readdirSync(DIST)) {
-    if (entry === '_routes.json' || entry.endsWith('.html')) continue
+    // Files starting with "_" (_routes.json, _headers, _redirects) are Cloudflare settings it never serves.
+    if ((entry.startsWith('_') && statSync(join(DIST, entry)).isFile()) || entry.endsWith('.html')) continue
     const isDir = statSync(join(DIST, entry)).isDirectory()
     if (isDir && pages.has(`/${entry}/`)) continue // a page folder
     if (isDir && [...pages.keys()].some((p) => p.startsWith(`/${entry}/`))) continue // the /zh/ pages
