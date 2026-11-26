@@ -58,6 +58,26 @@ test('an iPhone photo with no type gets through the real form round trip', async
   assert.equal((await onRequestPost({ request: post(pdf), env: demo })).status, 400)
 })
 
+test('a body with no stated length is cut off at the limit, not read whole', async () => {
+  const chunk = new Uint8Array(1024 * 1024)
+  let sent = 0
+  const endless = new ReadableStream<Uint8Array>({
+    pull(c) {
+      sent++
+      c.enqueue(chunk) // never ends: only the limit stops it
+    },
+  })
+  const request = new Request(URL_, {
+    method: 'POST',
+    body: endless,
+    headers: { 'content-type': 'multipart/form-data; boundary=b' },
+    duplex: 'half',
+  } as RequestInit)
+  const r = await onRequestPost({ request, env: demo })
+  assert.equal(r.status, 413)
+  assert.ok(sent <= PHOTO_MAX.totalMB + 4, `read ${sent} MB before stopping`)
+})
+
 test('a good form goes to the thanks page (demo mode sends nothing)', async () => {
   const r = await onRequestPost({ request: post(form()), env: demo })
   assert.equal(r.status, 303)

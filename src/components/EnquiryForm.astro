@@ -119,11 +119,40 @@ const serviceLabels = all.services as Record<string, string>
 </section>
 
 <script>
-  // Thumbnails and an early warning only. Without script the photos still upload, and the function checks them again.
+  // Shrinks large photos, shows thumbnails and warns early. Without script the original photos upload, and the
+  // function checks them again.
   import { checkPhotos } from '../lib/photos.ts'
+
+  const LONG_SIDE = 2000 // px: plenty for him to see the room, and a phone photo drops from ~4 MB to ~0.5 MB
+  // A photo with a long side over LONG_SIDE, as a JPEG at that size. The original when the browser cannot read it
+  // (e.g. HEIC outside Safari) or when the smaller copy would not be smaller.
+  async function shrink(f: File): Promise<File> {
+    try {
+      const img = await createImageBitmap(f) // turns the photo the right way up from its EXIF orientation
+      const scale = LONG_SIDE / Math.max(img.width, img.height)
+      if (scale >= 1) return f
+      const canvas = Object.assign(document.createElement('canvas'), {
+        width: Math.round(img.width * scale),
+        height: Math.round(img.height * scale),
+      })
+      canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height)
+      const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, 'image/jpeg', 0.85))
+      if (!blob || blob.size >= f.size) return f
+      return new File([blob], f.name.replace(/\.[^.]*$/, '') + '.jpg', { type: 'image/jpeg' })
+    } catch {
+      return f
+    }
+  }
+
   const input = document.getElementById('photos') as HTMLInputElement | null
-  input?.addEventListener('change', () => {
-    const files = [...(input.files ?? [])]
+  const send = input?.form?.querySelector('button') ?? null
+  input?.addEventListener('change', async () => {
+    if (send) send.disabled = true // not sent while photos are still being shrunk
+    const files = await Promise.all([...(input.files ?? [])].map(shrink))
+    const swap = new DataTransfer()
+    files.forEach((f) => swap.items.add(f))
+    input.files = swap.files // the form now uploads the smaller copies; this does not fire change again
+    if (send) send.disabled = false
     document.getElementById('photo-list')!.replaceChildren(
       ...files.map((f) => {
         const li = document.createElement('li')

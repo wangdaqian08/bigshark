@@ -1,8 +1,9 @@
 // Photo rules for the enquiry form, shared by the page (early warning) and the function (the real check).
 // Returns a problem code; the message is errors.photos.<code> in the locale files.
 
-// The mail provider allows 40 MB per email after Base64 (+33%), so 25 MB of photos leaves room.
-export const PHOTO_MAX = { count: 5, totalMB: 25 }
+// The function holds the photos, their Base64 (+33%) and the email body in memory at once, and a Worker has 128 MB:
+// 10 MB of photos peaks near 50 MB. The page shrinks large photos before upload, so 5 phone photos fit.
+export const PHOTO_MAX = { count: 5, totalMB: 10 }
 
 type PhotoProblem = 'tooMany' | 'notImage' | 'tooBig'
 

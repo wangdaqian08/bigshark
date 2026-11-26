@@ -11,9 +11,11 @@ interface Env {
   ENQUIRY_DEMO?: string // "1" = accept without sending, for local preview only
 }
 
-// Workers have no Buffer without nodejs_compat; chunks keep String.fromCharCode under the argument limit.
+// Native Base64 (Uint8Array.toBase64): 10 MB in about 1 ms in the Workers runtime, against about 250 ms for the
+// loop, which stays only as a fallback for a runtime without it.
 const base64 = (buf: ArrayBuffer) => {
-  const bytes = new Uint8Array(buf)
+  const bytes = new Uint8Array(buf) as Uint8Array & { toBase64?: () => string }
+  if (bytes.toBase64) return bytes.toBase64()
   let s = ''
   for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
   return btoa(s)
@@ -33,15 +35,28 @@ const reply = (zh: boolean, message: string, status: number) =>
 export const onRequestPost = async ({ request, env }: { request: Request; env: Env }) => {
   // Until the form is read, its lang field is unknown: the page that sent it (Referer) gives the language.
   const fromZh = /^https?:\/\/[^/]+\/zh\//.test(request.headers.get('referer') ?? '')
-  // Refuse an oversized upload before reading it into memory. A body sent without a length is read and checked below.
-  if (Number(request.headers.get('content-length')) > MAX_BODY)
-    return reply(fromZh, text(fromZh ? 'zh' : 'en').errors.photos.tooBig, 413)
+  const early = text(fromZh ? 'zh' : 'en').errors
+  // Refuse an oversized upload before reading it, when its stated length already says so.
+  if (Number(request.headers.get('content-length')) > MAX_BODY) return reply(fromZh, early.photos.tooBig, 413)
+  // Read the body through a counter that stops at MAX_BODY, so a body with no stated length cannot fill memory.
+  let total = 0
+  const counted = request.body?.pipeThrough(
+    new TransformStream<Uint8Array, Uint8Array>({
+      transform(chunk, out) {
+        total += chunk.byteLength
+        if (total > MAX_BODY) out.error(new RangeError('body over the limit'))
+        else out.enqueue(chunk)
+      },
+    }),
+  )
   let form: FormData
   try {
-    form = await request.formData()
+    const type = request.headers.get('content-type') ?? ''
+    form = await new Response(counted, { headers: { 'content-type': type } }).formData()
   } catch {
+    if (total > MAX_BODY) return reply(fromZh, early.photos.tooBig, 413)
     // Not a form, or an upload cut off on a weak connection: say so instead of crashing with a 500.
-    return reply(fromZh, text(fromZh ? 'zh' : 'en').errors.reply.badForm, 400)
+    return reply(fromZh, early.reply.badForm, 400)
   }
   const zh = form.get('lang') === 'zh' // the hidden field on Chinese pages
   const t = text(zh ? 'zh' : 'en').errors
@@ -67,6 +82,10 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   const ticked = services
     .filter((s) => e.services.includes(s.id))
     .map((s) => `  - ${labels[s.id]} (${s.size})`)
+  // One photo at a time, so each photo's bytes can be freed once its Base64 is made.
+  const attachments: { filename: string; content: string }[] = []
+  for (const [i, f] of photos.entries())
+    attachments.push({ filename: safeName(f.name, i), content: base64(await f.arrayBuffer()) })
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
@@ -87,12 +106,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
         '',
         e.message || '(no message)',
       ].join('\n'),
-      attachments: await Promise.all(
-        photos.map(async (f, i) => ({
-          filename: safeName(f.name, i),
-          content: base64(await f.arrayBuffer()),
-        })),
-      ),
+      attachments,
     }),
   })
   return res.ok ? thanks : sorry(t.reply.notSent, 502)
