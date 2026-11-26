@@ -9,11 +9,25 @@ export const onRequest = async ({ request, next }: { request: Request; next: () 
   // a click handler, so it also works in a new tab, from a middle-click and without script.
   const chosen = url.searchParams.get('lang')
   if ((chosen === 'en' || chosen === 'zh') && (request.method === 'GET' || request.method === 'HEAD')) {
-    url.searchParams.delete('lang')
+    // One leading slash only: "//evil.com/" would send the visitor to another site.
+    const path = url.pathname.replace(/^\/+/, '/')
+    // Drop every "lang" (an encoded name too, or it would loop) from the raw query, so the rest keeps its spelling.
+    const name = (part: string) => {
+      try {
+        return decodeURIComponent(part.split('=')[0].replace(/\+/g, ' '))
+      } catch {
+        return part
+      }
+    }
+    const rest = url.search
+      .slice(1)
+      .split('&')
+      .filter((part) => part && name(part) !== 'lang')
+      .join('&')
     return new Response(null, {
       status: 302,
       headers: {
-        location: pathIn(chosen, url.pathname) + url.search,
+        location: pathIn(chosen, path).replace(/^\/+/, '/') + (rest ? `?${rest}` : ''),
         'set-cookie': `${LANG_COOKIE}=${chosen}; Path=/; Max-Age=31536000; SameSite=Lax`,
         'cache-control': 'private',
       },

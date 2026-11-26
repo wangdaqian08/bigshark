@@ -77,3 +77,18 @@ test('?lang= saves the choice and goes to that language, without the parameter',
   // Anything else is not a hand-off.
   assert.equal(await (await call('https://bigshark.com.au/projects/?lang=fr')).text(), 'page')
 })
+
+test('?lang= never redirects to another site, and leaves other parameters as they were', async () => {
+  const { onRequest } = await import('../../functions/_middleware.ts')
+  const where = async (url: string) =>
+    (await onRequest({ request: new Request(url), next: async () => new Response('page') })).headers.get('location')
+  // "//evil.com/" is read by the browser as another site.
+  assert.equal(await where('https://bigshark.com.au//evil.com/?lang=en'), '/evil.com/')
+  assert.equal(await where('https://bigshark.com.au/zh//evil.com/?lang=en'), '/evil.com/')
+  assert.equal(await where('https://bigshark.com.au/\\evil.com/?lang=zh'), '/zh/evil.com/')
+  for (const p of ['//evil.com/', '/zh//evil.com/', '///evil.com/'])
+    assert.ok(!(await where(`https://bigshark.com.au${p}?lang=en`))?.startsWith('//'), p)
+  // Other parameters keep their exact spelling; an encoded "lang" is removed too, so it cannot loop.
+  assert.equal(await where('https://bigshark.com.au/projects/?lang=en&q=a%20b&x'), '/projects/?q=a%20b&x')
+  assert.equal(await where('https://bigshark.com.au/projects/?l%61ng=en&q=1'), '/projects/?q=1')
+})
