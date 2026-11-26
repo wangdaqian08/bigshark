@@ -7,8 +7,8 @@ FN=functions/__lint_fixtures__
 IGN=design/__lint_fixtures__
 mkdir -p "$FIX" "$FN" "$IGN"
 trap 'rm -rf "$FIX" "$FN" "$IGN"' EXIT
-# dash (sh on Linux CI) skips the EXIT trap when a signal stops the script, so remove the fixtures here too.
-trap 'rm -rf "$FIX" "$FN" "$IGN"; exit 130' INT TERM HUP
+# dash (sh on Linux CI) skips the EXIT trap when a signal stops the script; exiting from a signal trap runs it.
+trap 'exit 130' INT TERM HUP
 fail=0
 
 # expect_rule <file> <rule id>: ESLint must report exactly this rule on this file.
