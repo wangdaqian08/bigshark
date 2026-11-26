@@ -213,3 +213,21 @@ test('a form with a mistake is refused before the spam check, so the token is no
     assert.deepEqual(calls, [], 'the spam check was not asked')
   })
 })
+
+test('mail API unreachable: 502 "could not be sent" in the page language, not a crash', async () => {
+  const realFetch = globalThis.fetch
+  globalThis.fetch = (async (url: string) => {
+    if (String(url) === SITEVERIFY) return passed()
+    throw new TypeError('network down') // api.resend.com cannot be reached
+  }) as typeof fetch
+  try {
+    const r = await onRequestPost({
+      request: post(form({ lang: 'zh', 'cf-turnstile-response': 'token-from-widget' })),
+      env: live,
+    })
+    assert.equal(r.status, 502)
+    assert.match(await r.text(), new RegExp(text('zh').errors.reply.notSent))
+  } finally {
+    globalThis.fetch = realFetch
+  }
+})

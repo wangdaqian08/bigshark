@@ -113,6 +113,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   const attachments: { filename: string; content: string }[] = []
   for (const [i, f] of photos.entries())
     attachments.push({ filename: safeName(f.name, i), content: base64(await f.arrayBuffer()) })
+  // A network failure is a failed send too: answer in the visitor's language, never with a bare 500.
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
@@ -135,6 +136,6 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
       ].join('\n'),
       attachments,
     }),
-  })
-  return res.ok ? thanks : sorry(t.reply.notSent, 502)
+  }).catch(() => null)
+  return res?.ok ? thanks : sorry(t.reply.notSent, 502)
 }
