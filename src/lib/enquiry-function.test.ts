@@ -83,3 +83,35 @@ test('a good form goes to the thanks page (demo mode sends nothing)', async () =
   assert.equal(r.status, 303)
   assert.equal(r.headers.get('location'), 'https://bigshark.com.au/thanks/')
 })
+
+// The send path, with the mail provider's API replaced: the photo must arrive byte for byte, with the native
+// Base64 and with the fallback loop a runtime without Uint8Array.toBase64 would use.
+for (const native of [true, false]) {
+  test(`photos reach the email intact (${native ? 'native Base64' : 'fallback loop'})`, async () => {
+    const photo = new Uint8Array(300_000).map((_, i) => (i * 2654435761) & 255) // over one 0x8000 chunk
+    const f = form()
+    f.append('photos', new File([photo], 'kitchen.jpg', { type: 'image/jpeg' }))
+    const proto = Uint8Array.prototype as Uint8Array & { toBase64?: () => string }
+    const saved = proto.toBase64
+    const realFetch = globalThis.fetch
+    let sent: { attachments: { filename: string; content: string }[] } | undefined
+    globalThis.fetch = (async (_url: string, init: RequestInit) => {
+      sent = JSON.parse(String(init.body))
+      return new Response('{}', { status: 200 })
+    }) as typeof fetch
+    if (!native) delete proto.toBase64
+    try {
+      const env = { RESEND_API_KEY: 'k', ENQUIRY_TO: 'to@example.com', ENQUIRY_FROM: 'from@example.com' }
+      const r = await onRequestPost({ request: post(f), env })
+      assert.equal(r.status, 303)
+    } finally {
+      globalThis.fetch = realFetch
+      if (saved) proto.toBase64 = saved
+    }
+    assert.equal(sent?.attachments[0].filename, 'kitchen.jpg')
+    assert.deepEqual(
+      Uint8Array.from(atob(sent!.attachments[0].content), (c) => c.charCodeAt(0)),
+      photo,
+    )
+  })
+}
