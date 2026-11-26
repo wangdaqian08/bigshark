@@ -6,11 +6,13 @@ export const PHOTO_MAX = { count: 5, totalMB: 25 }
 
 type PhotoProblem = 'tooMany' | 'notImage' | 'tooBig'
 
-// Some browsers send no type for an image they cannot show, e.g. an iPhone HEIC photo on Windows or Android.
+// Some browsers give no type for an image they cannot show, e.g. an iPhone HEIC photo on Windows or Android: the page
+// sees "", and the server sees application/octet-stream (what the browser sends for a file with no type).
 // Then the extension decides. A type that is given and is not an image is still refused.
 const IMAGE_EXT = /\.(jpe?g|png|gif|webp|heic|heif|avif|bmp|tiff?)$/i
+const NO_TYPE = ['', 'application/octet-stream']
 const isImage = (f: { type: string; name?: string }) =>
-  f.type ? f.type.startsWith('image/') : IMAGE_EXT.test(f.name ?? '')
+  NO_TYPE.includes(f.type) ? IMAGE_EXT.test(f.name ?? '') : f.type.startsWith('image/')
 
 export function checkPhotos(files: { type: string; size: number; name?: string }[]): PhotoProblem | null {
   if (files.length > PHOTO_MAX.count) return 'tooMany'

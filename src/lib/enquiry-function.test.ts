@@ -47,6 +47,17 @@ test('a body far over the photo limit is refused before it is read', async () =>
   assert.match(await r.text(), new RegExp(text('en').errors.photos.tooBig))
 })
 
+test('an iPhone photo with no type gets through the real form round trip', async () => {
+  // The browser sends a file with no type as application/octet-stream, so the server never sees an empty type.
+  const f = form()
+  f.append('photos', new File([new Uint8Array(1000)], 'IMG_1234.HEIC', { type: '' }))
+  const r = await onRequestPost({ request: post(f), env: demo })
+  assert.equal(r.status, 303, await r.clone().text())
+  const pdf = form()
+  pdf.append('photos', new File([new Uint8Array(1000)], 'quote.pdf', { type: '' }))
+  assert.equal((await onRequestPost({ request: post(pdf), env: demo })).status, 400)
+})
+
 test('a good form goes to the thanks page (demo mode sends nothing)', async () => {
   const r = await onRequestPost({ request: post(form()), env: demo })
   assert.equal(r.status, 303)

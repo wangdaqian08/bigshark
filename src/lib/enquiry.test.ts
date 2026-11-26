@@ -28,6 +28,8 @@ test('photos: up to 5 images, 25 MB in total', () => {
   assert.equal(checkPhotos([{ type: '', size: mb, name: 'photo.jpeg' }]), null)
   assert.equal(checkPhotos([{ type: '', size: mb, name: 'quote.pdf' }]), 'notImage')
   assert.equal(checkPhotos([{ type: '', size: mb, name: 'no-extension' }]), 'notImage')
+  assert.equal(checkPhotos([{ type: 'application/octet-stream', size: mb, name: 'IMG_1234.HEIC' }]), null)
+  assert.equal(checkPhotos([{ type: 'application/octet-stream', size: mb, name: 'x.pdf' }]), 'notImage')
   assert.equal(checkPhotos([{ type: 'application/pdf', size: mb, name: 'fake.heic' }]), 'notImage')
   assert.equal(text('en').errors.photos.tooBig, 'The photos add up to more than 25 MB. Please choose fewer.')
 })
