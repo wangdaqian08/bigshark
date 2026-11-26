@@ -105,6 +105,8 @@ expect 'a wildcard that also excludes a page' routes _routes.json 's#"exclude": 
 expect '_routes.json is null' 'routes] /_routes.json: not a JSON object' _routes.json 's#\A.*\z#null#s'
 expect_pass 'a "*" rule covers the share image' _routes.json 's#"/og.jpg"#"/*.jpg"#'
 expect_pass 'Cloudflare config files (_headers) need no rule' _headers 's#\A#/fonts/*\n  Cache-Control: max-age=31536000\n#'
+expect 'a form page without the Turnstile widget' turnstile contact/index.html 's#<div class="cf-turnstile[^>]*>##'
+expect 'the widget with another site key' turnstile contact/index.html 's#data-sitekey="[^"]*"#data-sitekey="0x4AAAAAAAother"#'
 expect 'robots.txt blocks the site' robots robots.txt 's#Allow: /#Disallow: /#'
 expect 'robots.txt names the sitemap before launch' robots robots.txt 's#$#\nSitemap: https://bigshark.com.au/sitemap.xml\n#'
 
@@ -137,11 +139,18 @@ cp "$ROOT/src/data/site.ts" "$SITE"
 
 # --- After launch (guard set aside, as if launchTodo were empty) ----------------------------------------------
 set_launch false guard-off
+# A launched site has its real Turnstile key; the test key is checked below.
+edit "$SITE" "s/turnstileSiteKey: '[^']*'/turnstileSiteKey: '0x4AAAAAAAverifySiteKey'/"
 BASE="$TMP/post"
 if build "$BASE" && check "$BASE" >/dev/null 2>&1; then echo "PASS  the launched site passes the check"; else
   echo "FAIL  the launched site fails the check"; check "$BASE"; fail=1; fi
 expect 'public page with noindex after launch' noindex contact/index.html 's#</title>#</title><meta name="robots" content="noindex">#'
 expect 'robots.txt without the sitemap after launch' robots robots.txt 's#Sitemap:[^\n]*##'
+edit "$SITE" "s/turnstileSiteKey: '[^']*'/turnstileSiteKey: '1x00000000000000000000AA'/"
+out=$(build "$TMP/testkey" && check "$TMP/testkey" 2>&1); code=$?
+if [ $code -ne 0 ] && echo "$out" | grep -qF '[turnstile] /: site.turnstileSiteKey is a Cloudflare test key'; then
+  echo "PASS  [turnstile] launched with Cloudflare's test key"; else
+  echo "FAIL  [turnstile] stayed silent: launched with Cloudflare's test key (exit $code)"; fail=1; fi
 
 # --- Nothing outside the temporary folder changed ---------------------------------------------------------------
 if [ "$(fingerprint)" = "$before" ]; then echo "PASS  the repo and dist/ are unchanged"; else

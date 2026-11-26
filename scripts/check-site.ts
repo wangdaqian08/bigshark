@@ -238,6 +238,27 @@ else {
   if (!site.skeleton && !named) fail('robots', '/robots.txt', `must name Sitemap: ${siteUrl}/sitemap.xml`)
 }
 
+// turnstile: every page with the enquiry form carries the spam-check widget with the configured site key, and after
+// launch that key is not one of Cloudflare's test keys (1x0000…, 2x0000…, 3x0000…): with the real secret set, a test
+// widget's token is refused, so every visitor would get "spam check did not pass".
+for (const [p, html] of pages) {
+  if (!tags(html, 'form').some((f) => f.get('action') === '/api/enquiry')) continue
+  const widget = tags(html, 'div').find((d) => (d.get('class') ?? '').split(' ').includes('cf-turnstile'))
+  if (!widget) fail('turnstile', p, 'the enquiry form has no Turnstile widget')
+  else if (widget.get('data-sitekey') !== site.turnstileSiteKey)
+    fail(
+      'turnstile',
+      p,
+      `data-sitekey is ${JSON.stringify(widget.get('data-sitekey'))}, want site.turnstileSiteKey`,
+    )
+}
+if (!site.skeleton && /^[123]x0{4}/.test(site.turnstileSiteKey))
+  fail(
+    'turnstile',
+    '/',
+    `site.turnstileSiteKey is a Cloudflare test key (${site.turnstileSiteKey}); use the real one`,
+  )
+
 // routes: dist/_routes.json keeps static files away from the Functions (each call counts against the daily quota and
 // adds latency). Every asset folder and root file is excluded; no page and no /api/ path ever is, or the language
 // redirect and the enquiry form would stop running.

@@ -53,6 +53,7 @@
     "add": "Add photos",
     "from": "Choose from your phone or computer",
     "noScript": "The form needs JavaScript for its spam check. Please call {phone} instead.",
+    "waitCheck": "The spam check has not finished. Please wait a moment, or call {phone}.",
     "send": "Send enquiry"
   },
   "errors": {

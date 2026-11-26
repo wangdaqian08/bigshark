@@ -120,6 +120,13 @@ const serviceLabels = all.services as Record<string, string>
       data-language={lang === 'zh' ? 'zh-cn' : 'en'}
       data-theme="auto"
     ></div>
+    <script is:inline>
+      // The normal widget is 300 px wide: on a narrower screen use the compact one (read when Cloudflare's script loads).
+      if (innerWidth < 360) document.currentScript.previousElementSibling.dataset.size = 'compact'
+    </script>
+    <p id="check-wait" class="text-brass sm:col-span-2" hidden>
+      {t.waitCheck}
+    </p>
     <noscript class="sm:col-span-2">
       <p class="text-brass">{t.noScript}</p>
     </noscript>
@@ -163,6 +170,19 @@ const serviceLabels = all.services as Record<string, string>
       img?.close() // on every path, also when drawing fails; closing twice does nothing
     }
   }
+
+  // Not sent before the spam check has given its token (the widget is still loading, waits for a click, or a privacy
+  // blocker stops it): sending would upload everything only to be refused.
+  const form = document.querySelector<HTMLFormElement>('#enquiry form')
+  form?.addEventListener('submit', (e) => {
+    const token = form.querySelector<HTMLInputElement>('[name="cf-turnstile-response"]')?.value
+    document.getElementById('check-wait')!.hidden = !!token
+    if (!token) e.preventDefault()
+  })
+  // Back from a refused send, the browser can restore this page with its token already used: ask for a fresh one.
+  addEventListener('pageshow', (e) => {
+    if (e.persisted) (window as { turnstile?: { reset: () => void } }).turnstile?.reset()
+  })
 
   const input = document.getElementById('photos') as HTMLInputElement | null
   const send = input?.form?.querySelector('button') ?? null

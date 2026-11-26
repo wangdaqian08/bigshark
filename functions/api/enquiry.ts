@@ -79,19 +79,21 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   const t = text(zh ? 'zh' : 'en').errors
   const sorry = (message: string, status: number) => reply(zh, message, status)
 
-  // The spam check comes first, so bots cost no further work. Local preview (demo) may run without a secret; a live
-  // site without one is not set up, and never sends an unchecked enquiry.
-  if (env.TURNSTILE_SECRET) {
-    const token = String(form.get('cf-turnstile-response') ?? '')
-    if (!(await isPerson(token, env.TURNSTILE_SECRET, request.headers.get('cf-connecting-ip'))))
-      return sorry(t.reply.notVerified, 403)
-  } else if (env.ENQUIRY_DEMO !== '1') return sorry(t.reply.notSetUp, 503)
   const parsed = parseEnquiry({ ...Object.fromEntries(form), services: form.getAll('service') }) // fromEntries keeps only one ticked box
   if (!parsed.ok) return sorry(parsed.error, 400)
   // An empty file input still sends one nameless, empty file.
   const photos = form.getAll('photos').filter((f): f is File => f instanceof File && f.size > 0)
   const photoError = checkPhotos(photos)
   if (photoError) return sorry(t.photos[photoError], 400)
+
+  // The spam check comes after the checks above: they cost no network call, and a token works only once, so a form
+  // refused for a mistake must not spend it. Local preview (demo) may run without a secret; a live site without one is
+  // not set up, and never sends an unchecked enquiry.
+  if (env.TURNSTILE_SECRET) {
+    const token = String(form.get('cf-turnstile-response') ?? '')
+    if (!(await isPerson(token, env.TURNSTILE_SECRET, request.headers.get('cf-connecting-ip'))))
+      return sorry(t.reply.notVerified, 403)
+  } else if (env.ENQUIRY_DEMO !== '1') return sorry(t.reply.notSetUp, 503)
 
   const thanks = Response.redirect(new URL(zh ? '/zh/thanks/' : '/thanks/', request.url).toString(), 303)
   if (parsed.spam || env.ENQUIRY_DEMO === '1') return thanks // bots get the same answer as people

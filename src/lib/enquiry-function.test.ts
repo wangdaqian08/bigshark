@@ -198,3 +198,18 @@ test('no Turnstile secret on a live site: 503 not set up, never sent unchecked',
   const r = await onRequestPost({ request: post(form({ 'cf-turnstile-response': 't' })), env: noSecret })
   assert.equal(r.status, 503)
 })
+
+test('a form with a mistake is refused before the spam check, so the token is not spent', async () => {
+  // Each token works once: spending it on a form that is then refused would make the corrected form fail with 403.
+  await withApis(passed, async (calls) => {
+    const noName = await onRequestPost({
+      request: post(form({ name: '', 'cf-turnstile-response': 'token-from-widget' })),
+      env: live,
+    })
+    assert.equal(noName.status, 400)
+    const pdf = form({ 'cf-turnstile-response': 'token-from-widget' })
+    pdf.append('photos', new File([new Uint8Array(10)], 'quote.pdf', { type: 'application/pdf' }))
+    assert.equal((await onRequestPost({ request: post(pdf), env: live })).status, 400)
+    assert.deepEqual(calls, [], 'the spam check was not asked')
+  })
+})

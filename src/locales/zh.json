@@ -53,6 +53,7 @@
     "add": "添加照片",
     "from": "从手机或电脑中选择",
     "noScript": "表单的安全验证需要启用 JavaScript。请直接致电 {phone}。",
+    "waitCheck": "安全验证尚未完成。请稍候，或直接致电 {phone}。",
     "send": "提交咨询"
   },
   "errors": {
