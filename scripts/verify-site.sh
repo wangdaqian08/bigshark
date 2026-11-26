@@ -112,6 +112,8 @@ expect 'the widget names a callback that is not defined' turnstile contact/index
 expect 'the Turnstile script only in an HTML comment' turnstile contact/index.html 's#(<script[^>]*src="https://challenges.cloudflare.com/turnstile/v0/api.js"[^>]*></script>)#<!-- $1 -->#'
 expect 'the callback definition commented out' turnstile contact/index.html 's#window.enquiryChecked = #// window.enquiryChecked = #'
 expect 'the widget only inside <noscript>' turnstile contact/index.html 's#(<div class="cf-turnstile[^>]*>\s*</div>)#<noscript>$1</noscript>#'
+expect 'the callback definition inside a /* */ comment' turnstile contact/index.html 's#(window.enquiryChecked = [^\n]*)#/*\n$1\n*/#'
+expect_pass 'a callback name with $ in it' contact/index.html 's#enquiryChecked#enquiry\$Checked#g'
 expect 'robots.txt blocks the site' robots robots.txt 's#Allow: /#Disallow: /#'
 expect 'robots.txt names the sitemap before launch' robots robots.txt 's#$#\nSitemap: https://bigshark.com.au/sitemap.xml\n#'
 

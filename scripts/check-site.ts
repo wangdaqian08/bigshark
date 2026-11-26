@@ -267,8 +267,12 @@ for (const [p, page] of pages) {
   // The callback the widget names must be defined in an inline script, on a line that is not commented out, or
   // Turnstile calls nothing.
   const callback = widget?.get('data-callback')
-  const inline = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1])
-  const defined = new RegExp(`^\\s*window\\.${callback}\\s*=`, 'm')
+  // Block comments are left out of each script; the name is escaped, so "$" or "." in it is matched as itself.
+  const inline = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) =>
+    m[1].replace(/\/\*[\s\S]*?\*\//g, ''),
+  )
+  const name = (callback ?? '').replace(/[$.*+?^{}()|[\]\\]/g, '\\$&')
+  const defined = new RegExp(`^\\s*window\\.${name}\\s*=`, 'm')
   if (callback && !inline.some((body) => defined.test(body)))
     fail('turnstile', p, `data-callback "${callback}" is not defined on the page (window.${callback} = …)`)
 }
