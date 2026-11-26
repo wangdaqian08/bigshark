@@ -2,6 +2,7 @@
 // The only form on the site. A plain HTML post: it works without script and the function redirects to /thanks/.
 import { houseTypes, services } from '../data/site.ts'
 import { langOf } from '../lib/i18n.ts'
+import { HONEYPOT } from '../lib/enquiry.ts'
 import { text } from '../lib/text.ts'
 
 const lang = langOf(Astro.url.pathname)
@@ -97,10 +98,19 @@ const serviceLabels = all.services as Record<string, string>
       <ul id="photo-list" class="flex flex-wrap gap-2" aria-live="polite"></ul>
       <p id="photo-error" class="text-brass" hidden></p>
     </div>
-    <!-- Honeypot: people never see or fill this; bots do. -->
+    <!-- Honeypot: people never see or fill this; bots do. Its name and label are words autofill does not know, and the
+      data-*ignore attributes keep 1Password, LastPass and Bitwarden away (src/lib/enquiry.ts HONEYPOT). -->
     <label class="hidden" aria-hidden="true">
-      Company
-      <input name="company" tabindex="-1" autocomplete="off" />
+      Leave empty
+      <input
+        name={HONEYPOT}
+        tabindex="-1"
+        autocomplete="off"
+        data-1p-ignore
+        data-lpignore="true"
+        data-bwignore
+        data-form-type="other"
+      />
     </label>
     <button class="justify-self-start rounded-sm bg-brass px-5 py-3 font-semibold text-ground sm:col-span-2">
       {t.send}

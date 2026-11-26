@@ -11,6 +11,10 @@ export interface Enquiry {
   services: string[]
   message: string
 }
+// The spam trap's field name. People never see the field; bots fill every field. Not a word that browser autofill
+// or a password manager knows (company, name, url…), or they would fill it and a real enquiry would be dropped.
+export const HONEYPOT = 'hp_field'
+
 type Parsed = { ok: true; spam: boolean; value: Enquiry } | { ok: false; error: string }
 
 // Single-line fields end up in the email subject and headers, so line breaks and control characters are removed.
@@ -44,7 +48,7 @@ export function parseEnquiry(input: Record<string, unknown>): Parsed {
   if (value.houseType && !(houseTypes as readonly string[]).includes(value.houseType))
     return { ok: false, error: e.houseType }
   if (new Set(ticked).size > value.services.length) return { ok: false, error: e.services }
-  return { ok: true, spam: line(input.company, 10) !== '', value }
+  return { ok: true, spam: line(input[HONEYPOT], 10) !== '', value }
 }
 
 // The largest job ticked, so he can sort his inbox. Null when nothing was ticked.

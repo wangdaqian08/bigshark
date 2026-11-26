@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { parseEnquiry, jobSize } from './enquiry.ts'
+import { parseEnquiry, jobSize, HONEYPOT } from './enquiry.ts'
 import { checkPhotos } from './photos.ts'
 import { text } from './text.ts'
 
@@ -74,8 +74,15 @@ test('job size is the largest service ticked', () => {
 })
 
 test('a filled honeypot is flagged as spam', () => {
-  const r = parseEnquiry({ ...good, company: 'Acme' })
+  const r = parseEnquiry({ ...good, [HONEYPOT]: 'Acme' })
   assert.ok(r.ok && r.spam)
+})
+
+test('fields that autofill fills are never the honeypot', () => {
+  for (const name of ['company', 'organization', 'name', 'email', 'url', 'website', 'nickname', 'address'])
+    assert.ok(!HONEYPOT.toLowerCase().includes(name), `${HONEYPOT} contains "${name}"`)
+  const r = parseEnquiry({ ...good, company: 'Acme Pty Ltd', organization: 'Acme' })
+  assert.ok(r.ok && !r.spam, 'an autofilled company is a real enquiry')
 })
 
 test('a form from a Chinese page gets its errors in Chinese', () => {
