@@ -238,6 +238,42 @@ else {
   if (!site.skeleton && !named) fail('robots', '/robots.txt', `must name Sitemap: ${siteUrl}/sitemap.xml`)
 }
 
+// routes: dist/_routes.json keeps static files away from the Functions (each call counts against the daily quota and
+// adds latency). Every asset folder and root file is excluded; no page and no /api/ path ever is, or the language
+// redirect and the enquiry form would stop running.
+const routesFile = join(DIST, '_routes.json')
+if (!existsSync(routesFile)) fail('routes', '/_routes.json', 'missing: add public/_routes.json')
+else {
+  let routes: { version?: number; include?: string[]; exclude?: string[] } = {}
+  try {
+    routes = JSON.parse(readFileSync(routesFile, 'utf8'))
+  } catch {
+    fail('routes', '/_routes.json', 'not valid JSON')
+  }
+  const exclude = routes.exclude ?? []
+  const matches = (rule: string, path: string) =>
+    rule.endsWith('/*') ? path.startsWith(rule.slice(0, -1)) : path === rule
+  if (routes.version !== 1) fail('routes', '/_routes.json', 'version must be 1')
+  if (JSON.stringify(routes.include) !== '["/*"]') fail('routes', '/_routes.json', 'include must be ["/*"]')
+  if (exclude.length + 1 > 100) fail('routes', '/_routes.json', 'more than 100 rules (the Cloudflare limit)')
+  for (const p of [...pages.keys(), '/api/enquiry'])
+    for (const rule of exclude)
+      if (p !== '/404.html' && matches(rule, p)) fail('routes', '/_routes.json', `"${rule}" excludes ${p}`)
+  for (const entry of readdirSync(DIST)) {
+    if (entry === '_routes.json' || entry.endsWith('.html')) continue
+    const isDir = statSync(join(DIST, entry)).isDirectory()
+    if (isDir && pages.has(`/${entry}/`)) continue // a page folder
+    if (isDir && [...pages.keys()].some((p) => p.startsWith(`/${entry}/`))) continue // the /zh/ pages
+    const path = isDir ? `/${entry}/x` : `/${entry}`
+    if (!exclude.some((rule) => matches(rule, path)))
+      fail(
+        'routes',
+        '/_routes.json',
+        `${isDir ? `/${entry}/*` : path} is not excluded, so it runs a Function`,
+      )
+  }
+}
+
 if (problems.length) {
   console.error(`\nSite check failed: ${problems.length} problem(s) in ${DIST}\n`)
   for (const { rule, page, message } of problems) console.error(`  [${rule}] ${page}: ${message}`)

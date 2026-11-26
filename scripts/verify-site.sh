@@ -91,6 +91,11 @@ expect 'share image is a PNG named og.jpg' 'head-tags] /og.jpg: missing or not a
 expect 'share image without the JPEG start marker' 'head-tags] /og.jpg: missing or not a JPEG' og.jpg 's/\A\xFF\xD8/\x00\x00/'
 expect 'sitemap lists the thanks page' sitemap sitemap.xml 's#</urlset>#<url><loc>https://bigshark.com.au/thanks/</loc></url></urlset>#'
 expect 'sitemap misses a page' sitemap sitemap.xml 's#<url><loc>https://bigshark.com.au/contact/</loc></url>##'
+expect '_routes.json missing' routes _routes.json rm
+expect '_routes.json excludes the enquiry form' routes _routes.json 's#"exclude": \[#"exclude": ["/api/*", #'
+expect '_routes.json excludes a page' routes _routes.json 's#"exclude": \[#"exclude": ["/contact/", #'
+expect 'an asset folder not excluded' routes _routes.json 's#"/fonts/\*", ##'
+expect 'a root file not excluded' routes _routes.json 's#, "/og.jpg"##'
 expect 'robots.txt blocks the site' robots robots.txt 's#Allow: /#Disallow: /#'
 expect 'robots.txt names the sitemap before launch' robots robots.txt 's#$#\nSitemap: https://bigshark.com.au/sitemap.xml\n#'
 
