@@ -6,7 +6,8 @@ FIX=src/__lint_fixtures__
 FN=functions/__lint_fixtures__
 IGN=design/__lint_fixtures__
 mkdir -p "$FIX" "$FN" "$IGN"
-trap 'rm -rf "$FIX" "$FN" "$IGN"' EXIT
+# The EXIT trap first ignores further signals, so a second Ctrl-C cannot cut the clean-up short.
+trap 'trap "" INT TERM HUP; rm -rf "$FIX" "$FN" "$IGN"' EXIT
 # dash (sh on Linux CI) skips the EXIT trap when a signal stops the script; exiting from a signal trap runs it.
 trap 'exit 130' INT TERM HUP
 fail=0
