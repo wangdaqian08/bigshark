@@ -25,6 +25,14 @@ test('a Chinese browser goes to the Chinese copy', () => {
   assert.equal(redirectFor('/', null, 'en;q=0.5,zh-CN;q=0.9'), '/zh/') // highest q wins, not the first listed
 })
 
+test('a language marked q=0 (not wanted) is never chosen', () => {
+  assert.equal(redirectFor('/', null, 'zh;q=0'), null)
+  assert.equal(redirectFor('/', null, 'zh-CN;q=0, en;q=0'), null)
+  assert.equal(redirectFor('/', null, 'zh;q=0.0, fr'), null)
+  assert.equal(redirectFor('/', null, 'zh-CN;q=0.001'), '/zh/') // low, but still wanted
+  assert.equal(redirectFor('/', null, 'zh;q=abc'), null) // an unreadable q is not a yes
+})
+
 test('other browsers, bots and missing headers stay in English', () => {
   assert.equal(redirectFor('/', null, 'en-AU,en;q=0.9,zh-CN;q=0.8'), null)
   assert.equal(redirectFor('/', null, null), null)

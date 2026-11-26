@@ -23,7 +23,8 @@ export function redirectFor(pathname: string, cookie: string | null, acceptLangu
 
 // The language with the highest q in an Accept-Language header, e.g. "en-AU,zh-CN;q=0.9" -> "en-au".
 function firstLanguage(header: string | null) {
-  let best = { tag: '', q: -1 }
+  // Starts at q=0: a tag must beat it, so "q=0" (not wanted) and an unreadable q (NaN) are never chosen.
+  let best = { tag: '', q: 0 }
   for (const part of (header ?? '').split(',')) {
     const [tag, ...params] = part.trim().toLowerCase().split(';')
     const q = Number(
