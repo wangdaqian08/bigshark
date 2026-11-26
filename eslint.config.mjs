@@ -59,7 +59,7 @@ export default ts.config(
     files: ['**/*.astro'],
     plugins: { local },
     rules: {
-      // set:html skips escaping. The one allowed use (structured data) carries a disable comment saying why.
+      // set:html skips escaping. The one allowed use (structured data) is a files override at the end of this file.
       'astro/no-set-html-directive': 'error',
       'local/internal-link': 'error',
     },

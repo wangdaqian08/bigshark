@@ -81,19 +81,34 @@ printf '{/* eslint-disable-next-line astro/no-set-html-directive */}\n<div set:h
 expect_rule "$FIX/Off4.astro" astro/no-set-html-directive             # a disable for set:html is ignored
 rm "$FIX"/Off*
 
-# The exceptions live in eslint.config.mjs, one file each: set:html only in BusinessSchema.astro.
-rule_level() { npx eslint --print-config "$1" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s).rules['$2'];console.log(Array.isArray(r)?r[0]:r)})"; }
-if [ "$(rule_level src/components/BusinessSchema.astro astro/no-set-html-directive)" = 0 ] &&
-  [ "$(rule_level src/components/EnquiryForm.astro astro/no-set-html-directive)" = 2 ] &&
-  [ "$(rule_level src/views/Home.astro local/internal-link)" = 2 ]; then
-  echo "PASS  set:html is allowed in BusinessSchema.astro only; internal-link is on for pages"
-else
-  echo "FAIL  the rule exceptions in eslint.config.mjs reach further than BusinessSchema.astro"; fail=1
-fi
-# A comment that tries to switch a rule does nothing now, so one left in the code would only mislead a reader.
-left=$(grep -rnE '(eslint-disable|eslint-enable|/\*[[:space:]]*eslint[[:space:]]+[a-z@])' src functions scripts | grep -v '__lint_fixtures__' | grep -v '^scripts/verify-lint.sh:')
-if [ -z "$left" ]; then echo "PASS  no rule comments left in the code"; else
-  echo "FAIL  rule comments do nothing (noInlineConfig) and mislead: $left"; fail=1; fi
+# The exceptions live in eslint.config.mjs, one file each. Every tracked source file is asked: each protected rule
+# must be an error there, except in its one allowed file. Widening an override to more files fails here.
+exceptions=$(node --input-type=module -e "
+import { ESLint } from 'eslint'
+import { execSync } from 'node:child_process'
+const allowed = { 'astro/no-set-html-directive': 'src/components/BusinessSchema.astro', 'no-control-regex': 'src/lib/enquiry.ts' }
+const protectedRules = ['astro/no-set-html-directive', 'local/internal-link', 'no-control-regex']
+const level = (v) => ({ off: 0, warn: 1, error: 2 })[Array.isArray(v) ? v[0] : v] ?? (Array.isArray(v) ? v[0] : v)
+const eslint = new ESLint()
+const files = execSync(\"git ls-files '*.astro' '*.ts' '*.mjs'\").toString().split('\\n').filter(Boolean)
+for (const f of files) {
+  if (await eslint.isPathIgnored(f)) continue
+  const rules = (await eslint.calculateConfigForFile(f)).rules ?? {}
+  for (const r of protectedRules) {
+    if (r !== 'no-control-regex' && !f.endsWith('.astro')) continue // the Astro rules only apply to .astro files
+    const want = allowed[r] === f ? 0 : 2
+    if (level(rules[r]) !== want) console.log(f + ': ' + r + ' is ' + rules[r] + ', want ' + want)
+  }
+}")
+if [ -z "$exceptions" ]; then echo "PASS  each rule exception reaches its one file only (every tracked file checked)"; else
+  echo "FAIL  rule exceptions reach other files:"; echo "$exceptions"; fail=1; fi
+# A rule comment does nothing now, so ESLint warns about it, and lint allows no warnings: one left in the code fails.
+printf '/* global foo */\nexport const a = 1 // eslint-disable-line\n' >"$FIX/Left.ts"
+if npx eslint --max-warnings 0 "$FIX/Left.ts" >/dev/null 2>&1; then echo "FAIL  a rule comment left in the code passes lint"; fail=1
+else echo "PASS  a rule comment left in the code fails lint (ESLint warns, --max-warnings 0)"; fi
+rm "$FIX/Left.ts"
+if grep -q '"lint": "eslint \. --max-warnings 0' package.json; then echo "PASS  npm run lint allows no warnings"; else
+  echo "FAIL  npm run lint must run eslint with --max-warnings 0"; fail=1; fi
 
 # Broken Astro syntax is stopped by the parser before any rule runs (astro/valid-compile covers what parses).
 printf -- '---\nconst a = 1\n---\n<div>{a</div>\n' >"$FIX/Bad.astro"
