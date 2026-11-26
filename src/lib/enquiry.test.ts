@@ -1,10 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { parseEnquiry, jobSize } from './enquiry.ts'
+import { parseEnquiry, jobSize, HONEYPOT } from './enquiry.ts'
 import { checkPhotos } from './photos.ts'
 import { text } from './text.ts'
 
-test('photos: up to 5 images, 25 MB in total', () => {
+test('photos: up to 5 images, 10 MB in total', () => {
   const mb = 1024 * 1024
   assert.equal(checkPhotos([]), null)
   assert.equal(
@@ -18,12 +18,20 @@ test('photos: up to 5 images, 25 MB in total', () => {
   assert.equal(checkPhotos([{ type: 'application/pdf', size: mb }]), 'notImage')
   assert.equal(
     checkPhotos([
-      { type: 'image/jpeg', size: 20 * mb },
-      { type: 'image/jpeg', size: 6 * mb },
+      { type: 'image/jpeg', size: 7 * mb },
+      { type: 'image/jpeg', size: 4 * mb },
     ]),
     'tooBig',
   )
-  assert.equal(text('en').errors.photos.tooBig, 'The photos add up to more than 25 MB. Please choose fewer.')
+  // A browser that cannot show HEIC sends it with no type: the extension decides.
+  assert.equal(checkPhotos([{ type: '', size: mb, name: 'IMG_1234.HEIC' }]), null)
+  assert.equal(checkPhotos([{ type: '', size: mb, name: 'photo.jpeg' }]), null)
+  assert.equal(checkPhotos([{ type: '', size: mb, name: 'quote.pdf' }]), 'notImage')
+  assert.equal(checkPhotos([{ type: '', size: mb, name: 'no-extension' }]), 'notImage')
+  assert.equal(checkPhotos([{ type: 'application/octet-stream', size: mb, name: 'IMG_1234.HEIC' }]), null)
+  assert.equal(checkPhotos([{ type: 'application/octet-stream', size: mb, name: 'x.pdf' }]), 'notImage')
+  assert.equal(checkPhotos([{ type: 'application/pdf', size: mb, name: 'fake.heic' }]), 'notImage')
+  assert.equal(text('en').errors.photos.tooBig, 'The photos add up to more than 10 MB. Please choose fewer.')
 })
 
 const good = {
@@ -74,8 +82,15 @@ test('job size is the largest service ticked', () => {
 })
 
 test('a filled honeypot is flagged as spam', () => {
-  const r = parseEnquiry({ ...good, company: 'Acme' })
+  const r = parseEnquiry({ ...good, [HONEYPOT]: 'Acme' })
   assert.ok(r.ok && r.spam)
+})
+
+test('fields that autofill fills are never the honeypot', () => {
+  for (const name of ['company', 'organization', 'name', 'email', 'url', 'website', 'nickname', 'address'])
+    assert.ok(!HONEYPOT.toLowerCase().includes(name), `${HONEYPOT} contains "${name}"`)
+  const r = parseEnquiry({ ...good, company: 'Acme Pty Ltd', organization: 'Acme' })
+  assert.ok(r.ok && !r.spam, 'an autofilled company is a real enquiry')
 })
 
 test('a form from a Chinese page gets its errors in Chinese', () => {

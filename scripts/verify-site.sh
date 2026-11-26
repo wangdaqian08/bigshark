@@ -50,11 +50,16 @@ expect() {
     echo "FAIL  [${rule%%]*}] stayed silent: $name (exit $code)"; echo "$out" | tail -3; fail=1
   fi
 }
-# expect_pass <name> <file edit>…: the edits keep the site correct, so the check must pass.
+# expect_pass <name> <file edit>…: the edits keep the site correct, so the check must pass. A file that does not
+# exist yet is created empty first.
 expect_pass() {
   name=$1; shift
   rm -rf "$TMP/case" && cp -R "$BASE" "$TMP/case"
-  while [ $# -gt 0 ]; do edit "$TMP/case/$1" "$2"; shift 2; done
+  while [ $# -gt 0 ]; do
+    [ -e "$TMP/case/$1" ] || : >"$TMP/case/$1"
+    edit "$TMP/case/$1" "$2"
+    shift 2
+  done
   if out=$(check "$TMP/case" 2>&1); then echo "PASS  $name"; else
     echo "FAIL  $name: the check rejected a correct page"; echo "$out" | tail -3; fail=1; fi
 }
@@ -91,6 +96,24 @@ expect 'share image is a PNG named og.jpg' 'head-tags] /og.jpg: missing or not a
 expect 'share image without the JPEG start marker' 'head-tags] /og.jpg: missing or not a JPEG' og.jpg 's/\A\xFF\xD8/\x00\x00/'
 expect 'sitemap lists the thanks page' sitemap sitemap.xml 's#</urlset>#<url><loc>https://bigshark.com.au/thanks/</loc></url></urlset>#'
 expect 'sitemap misses a page' sitemap sitemap.xml 's#<url><loc>https://bigshark.com.au/contact/</loc></url>##'
+expect '_routes.json missing' routes _routes.json rm
+expect '_routes.json excludes the enquiry form' routes _routes.json 's#"exclude": \[#"exclude": ["/api/*", #'
+expect '_routes.json excludes a page' routes _routes.json 's#"exclude": \[#"exclude": ["/contact/", #'
+expect 'an asset folder not excluded' routes _routes.json 's#"/fonts/\*", ##'
+expect 'a root file not excluded' routes _routes.json 's#, "/og.jpg"##'
+expect 'a wildcard that also excludes a page' routes _routes.json 's#"exclude": \[#"exclude": ["/con*", #'
+expect '_routes.json is null' 'routes] /_routes.json: not a JSON object' _routes.json 's#\A.*\z#null#s'
+expect_pass 'a "*" rule covers the share image' _routes.json 's#"/og.jpg"#"/*.jpg"#'
+expect_pass 'Cloudflare config files (_headers) need no rule' _headers 's#\A#/fonts/*\n  Cache-Control: max-age=31536000\n#'
+expect 'a form page without the Turnstile widget' turnstile contact/index.html 's#<div class="cf-turnstile[^>]*>##'
+expect 'the widget with another site key' turnstile contact/index.html 's#data-sitekey="[^"]*"#data-sitekey="0x4AAAAAAAother"#'
+expect 'a form page without the Turnstile script' turnstile contact/index.html 's#<script[^>]*src="https://challenges.cloudflare.com/turnstile/v0/api.js"[^>]*></script>##'
+expect 'the widget names a callback that is not defined' turnstile contact/index.html 's#window.enquiryChecked = #window.somethingElse = #'
+expect 'the Turnstile script only in an HTML comment' turnstile contact/index.html 's#(<script[^>]*src="https://challenges.cloudflare.com/turnstile/v0/api.js"[^>]*></script>)#<!-- $1 -->#'
+expect 'the callback definition commented out' turnstile contact/index.html 's#window.enquiryChecked = #// window.enquiryChecked = #'
+expect 'the widget only inside <noscript>' turnstile contact/index.html 's#(<div class="cf-turnstile[^>]*>\s*</div>)#<noscript>$1</noscript>#'
+expect 'the callback definition inside a /* */ comment' turnstile contact/index.html 's#(window.enquiryChecked = [^\n]*)#/*\n$1\n*/#'
+expect_pass 'a callback name with $ in it' contact/index.html 's#enquiryChecked#enquiry\$Checked#g'
 expect 'robots.txt blocks the site' robots robots.txt 's#Allow: /#Disallow: /#'
 expect 'robots.txt names the sitemap before launch' robots robots.txt 's#$#\nSitemap: https://bigshark.com.au/sitemap.xml\n#'
 
@@ -123,11 +146,41 @@ cp "$ROOT/src/data/site.ts" "$SITE"
 
 # --- After launch (guard set aside, as if launchTodo were empty) ----------------------------------------------
 set_launch false guard-off
+# A launched site has its real Turnstile key; the test key is checked below.
+edit "$SITE" "s/turnstileSiteKey: '[^']*'/turnstileSiteKey: '0x4AAAAAAAverifySiteKey'/"
 BASE="$TMP/post"
 if build "$BASE" && check "$BASE" >/dev/null 2>&1; then echo "PASS  the launched site passes the check"; else
   echo "FAIL  the launched site fails the check"; check "$BASE"; fail=1; fi
+# The site key per build: Cloudflare's builds (CF_PAGES=1) carry the real key, a build on a computer the test key.
+local_key=$(grep -o 'data-sitekey="[^"]*"' "$BASE/contact/index.html" | head -1)
+cf_out=$(cd "$REPO" && CF_PAGES=1 SITE_URL= npx astro build --outDir "$TMP/cf" >/dev/null 2>&1 &&
+  CF_PAGES=1 SITE_URL= node scripts/check-site.ts "$TMP/cf" 2>&1); cf_code=$?
+cf_key=$(grep -o 'data-sitekey="[^"]*"' "$TMP/cf/contact/index.html" 2>/dev/null | head -1)
+if [ "$local_key" = 'data-sitekey="1x00000000000000000000AA"' ] && [ "$cf_key" = 'data-sitekey="0x4AAAAAAAverifySiteKey"' ] && [ $cf_code -eq 0 ]; then
+  echo "PASS  Cloudflare's build carries the real site key, a local build the test key"
+else
+  echo "FAIL  site key per build: local $local_key, Cloudflare $cf_key (check exit $cf_code)"; echo "$cf_out" | tail -3; fail=1
+fi
 expect 'public page with noindex after launch' noindex contact/index.html 's#</title>#</title><meta name="robots" content="noindex">#'
 expect 'robots.txt without the sitemap after launch' robots robots.txt 's#Sitemap:[^\n]*##'
+# The function, launched: a Turnstile test secret lets every token pass, so it must answer "not set up" (503).
+fn=$(cd "$REPO" && node --input-type=module -e "
+import { onRequestPost } from './functions/api/enquiry.ts'
+// Stand-ins, so the check needs no network: Turnstile passes every token, the mail API refuses.
+globalThis.fetch = async (url) => new Response(String(url).includes('turnstile') ? '{\"success\":true}' : '{}', { status: String(url).includes('turnstile') ? 200 : 500 })
+const f = new FormData()
+for (const [k, v] of Object.entries({ lang: 'en', name: 'Sam', phone: '0400000000', suburb: 'Newtown', 'cf-turnstile-response': 't' })) f.append(k, v)
+const env = { TURNSTILE_SECRET: '1x0000000000000000000000000000000AA', RESEND_API_KEY: 'k', ENQUIRY_TO: 'a@b.au', ENQUIRY_FROM: 'c@d.au' }
+const r = await onRequestPost({ request: new Request('https://x.au/api/enquiry', { method: 'POST', body: f }), env })
+const demo = await onRequestPost({ request: new Request('https://x.au/api/enquiry', { method: 'POST', body: f }), env: { ...env, ENQUIRY_DEMO: '1' } })
+console.log(r.status, demo.status)" 2>&1)
+if [ "$fn" = "503 303" ]; then echo "PASS  launched: a Turnstile test secret is refused (503); preview (demo) may use it"; else
+  echo "FAIL  launched with a Turnstile test secret the function answered: $fn (want 503 303)"; fail=1; fi
+edit "$SITE" "s/turnstileSiteKey: '[^']*'/turnstileSiteKey: '1x00000000000000000000AA'/"
+out=$(build "$TMP/testkey" && check "$TMP/testkey" 2>&1); code=$?
+if [ $code -ne 0 ] && echo "$out" | grep -qF '[turnstile] /: site.turnstileSiteKey is a Cloudflare test key'; then
+  echo "PASS  [turnstile] launched with Cloudflare's test key"; else
+  echo "FAIL  [turnstile] stayed silent: launched with Cloudflare's test key (exit $code)"; fail=1; fi
 
 # --- Nothing outside the temporary folder changed ---------------------------------------------------------------
 if [ "$(fingerprint)" = "$before" ]; then echo "PASS  the repo and dist/ are unchanged"; else

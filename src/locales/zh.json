@@ -52,6 +52,8 @@
     "photosNote": "选填。最多 {count} 张，总大小不超过 {mb} MB。",
     "add": "添加照片",
     "from": "从手机或电脑中选择",
+    "noScript": "表单的安全验证需要启用 JavaScript。请直接致电 {phone}。",
+    "waitCheck": "安全验证尚未完成。请稍候，或直接致电 {phone}。",
     "send": "提交咨询"
   },
   "errors": {
@@ -71,6 +73,8 @@
     "reply": {
       "retry": "请返回重试，或直接致电我。",
       "notSetUp": "咨询表单暂未开通。",
+      "badForm": "表单没有完整送达。",
+      "notVerified": "安全验证未通过。",
       "notSent": "咨询未能发送成功。"
     }
   },

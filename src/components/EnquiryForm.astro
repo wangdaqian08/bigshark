@@ -1,7 +1,10 @@
 ---
-// The only form on the site. A plain HTML post: it works without script and the function redirects to /thanks/.
+// The only form on the site. A plain HTML post; the function redirects to /thanks/. Its spam check (Cloudflare
+// Turnstile) needs script: without it, the page says to call instead.
 import { houseTypes, services } from '../data/site.ts'
 import { langOf } from '../lib/i18n.ts'
+import { HONEYPOT } from '../lib/enquiry.ts'
+import { turnstileKey } from '../data/build.ts'
 import { text } from '../lib/text.ts'
 
 const lang = langOf(Astro.url.pathname)
@@ -92,28 +95,152 @@ const serviceLabels = all.services as Record<string, string>
           <span class="block text-base">{t.add}</span>
           <span class="text-soft">{t.from}</span>
         </span>
-        <input id="photos" name="photos" type="file" accept="image/*" multiple class="sr-only" />
+        <input
+          id="photos"
+          name="photos"
+          type="file"
+          accept="image/*"
+          multiple
+          class="sr-only"
+          aria-describedby="photo-error"
+        />
       </label>
       <ul id="photo-list" class="flex flex-wrap gap-2" aria-live="polite"></ul>
-      <p id="photo-error" class="text-brass" hidden></p>
+      <p id="photo-error" class="text-brass" role="alert" hidden></p>
     </div>
-    <!-- Honeypot: people never see or fill this; bots do. -->
+    <!-- Honeypot: people never see or fill this; bots do. Its name and label are words autofill does not know, and the
+      data-*ignore attributes keep 1Password, LastPass and Bitwarden away (src/lib/enquiry.ts HONEYPOT). -->
     <label class="hidden" aria-hidden="true">
-      Company
-      <input name="company" tabindex="-1" autocomplete="off" />
+      Leave empty
+      <input
+        name={HONEYPOT}
+        tabindex="-1"
+        autocomplete="off"
+        data-1p-ignore
+        data-lpignore="true"
+        data-bwignore
+        data-form-type="other"
+      />
     </label>
-    <button class="justify-self-start rounded-sm bg-brass px-5 py-3 font-semibold text-ground sm:col-span-2">
+    <!-- Cloudflare Turnstile: puts a token in the hidden field cf-turnstile-response, which the function checks. -->
+    <div
+      class="cf-turnstile sm:col-span-2"
+      data-sitekey={turnstileKey}
+      data-language={lang === 'zh' ? 'zh-cn' : 'en'}
+      data-theme="auto"
+      data-callback="enquiryChecked"
+    ></div>
+    <script is:inline>
+      // The normal widget is 300 px wide: on a narrower screen use the compact one (read when Cloudflare's script loads).
+      if (innerWidth < 360) document.currentScript.previousElementSibling.dataset.size = 'compact'
+      // The widget calls this when it gives its token, so a "not finished" message shown earlier can go. Defined here,
+      // before Cloudflare's script can run, and not in the module script below, which runs later.
+      window.enquiryChecked = () => (document.getElementById('check-wait').hidden = true)
+    </script>
+    <p id="check-wait" class="text-brass sm:col-span-2" role="alert" hidden>
+      {t.waitCheck}
+    </p>
+    <noscript class="sm:col-span-2">
+      <p class="text-brass">{t.noScript}</p>
+    </noscript>
+    <!-- autocomplete="off": Firefox would otherwise bring back the button's disabled state after a reload. -->
+    <button
+      autocomplete="off"
+      class="justify-self-start rounded-sm bg-brass px-5 py-3 font-semibold text-ground sm:col-span-2"
+    >
       {t.send}
     </button>
   </form>
 </section>
 
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
 <script>
-  // Thumbnails and an early warning only. Without script the photos still upload, and the function checks them again.
+  // Shrinks large photos, shows thumbnails and warns early. Without script the original photos upload, and the
+  // function checks them again.
   import { checkPhotos } from '../lib/photos.ts'
+
+  const LONG_SIDE = 2000 // px: plenty for him to see the room, and a phone photo drops from ~4 MB to ~0.5 MB
+  // A photo with a long side over LONG_SIDE, as a JPEG at that size. The original when the browser cannot read it
+  // (e.g. HEIC outside Safari) or when the smaller copy would not be smaller.
+  async function shrink(f: File): Promise<File> {
+    let img: ImageBitmap | undefined
+    try {
+      img = await createImageBitmap(f) // turns the photo the right way up from its EXIF orientation
+      const scale = LONG_SIDE / Math.max(img.width, img.height)
+      if (scale >= 1) return f
+      const canvas = Object.assign(document.createElement('canvas'), {
+        width: Math.round(img.width * scale),
+        height: Math.round(img.height * scale),
+      })
+      const ctx = canvas.getContext('2d')!
+      ctx.fillStyle = '#fff' // JPEG has no transparency: a transparent PNG gets white, not black
+      ctx.fillRect(0, 0, canvas.width, canvas.height)
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+      img.close() // a decoded 12 MP photo holds ~48 MB: free it before encoding and before the next photo
+      const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, 'image/jpeg', 0.85))
+      if (!blob || blob.size >= f.size) return f
+      return new File([blob], f.name.replace(/\.[^.]*$/, '') + '.jpg', { type: 'image/jpeg' })
+    } catch {
+      return f
+    } finally {
+      img?.close() // on every path, also when drawing fails; closing twice does nothing
+    }
+  }
+
+  // Not sent before the spam check has given its token (the widget is still loading, waits for a click, or a privacy
+  // blocker stops it): sending would upload everything only to be refused.
+  const form = document.querySelector<HTMLFormElement>('#enquiry form')
+  let sending = false // set once the form is on its way: nothing may turn the send button back on then
+  form?.addEventListener('submit', (e) => {
+    // A photo problem the page already shows (too many, too big, not a photo) would be refused after the whole
+    // upload, on a phone's data: stop here and show the message instead.
+    const photoError = document.getElementById('photo-error')!
+    if (!photoError.hidden) {
+      // Focus on the photo input reads its message (aria-describedby) and shows where to fix it.
+      document.getElementById('photos')!.focus({ preventScroll: true })
+      photoError.scrollIntoView({ block: 'center' })
+      return e.preventDefault()
+    }
+    const token = form.querySelector<HTMLInputElement>('[name="cf-turnstile-response"]')?.value
+    document.getElementById('check-wait')!.hidden = !!token
+    if (!token) return e.preventDefault()
+    // Sent once: a token works only once, so a second press would be refused as "spam check did not pass" although
+    // the first send went out, and a retry would then email him twice.
+    form.querySelector('button')!.disabled = true
+    sending = true
+  })
+  // Back from a refused send, the browser can restore this page as it was: with its token used and the send button
+  // off. Ask for a fresh token and turn the button back on.
+  addEventListener('pageshow', (e) => {
+    if (!e.persisted) return
+    ;(window as { turnstile?: { reset: () => void } }).turnstile?.reset()
+    sending = false
+    form!.querySelector('button')!.disabled = false
+  })
+
   const input = document.getElementById('photos') as HTMLInputElement | null
-  input?.addEventListener('change', () => {
-    const files = [...(input.files ?? [])]
+  const send = input?.form?.querySelector('button') ?? null
+  let run = 0 // a newer choice of photos makes an older, slower run drop its result
+  input?.addEventListener('change', async () => {
+    const mine = ++run
+    const picked = [...(input.files ?? [])]
+    let files = picked
+    if (send) send.disabled = true // not sent while photos are still being shrunk
+    try {
+      const smaller: File[] = []
+      for (const f of picked) smaller.push(await shrink(f)) // one at a time: decoded photos are large on a phone
+      if (mine !== run) return
+      const swap = new DataTransfer() // missing in old Safari: then the original photos stay and go up
+      smaller.forEach((f) => swap.items.add(f))
+      input.files = swap.files // the form now uploads the smaller copies; this does not fire change again
+      files = smaller
+    } catch {
+      // keep the original photos: the function checks them again
+    } finally {
+      if (mine === run && send && !sending) send.disabled = false
+    }
+    if (mine !== run) return
     document.getElementById('photo-list')!.replaceChildren(
       ...files.map((f) => {
         const li = document.createElement('li')

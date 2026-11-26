@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css'
 import { site, nav, areas, areaPath } from '../data/site.ts'
-import { langOf, pathIn, LANG_COOKIE } from '../lib/i18n.ts'
+import { langOf, pathIn } from '../lib/i18n.ts'
 import { text } from '../lib/text.ts'
 import StyleSwitcher from '../components/StyleSwitcher.astro'
 
@@ -84,7 +84,7 @@ const facts = all.site
         {/* Language switch, option B of design/lang-switch.html. On a phone it sits beside the brand. */}
         <div class="lang-switch" role="group" aria-label={t.languages}>
           <a
-            href={pathIn('en', switchTo)}
+            href={`${pathIn('en', switchTo)}?lang=en`}
             hreflang="en"
             lang="en"
             data-lang="en"
@@ -93,7 +93,7 @@ const facts = all.site
             EN
           </a>
           <a
-            href={pathIn('zh', switchTo)}
+            href={`${pathIn('zh', switchTo)}?lang=zh`}
             hreflang="zh-Hans"
             lang="zh-Hans"
             data-lang="zh"
@@ -153,13 +153,5 @@ const facts = all.site
       </div>
     </footer>
     {site.styleSwitcher && <StyleSwitcher />}
-    {/* The switch remembers the choice, so the browser-language redirect (functions/_middleware.ts) stops applying.
-        shortcut: without script the choice is not remembered, so a Chinese browser is sent back to Chinese; add a ?lang= hand-off in the middleware if that matters. */}
-    <script is:inline define:vars={{ cookie: LANG_COOKIE }}>
-      document.addEventListener('click', (e) => {
-        const a = e.target instanceof Element && e.target.closest('[data-lang]')
-        if (a) document.cookie = `${cookie}=${a.dataset.lang}; path=/; max-age=31536000; samesite=lax`
-      })
-    </script>
   </body>
 </html>

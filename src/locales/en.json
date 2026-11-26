@@ -52,6 +52,8 @@
     "photosNote": "Optional. Up to {count}, {mb} MB in total.",
     "add": "Add photos",
     "from": "Choose from your phone or computer",
+    "noScript": "The form needs JavaScript for its spam check. Please call {phone} instead.",
+    "waitCheck": "The spam check has not finished. Please wait a moment, or call {phone}.",
     "send": "Send enquiry"
   },
   "errors": {
@@ -71,6 +73,8 @@
     "reply": {
       "retry": "Please go back and try again, or call instead.",
       "notSetUp": "The enquiry form is not set up yet.",
+      "badForm": "The form did not arrive complete.",
+      "notVerified": "The spam check did not pass.",
       "notSent": "Your enquiry could not be sent."
     }
   },

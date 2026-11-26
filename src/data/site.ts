@@ -7,6 +7,9 @@ export const site = {
   // While true every page carries noindex, so mock content cannot reach Google. Set to false at launch.
   skeleton: true,
   styleSwitcher: true, // style buttons at the bottom of every page, while the look is being chosen
+  // Cloudflare Turnstile, the form's spam check. Stand-in: Cloudflare's public test key, which always passes (see
+  // launchTodo). The secret is TURNSTILE_SECRET in the Cloudflare Pages settings, never in the code.
+  turnstileSiteKey: '1x00000000000000000000AA',
   builder: 'Collin',
   licence: '235778C',
   abn: '86 696 903 189',
@@ -71,6 +74,7 @@ export const launchTodo: string[] = [
   'Photos: replace every stand-in box and the mock hero photo; give each photo alt text with the suburb',
   'Share image: replace public/og.jpg (a crop of the mock photo) with his own photo, 1200 x 630, and update og:image:alt in src/layouts/Base.astro (now the hero photo alt) to describe it',
   'Area St Ives: confirm he wants a page for it (see areas above)',
+  'Turnstile: create a widget for bigshark.com.au in his Cloudflare account; put its site key in site.turnstileSiteKey and its secret in the Pages setting TURNSTILE_SECRET (production). After launch a test secret is refused ("not set up"); preview deployments keep the test secret with ENQUIRY_DEMO=1. Builds on Cloudflare (CF_PAGES=1) carry the real site key, so also add the <project>.pages.dev preview hostname to the widget',
   'Business address: suburb and postcode (listing.locality, listing.postcode)',
   'Google Business Profile: create it with the same name and phone as the site, then set listing.googleBusinessUrl',
 ]

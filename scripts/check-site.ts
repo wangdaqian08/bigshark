@@ -7,6 +7,8 @@ import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { site } from '../src/data/site.ts'
 import { siteUrl } from '../src/data/url.ts'
+import { isTestKey } from '../src/lib/turnstile.ts'
+import { turnstileKey } from '../src/data/build.ts'
 
 const DIST = process.argv[2] ?? join(import.meta.dirname, '../dist')
 // Pages that must stay out of search: they carry noindex and name no canonical or language copies.
@@ -236,6 +238,91 @@ else {
   if (site.skeleton && /Sitemap:/.test(robots))
     fail('robots', '/robots.txt', 'names the sitemap before launch')
   if (!site.skeleton && !named) fail('robots', '/robots.txt', `must name Sitemap: ${siteUrl}/sitemap.xml`)
+}
+
+// turnstile: every page with the enquiry form carries the spam-check widget with the configured site key, and after
+// launch that key is not one of Cloudflare's test keys (1x0000…, 2x0000…, 3x0000…): with the real secret set, a test
+// widget's token is refused, so every visitor would get "spam check did not pass".
+// Only what a browser with script runs counts: HTML comments, <noscript> and <template> are left out first.
+const live = (html: string) =>
+  html.replace(/<!--[\s\S]*?-->/g, '').replace(/<(noscript|template)\b[\s\S]*?<\/\1>/g, '')
+for (const [p, page] of pages) {
+  if (!tags(page, 'form').some((f) => f.get('action') === '/api/enquiry')) continue
+  const html = live(page)
+  const widget = tags(html, 'div').find((d) => (d.get('class') ?? '').split(' ').includes('cf-turnstile'))
+  if (!widget) fail('turnstile', p, 'the enquiry form has no Turnstile widget')
+  else if (widget.get('data-sitekey') !== turnstileKey)
+    fail(
+      'turnstile',
+      p,
+      `data-sitekey is ${JSON.stringify(widget.get('data-sitekey'))}, want ${turnstileKey}`,
+    )
+  // Without Cloudflare's script the widget never gives a token, and the page then holds every send.
+  if (
+    !tags(html, 'script').some(
+      (s) => s.get('src') === 'https://challenges.cloudflare.com/turnstile/v0/api.js',
+    )
+  )
+    fail('turnstile', p, "the page does not load Cloudflare's Turnstile script (api.js)")
+  // The callback the widget names must be defined in an inline script, on a line that is not commented out, or
+  // Turnstile calls nothing.
+  const callback = widget?.get('data-callback')
+  // Block comments are left out of each script; the name is escaped, so "$" or "." in it is matched as itself.
+  const inline = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) =>
+    m[1].replace(/\/\*[\s\S]*?\*\//g, ''),
+  )
+  const name = (callback ?? '').replace(/[$.*+?^{}()|[\]\\]/g, '\\$&')
+  const defined = new RegExp(`^\\s*window\\.${name}\\s*=`, 'm')
+  if (callback && !inline.some((body) => defined.test(body)))
+    fail('turnstile', p, `data-callback "${callback}" is not defined on the page (window.${callback} = …)`)
+}
+if (!site.skeleton && isTestKey(site.turnstileSiteKey))
+  fail(
+    'turnstile',
+    '/',
+    `site.turnstileSiteKey is a Cloudflare test key (${site.turnstileSiteKey}); use the real one`,
+  )
+
+// routes: dist/_routes.json keeps static files away from the Functions (each call counts against the daily quota and
+// adds latency). Every asset folder and root file is excluded; no page and no /api/ path ever is, or the language
+// redirect and the enquiry form would stop running.
+const routesFile = join(DIST, '_routes.json')
+if (!existsSync(routesFile)) fail('routes', '/_routes.json', 'missing: add public/_routes.json')
+else {
+  let routes: { version?: unknown; include?: unknown; exclude?: unknown } = {}
+  try {
+    const parsed = JSON.parse(readFileSync(routesFile, 'utf8'))
+    if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) routes = parsed
+    else fail('routes', '/_routes.json', 'not a JSON object')
+  } catch {
+    fail('routes', '/_routes.json', 'not valid JSON')
+  }
+  const exclude = Array.isArray(routes.exclude) ? routes.exclude.map(String) : []
+  if (routes.exclude !== undefined && !Array.isArray(routes.exclude))
+    fail('routes', '/_routes.json', 'exclude must be a list')
+  // Cloudflare's matching: "*" matches anything, "/" included, anywhere in the rule.
+  const matches = (rule: string, path: string) =>
+    new RegExp('^' + rule.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$').test(path)
+  if (routes.version !== 1) fail('routes', '/_routes.json', 'version must be 1')
+  if (JSON.stringify(routes.include) !== '["/*"]') fail('routes', '/_routes.json', 'include must be ["/*"]')
+  if (exclude.length + 1 > 100) fail('routes', '/_routes.json', 'more than 100 rules (the Cloudflare limit)')
+  for (const p of [...pages.keys(), '/api/enquiry'])
+    for (const rule of exclude)
+      if (p !== '/404.html' && matches(rule, p)) fail('routes', '/_routes.json', `"${rule}" excludes ${p}`)
+  for (const entry of readdirSync(DIST)) {
+    // Files starting with "_" (_routes.json, _headers, _redirects) are Cloudflare settings it never serves.
+    if ((entry.startsWith('_') && statSync(join(DIST, entry)).isFile()) || entry.endsWith('.html')) continue
+    const isDir = statSync(join(DIST, entry)).isDirectory()
+    if (isDir && pages.has(`/${entry}/`)) continue // a page folder
+    if (isDir && [...pages.keys()].some((p) => p.startsWith(`/${entry}/`))) continue // the /zh/ pages
+    const path = isDir ? `/${entry}/x` : `/${entry}`
+    if (!exclude.some((rule) => matches(rule, path)))
+      fail(
+        'routes',
+        '/_routes.json',
+        `${isDir ? `/${entry}/*` : path} is not excluded, so it runs a Function`,
+      )
+  }
 }
 
 if (problems.length) {

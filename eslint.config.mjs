@@ -52,14 +52,22 @@ export default ts.config(
   ts.configs.recommended,
   astro.configs.recommended,
   { languageOptions: { globals: { ...globals.browser, ...globals.node } } },
+  // Comments in the code cannot switch rules off or change them (eslint-disable, /* eslint … */): every exception
+  // is a files override below, where a reviewer sees it.
+  { linterOptions: { noInlineConfig: true } },
   {
     files: ['**/*.astro'],
     plugins: { local },
     rules: {
-      // set:html skips escaping. The one allowed use (structured data) carries a disable comment saying why.
+      // set:html skips escaping. The one allowed use (structured data) is a files override at the end of this file.
       'astro/no-set-html-directive': 'error',
       'local/internal-link': 'error',
     },
   },
+  // The exceptions, each for one file and one reason.
+  // Structured data is JSON in a script tag: "<" is escaped there, and its text cannot be set any other way.
+  { files: ['src/components/BusinessSchema.astro'], rules: { 'astro/no-set-html-directive': 'off' } },
+  // The form check strips control characters from single-line fields: matching them is the point.
+  { files: ['src/lib/enquiry.ts'], rules: { 'no-control-regex': 'off' } },
   prettier,
 )

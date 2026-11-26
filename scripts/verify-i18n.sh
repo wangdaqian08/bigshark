@@ -9,7 +9,11 @@ PAGE=src/views/Thanks.astro
 TMP=$(mktemp -d)
 for f in "$EN" "$ZH" "$LOCK" "$PAGE"; do cp "$f" "$TMP/$(basename "$f")"; done
 restore() { for f in "$EN" "$ZH" "$LOCK" "$PAGE"; do cp "$TMP/$(basename "$f")" "$f"; done; }
-trap 'restore; rm -rf "$TMP"' EXIT
+# The EXIT trap first ignores further signals, so a second Ctrl-C cannot cut the restore short.
+trap 'trap "" INT TERM HUP; restore; rm -rf "$TMP"' EXIT
+# dash (sh on Linux CI) skips the EXIT trap when a signal stops the script; exiting from a signal trap runs it,
+# so the files are put back once.
+trap 'exit 130' INT TERM HUP
 fail=0
 
 # expect <name> <pass|fail> <message or -> <command...>: check the exit code and the message, then restore the files.
