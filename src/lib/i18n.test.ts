@@ -50,3 +50,30 @@ test('Chinese pages, assets and the API are never redirected', () => {
   assert.equal(redirectFor('/favicon.svg', null, 'zh-CN'), null)
   assert.equal(redirectFor('/api/enquiry', null, 'zh-CN'), null)
 })
+
+// The language switch hands its choice to the middleware as ?lang=, so it is remembered however the link is opened
+// (a new tab, a middle-click, no script).
+test('?lang= saves the choice and goes to that language, without the parameter', async () => {
+  const { onRequest } = await import('../../functions/_middleware.ts')
+  const call = (url: string, headers: Record<string, string> = {}) =>
+    onRequest({ request: new Request(url, { headers }), next: async () => new Response('page') })
+
+  const r = await call('https://bigshark.com.au/zh/projects/?lang=en', { 'accept-language': 'zh-CN' })
+  assert.equal(r.status, 302)
+  assert.equal(r.headers.get('location'), '/projects/')
+  assert.match(r.headers.get('set-cookie') ?? '', /^lang=en; Path=\/; Max-Age=31536000; SameSite=Lax/)
+
+  const zh = await call('https://bigshark.com.au/projects/?lang=zh&utm=x')
+  assert.equal(zh.headers.get('location'), '/zh/projects/?utm=x') // other parameters stay
+  assert.match(zh.headers.get('set-cookie') ?? '', /^lang=zh;/)
+
+  // With the cookie, a Chinese browser stays on the English page it chose.
+  const stay = await call('https://bigshark.com.au/projects/', {
+    'accept-language': 'zh-CN',
+    cookie: 'lang=en',
+  })
+  assert.equal(await stay.text(), 'page')
+
+  // Anything else is not a hand-off.
+  assert.equal(await (await call('https://bigshark.com.au/projects/?lang=fr')).text(), 'page')
+})
