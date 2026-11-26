@@ -13,8 +13,10 @@ trap 'exit 130' INT TERM HUP
 fail=0
 
 # expect_rule <file> <rule id>: ESLint must report exactly this rule on this file.
+# Only reported messages count: the JSON also lists suppressed ones (silenced by a comment) under the same ruleId.
+reported() { node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>process.exit(JSON.parse(s)[0].messages.some(m=>m.ruleId===process.argv[1])?0:1))" "$1"; }
 expect_rule() {
-  if npx eslint --format json "$1" 2>/dev/null | grep -q "\"ruleId\":\"$2\""; then
+  if npx eslint --format json "$1" 2>/dev/null | reported "$2"; then
     echo "PASS  $2  ($1)"
   else
     echo "FAIL  $2 did not fire on $1"; fail=1
@@ -68,32 +70,30 @@ printf -- '---\nconst href = (p: string) => p\n---\n<a href={href("/projects/")}
 if npx eslint "$FIX/LinkOk.astro" >/dev/null 2>&1; then echo "PASS  links written with href(), #id, tel: or another site pass"; else
   echo "FAIL  an allowed link was rejected"; npx eslint "$FIX/LinkOk.astro"; fail=1; fi
 
-# Switching rules off with a comment. disables <dir>… lists every comment that switches off all rules (no rule
-# named), and every comment that switches off a protected rule outside its one allowed place.
-disables() {
-  grep -rnE --include='*.ts' --include='*.astro' --include='*.mjs' --include='*.js' \
-    'eslint-disable(-next-line|-line)?[[:space:]]*($|\*/|--)' "$@"
-  grep -rnE --include='*.ts' --include='*.astro' --include='*.mjs' --include='*.js' \
-    'eslint-disable[^*]*(no-set-html-directive|internal-link)' "$@" | grep -v '^src/components/BusinessSchema.astro:'
-}
-# It must find each planted comment: blanket in .astro and .ts, with and without a reason, and a named one.
-printf '{/* eslint-disable-next-line */}\n<p>x</p>\n' >"$FIX/Off1.astro"
-printf '// eslint-disable-next-line\nexport const a = 1\n' >"$FIX/Off2.ts"
-printf '/* eslint-disable */\nexport const b = 1\n' >"$FIX/Off3.ts"
-printf 'export const c = 1 // eslint-disable-line -- because\n' >"$FIX/Off4.ts"
-printf '{/* eslint-disable-next-line local/internal-link */}\n<a href="/x/">x</a>\n' >"$FIX/Off5.astro"
-found=$(disables "$FIX" | cut -d: -f1 | sort -u | wc -l | tr -d ' ')
-if [ "$found" = 5 ]; then echo "PASS  the disable-comment check finds all 5 planted comments"; else
-  echo "FAIL  the disable-comment check found $found of 5 planted comments"; disables "$FIX"; fail=1; fi
+# Comments cannot switch rules off (noInlineConfig): each planted comment must leave its rule firing.
+printf '/* eslint-disable */\ndebugger\nexport {}\n' >"$FIX/Off1.ts"
+expect_rule "$FIX/Off1.ts" no-debugger                                # a blanket eslint-disable is ignored
+printf '// eslint-disable-next-line no-debugger\ndebugger\nexport {}\n' >"$FIX/Off2.ts"
+expect_rule "$FIX/Off2.ts" no-debugger                                # a named disable is ignored
+printf '{/* eslint local/internal-link: off */}\n<a href="/projects/">x</a>\n' >"$FIX/Off3.astro"
+expect_rule "$FIX/Off3.astro" local/internal-link                     # an inline rule setting is ignored
+printf '{/* eslint-disable-next-line astro/no-set-html-directive */}\n<div set:html={"x"} />\n' >"$FIX/Off4.astro"
+expect_rule "$FIX/Off4.astro" astro/no-set-html-directive             # a disable for set:html is ignored
 rm "$FIX"/Off*
-# The repo itself: no such comment, and BusinessSchema.astro has exactly its one, naming only no-set-html-directive.
-others=$(disables src functions scripts | grep -v '__lint_fixtures__')
-own=$(grep -c 'eslint-disable' src/components/BusinessSchema.astro)
-if [ -z "$others" ] && [ "$own" = 1 ] && grep -qE 'eslint-disable-next-line astro/no-set-html-directive --' src/components/BusinessSchema.astro; then
-  echo "PASS  no comment switches rules off, except the one set:html in BusinessSchema.astro"
+
+# The exceptions live in eslint.config.mjs, one file each: set:html only in BusinessSchema.astro.
+rule_level() { npx eslint --print-config "$1" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s).rules['$2'];console.log(Array.isArray(r)?r[0]:r)})"; }
+if [ "$(rule_level src/components/BusinessSchema.astro astro/no-set-html-directive)" = 0 ] &&
+  [ "$(rule_level src/components/EnquiryForm.astro astro/no-set-html-directive)" = 2 ] &&
+  [ "$(rule_level src/views/Home.astro local/internal-link)" = 2 ]; then
+  echo "PASS  set:html is allowed in BusinessSchema.astro only; internal-link is on for pages"
 else
-  echo "FAIL  rules are switched off by comment:"; echo "$others"; echo "  BusinessSchema.astro has $own disable comment(s)"; fail=1
+  echo "FAIL  the rule exceptions in eslint.config.mjs reach further than BusinessSchema.astro"; fail=1
 fi
+# A comment that tries to switch a rule does nothing now, so one left in the code would only mislead a reader.
+left=$(grep -rnE '(eslint-disable|eslint-enable|/\*[[:space:]]*eslint[[:space:]]+[a-z@])' src functions scripts | grep -v '__lint_fixtures__' | grep -v '^scripts/verify-lint.sh:')
+if [ -z "$left" ]; then echo "PASS  no rule comments left in the code"; else
+  echo "FAIL  rule comments do nothing (noInlineConfig) and mislead: $left"; fail=1; fi
 
 # Broken Astro syntax is stopped by the parser before any rule runs (astro/valid-compile covers what parses).
 printf -- '---\nconst a = 1\n---\n<div>{a</div>\n' >"$FIX/Bad.astro"

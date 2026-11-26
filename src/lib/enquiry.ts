@@ -20,7 +20,7 @@ type Parsed = { ok: true; spam: boolean; value: Enquiry } | { ok: false; error: 
 // Single-line fields end up in the email subject and headers, so line breaks and control characters are removed.
 const line = (v: unknown, max: number) =>
   String(v ?? '')
-    // eslint-disable-next-line no-control-regex -- matching control characters is the point
+    // Control characters on purpose: no-control-regex is off for this file in eslint.config.mjs.
     .replace(/[\u0000-\u001f\u007f]+/g, ' ')
     .trim()
     .slice(0, max)
