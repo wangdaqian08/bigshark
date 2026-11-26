@@ -45,6 +45,9 @@ jobs:
       - run: npm run lint:verify
       # The same for the two-language text check: change one language alone and the build must stop.
       - run: npm run i18n:verify
+      # The same for the site check: break each rule in a built page and the check must report it. Also proves the
+      # check runs inside npm run build and the launch guard still stops a launch with open items.
+      - run: npm run site:verify
 
   test:
     name: Unit tests
