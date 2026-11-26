@@ -1,9 +1,10 @@
 ---
 // The only form on the site. A plain HTML post; the function redirects to /thanks/. Its spam check (Cloudflare
 // Turnstile) needs script: without it, the page says to call instead.
-import { houseTypes, services, site } from '../data/site.ts'
+import { houseTypes, services } from '../data/site.ts'
 import { langOf } from '../lib/i18n.ts'
 import { HONEYPOT } from '../lib/enquiry.ts'
+import { turnstileKey } from '../data/build.ts'
 import { text } from '../lib/text.ts'
 
 const lang = langOf(Astro.url.pathname)
@@ -124,7 +125,7 @@ const serviceLabels = all.services as Record<string, string>
     <!-- Cloudflare Turnstile: puts a token in the hidden field cf-turnstile-response, which the function checks. -->
     <div
       class="cf-turnstile sm:col-span-2"
-      data-sitekey={site.turnstileSiteKey}
+      data-sitekey={turnstileKey}
       data-language={lang === 'zh' ? 'zh-cn' : 'en'}
       data-theme="auto"
       data-callback="enquiryChecked"

@@ -149,6 +149,16 @@ edit "$SITE" "s/turnstileSiteKey: '[^']*'/turnstileSiteKey: '0x4AAAAAAAverifySit
 BASE="$TMP/post"
 if build "$BASE" && check "$BASE" >/dev/null 2>&1; then echo "PASS  the launched site passes the check"; else
   echo "FAIL  the launched site fails the check"; check "$BASE"; fail=1; fi
+# The site key per build: Cloudflare's builds (CF_PAGES=1) carry the real key, a build on a computer the test key.
+local_key=$(grep -o 'data-sitekey="[^"]*"' "$BASE/contact/index.html" | head -1)
+cf_out=$(cd "$REPO" && CF_PAGES=1 SITE_URL= npx astro build --outDir "$TMP/cf" >/dev/null 2>&1 &&
+  CF_PAGES=1 SITE_URL= node scripts/check-site.ts "$TMP/cf" 2>&1); cf_code=$?
+cf_key=$(grep -o 'data-sitekey="[^"]*"' "$TMP/cf/contact/index.html" 2>/dev/null | head -1)
+if [ "$local_key" = 'data-sitekey="1x00000000000000000000AA"' ] && [ "$cf_key" = 'data-sitekey="0x4AAAAAAAverifySiteKey"' ] && [ $cf_code -eq 0 ]; then
+  echo "PASS  Cloudflare's build carries the real site key, a local build the test key"
+else
+  echo "FAIL  site key per build: local $local_key, Cloudflare $cf_key (check exit $cf_code)"; echo "$cf_out" | tail -3; fail=1
+fi
 expect 'public page with noindex after launch' noindex contact/index.html 's#</title>#</title><meta name="robots" content="noindex">#'
 expect 'robots.txt without the sitemap after launch' robots robots.txt 's#Sitemap:[^\n]*##'
 # The function, launched: a Turnstile test secret lets every token pass, so it must answer "not set up" (503).

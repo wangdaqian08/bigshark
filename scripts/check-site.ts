@@ -8,6 +8,7 @@ import { join, relative, sep } from 'node:path'
 import { site } from '../src/data/site.ts'
 import { siteUrl } from '../src/data/url.ts'
 import { isTestKey } from '../src/lib/turnstile.ts'
+import { turnstileKey } from '../src/data/build.ts'
 
 const DIST = process.argv[2] ?? join(import.meta.dirname, '../dist')
 // Pages that must stay out of search: they carry noindex and name no canonical or language copies.
@@ -250,11 +251,11 @@ for (const [p, page] of pages) {
   const html = live(page)
   const widget = tags(html, 'div').find((d) => (d.get('class') ?? '').split(' ').includes('cf-turnstile'))
   if (!widget) fail('turnstile', p, 'the enquiry form has no Turnstile widget')
-  else if (widget.get('data-sitekey') !== site.turnstileSiteKey)
+  else if (widget.get('data-sitekey') !== turnstileKey)
     fail(
       'turnstile',
       p,
-      `data-sitekey is ${JSON.stringify(widget.get('data-sitekey'))}, want site.turnstileSiteKey`,
+      `data-sitekey is ${JSON.stringify(widget.get('data-sitekey'))}, want ${turnstileKey}`,
     )
   // Without Cloudflare's script the widget never gives a token, and the page then holds every send.
   if (

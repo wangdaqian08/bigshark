@@ -2,6 +2,9 @@
 // always fail, or always ask. Real keys start 0x4. Shared by the enquiry function and the site check.
 export const isTestKey = (key: string) => /^[123]x0{4}/.test(key)
 
+// The test site key that always passes, for builds on a computer (see src/data/build.ts).
+export const TEST_SITE_KEY = '1x00000000000000000000AA'
+
 // A test secret on a launched site means no spam check at all: every token passes. Only local preview and preview
 // deployments (ENQUIRY_DEMO=1, which sends nothing) may use one after launch; before launch the test key is the
 // stand-in.
