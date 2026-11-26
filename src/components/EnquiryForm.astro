@@ -124,6 +124,9 @@ const serviceLabels = all.services as Record<string, string>
     <script is:inline>
       // The normal widget is 300 px wide: on a narrower screen use the compact one (read when Cloudflare's script loads).
       if (innerWidth < 360) document.currentScript.previousElementSibling.dataset.size = 'compact'
+      // The widget calls this when it gives its token, so a "not finished" message shown earlier can go. Defined here,
+      // before Cloudflare's script can run, and not in the module script below, which runs later.
+      window.enquiryChecked = () => (document.getElementById('check-wait').hidden = true)
     </script>
     <p id="check-wait" class="text-brass sm:col-span-2" hidden>
       {t.waitCheck}
@@ -180,10 +183,6 @@ const serviceLabels = all.services as Record<string, string>
     document.getElementById('check-wait')!.hidden = !!token
     if (!token) e.preventDefault()
   })
-  // The widget calls this when it gives its token: a "not finished" message shown earlier can go.
-  ;(window as { enquiryChecked?: () => void }).enquiryChecked = () => {
-    document.getElementById('check-wait')!.hidden = true
-  }
   // Back from a refused send, the browser can restore this page with its token already used: ask for a fresh one.
   addEventListener('pageshow', (e) => {
     if (e.persisted) (window as { turnstile?: { reset: () => void } }).turnstile?.reset()
