@@ -252,6 +252,17 @@ for (const [p, html] of pages) {
       p,
       `data-sitekey is ${JSON.stringify(widget.get('data-sitekey'))}, want site.turnstileSiteKey`,
     )
+  // Without Cloudflare's script the widget never gives a token, and the page then holds every send.
+  if (
+    !tags(html, 'script').some(
+      (s) => s.get('src') === 'https://challenges.cloudflare.com/turnstile/v0/api.js',
+    )
+  )
+    fail('turnstile', p, "the page does not load Cloudflare's Turnstile script (api.js)")
+  // The callback the widget names must be defined on the page, or Turnstile calls nothing.
+  const callback = widget?.get('data-callback')
+  if (callback && !html.includes(`window.${callback} =`))
+    fail('turnstile', p, `data-callback "${callback}" is not defined on the page (window.${callback} = …)`)
 }
 if (!site.skeleton && isTestKey(site.turnstileSiteKey))
   fail(

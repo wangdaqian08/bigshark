@@ -107,6 +107,8 @@ expect_pass 'a "*" rule covers the share image' _routes.json 's#"/og.jpg"#"/*.jp
 expect_pass 'Cloudflare config files (_headers) need no rule' _headers 's#\A#/fonts/*\n  Cache-Control: max-age=31536000\n#'
 expect 'a form page without the Turnstile widget' turnstile contact/index.html 's#<div class="cf-turnstile[^>]*>##'
 expect 'the widget with another site key' turnstile contact/index.html 's#data-sitekey="[^"]*"#data-sitekey="0x4AAAAAAAother"#'
+expect 'a form page without the Turnstile script' turnstile contact/index.html 's#<script[^>]*src="https://challenges.cloudflare.com/turnstile/v0/api.js"[^>]*></script>##'
+expect 'the widget names a callback that is not defined' turnstile contact/index.html 's#window.enquiryChecked = #window.somethingElse = #'
 expect 'robots.txt blocks the site' robots robots.txt 's#Allow: /#Disallow: /#'
 expect 'robots.txt names the sitemap before launch' robots robots.txt 's#$#\nSitemap: https://bigshark.com.au/sitemap.xml\n#'
 
