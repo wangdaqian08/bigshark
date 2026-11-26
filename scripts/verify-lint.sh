@@ -81,8 +81,10 @@ printf '{/* eslint-disable-next-line astro/no-set-html-directive */}\n<div set:h
 expect_rule "$FIX/Off4.astro" astro/no-set-html-directive             # a disable for set:html is ignored
 rm "$FIX"/Off*
 
-# The exceptions live in eslint.config.mjs, one file each. Every tracked source file is asked: each protected rule
-# must be an error there, except in its one allowed file. Widening an override to more files fails here.
+# The exceptions live in eslint.config.mjs, one file each. Every tracked source file is asked: it is linted (only the
+# folders below may be ignored), comments cannot switch rules there, and each protected rule is an error except in its
+# one allowed file. Widening an override, ignoring a folder or allowing comments again for a folder fails here.
+# A crash of the check is a failure too, never an empty PASS.
 exceptions=$(node --input-type=module -e "
 import { ESLint } from 'eslint'
 import { execSync } from 'node:child_process'
@@ -91,17 +93,23 @@ const protectedRules = ['astro/no-set-html-directive', 'local/internal-link', 'n
 const level = (v) => ({ off: 0, warn: 1, error: 2 })[Array.isArray(v) ? v[0] : v] ?? (Array.isArray(v) ? v[0] : v)
 const eslint = new ESLint()
 const files = execSync(\"git ls-files '*.astro' '*.ts' '*.mjs'\").toString().split('\\n').filter(Boolean)
+const mayIgnore = ['design/', 'research/', 'questionnaire/']
 for (const f of files) {
-  if (await eslint.isPathIgnored(f)) continue
-  const rules = (await eslint.calculateConfigForFile(f)).rules ?? {}
+  if (await eslint.isPathIgnored(f)) {
+    if (!mayIgnore.some((dir) => f.startsWith(dir))) console.log(f + ': ignored by ESLint, so no rule checks it')
+    continue
+  }
+  const config = await eslint.calculateConfigForFile(f)
+  if (config.linterOptions?.noInlineConfig !== true) console.log(f + ': comments can switch rules here (noInlineConfig)')
+  const rules = config.rules ?? {}
   for (const r of protectedRules) {
     if (r !== 'no-control-regex' && !f.endsWith('.astro')) continue // the Astro rules only apply to .astro files
     const want = allowed[r] === f ? 0 : 2
     if (level(rules[r]) !== want) console.log(f + ': ' + r + ' is ' + rules[r] + ', want ' + want)
   }
-}")
-if [ -z "$exceptions" ]; then echo "PASS  each rule exception reaches its one file only (every tracked file checked)"; else
-  echo "FAIL  rule exceptions reach other files:"; echo "$exceptions"; fail=1; fi
+}") || exceptions="the exception check crashed (exit $?)"
+if [ -z "$exceptions" ]; then echo "PASS  every tracked file is linted, without rule comments, exceptions in their one file"; else
+  echo "FAIL  rules do not apply everywhere:"; echo "$exceptions"; fail=1; fi
 # A rule comment does nothing now, so ESLint warns about it, and lint allows no warnings: one left in the code fails.
 printf '/* global foo */\nexport const a = 1 // eslint-disable-line\n' >"$FIX/Left.ts"
 if npx eslint --max-warnings 0 "$FIX/Left.ts" >/dev/null 2>&1; then echo "FAIL  a rule comment left in the code passes lint"; fail=1
