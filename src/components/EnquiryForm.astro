@@ -181,11 +181,17 @@ const serviceLabels = all.services as Record<string, string>
   form?.addEventListener('submit', (e) => {
     const token = form.querySelector<HTMLInputElement>('[name="cf-turnstile-response"]')?.value
     document.getElementById('check-wait')!.hidden = !!token
-    if (!token) e.preventDefault()
+    if (!token) return e.preventDefault()
+    // Sent once: a token works only once, so a second press would be refused as "spam check did not pass" although
+    // the first send went out, and a retry would then email him twice.
+    form.querySelector('button')!.disabled = true
   })
-  // Back from a refused send, the browser can restore this page with its token already used: ask for a fresh one.
+  // Back from a refused send, the browser can restore this page as it was: with its token used and the send button
+  // off. Ask for a fresh token and turn the button back on.
   addEventListener('pageshow', (e) => {
-    if (e.persisted) (window as { turnstile?: { reset: () => void } }).turnstile?.reset()
+    if (!e.persisted) return
+    ;(window as { turnstile?: { reset: () => void } }).turnstile?.reset()
+    form!.querySelector('button')!.disabled = false
   })
 
   const input = document.getElementById('photos') as HTMLInputElement | null
