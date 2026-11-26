@@ -94,10 +94,18 @@ const serviceLabels = all.services as Record<string, string>
           <span class="block text-base">{t.add}</span>
           <span class="text-soft">{t.from}</span>
         </span>
-        <input id="photos" name="photos" type="file" accept="image/*" multiple class="sr-only" />
+        <input
+          id="photos"
+          name="photos"
+          type="file"
+          accept="image/*"
+          multiple
+          class="sr-only"
+          aria-describedby="photo-error"
+        />
       </label>
       <ul id="photo-list" class="flex flex-wrap gap-2" aria-live="polite"></ul>
-      <p id="photo-error" class="text-brass" hidden></p>
+      <p id="photo-error" class="text-brass" role="alert" hidden></p>
     </div>
     <!-- Honeypot: people never see or fill this; bots do. Its name and label are words autofill does not know, and the
       data-*ignore attributes keep 1Password, LastPass and Bitwarden away (src/lib/enquiry.ts HONEYPOT). -->
@@ -128,7 +136,7 @@ const serviceLabels = all.services as Record<string, string>
       // before Cloudflare's script can run, and not in the module script below, which runs later.
       window.enquiryChecked = () => (document.getElementById('check-wait').hidden = true)
     </script>
-    <p id="check-wait" class="text-brass sm:col-span-2" hidden>
+    <p id="check-wait" class="text-brass sm:col-span-2" role="alert" hidden>
       {t.waitCheck}
     </p>
     <noscript class="sm:col-span-2">
@@ -188,6 +196,8 @@ const serviceLabels = all.services as Record<string, string>
     // upload, on a phone's data: stop here and show the message instead.
     const photoError = document.getElementById('photo-error')!
     if (!photoError.hidden) {
+      // Focus on the photo input reads its message (aria-describedby) and shows where to fix it.
+      document.getElementById('photos')!.focus()
       photoError.scrollIntoView({ block: 'center' })
       return e.preventDefault()
     }
