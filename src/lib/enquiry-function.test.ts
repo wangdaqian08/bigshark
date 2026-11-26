@@ -1,0 +1,54 @@
+// The enquiry function (functions/api/enquiry.ts), called with real Requests as Cloudflare would call it.
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { onRequestPost } from '../../functions/api/enquiry.ts'
+import { PHOTO_MAX } from './photos.ts'
+import { text } from './text.ts'
+
+const URL_ = 'https://bigshark.com.au/api/enquiry'
+const demo = { ENQUIRY_DEMO: '1' }
+
+function form(fields: Record<string, string> = {}) {
+  const f = new FormData()
+  const all = { lang: 'en', name: 'Sam Lee', phone: '0400 000 000', suburb: 'Newtown', ...fields }
+  for (const [k, v] of Object.entries(all)) f.append(k, v)
+  return f
+}
+const post = (body: BodyInit, headers: Record<string, string> = {}) =>
+  new Request(URL_, { method: 'POST', body, headers })
+
+test('a body that is not a form gets a 400 with the reason, not a crash', async () => {
+  const r = await onRequestPost({ request: post('x', { 'content-type': 'text/plain' }), env: demo })
+  assert.equal(r.status, 400)
+  assert.match(await r.text(), new RegExp(text('en').errors.reply.badForm))
+})
+
+test('a cut-off upload gets a 400, not a crash', async () => {
+  const cut = '--b\r\nContent-Disposition: form-data; name="name"\r\n\r\nSam' // no closing boundary
+  const r = await onRequestPost({
+    request: post(cut, { 'content-type': 'multipart/form-data; boundary=b' }),
+    env: demo,
+  })
+  assert.equal(r.status, 400)
+})
+
+test('the reply to a broken form from a Chinese page is in Chinese', async () => {
+  const r = await onRequestPost({
+    request: post('x', { 'content-type': 'text/plain', referer: 'https://bigshark.com.au/zh/contact/' }),
+    env: demo,
+  })
+  assert.match(await r.text(), new RegExp(text('zh').errors.reply.badForm))
+})
+
+test('a body far over the photo limit is refused before it is read', async () => {
+  const tooBig = String((PHOTO_MAX.totalMB + 2) * 1024 * 1024)
+  const r = await onRequestPost({ request: post(form(), { 'content-length': tooBig }), env: demo })
+  assert.equal(r.status, 413)
+  assert.match(await r.text(), new RegExp(text('en').errors.photos.tooBig))
+})
+
+test('a good form goes to the thanks page (demo mode sends nothing)', async () => {
+  const r = await onRequestPost({ request: post(form()), env: demo })
+  assert.equal(r.status, 303)
+  assert.equal(r.headers.get('location'), 'https://bigshark.com.au/thanks/')
+})

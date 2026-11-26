@@ -71,6 +71,7 @@
     "reply": {
       "retry": "Please go back and try again, or call instead.",
       "notSetUp": "The enquiry form is not set up yet.",
+      "badForm": "The form did not arrive complete.",
       "notSent": "Your enquiry could not be sent."
     }
   },

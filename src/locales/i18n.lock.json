@@ -99,6 +99,7 @@
   "errors.photos.notImage": "460257dd b9f01cb1",
   "errors.photos.tooBig": "a827b94e e4338cfb",
   "errors.photos.tooMany": "a6897eb0 ccee925c",
+  "errors.reply.badForm": "d4cb10f6 d716e943",
   "errors.reply.notSent": "8e78a7f0 48357499",
   "errors.reply.notSetUp": "d35b4759 29a19730",
   "errors.reply.retry": "ac8ef16b 2b80f38b",

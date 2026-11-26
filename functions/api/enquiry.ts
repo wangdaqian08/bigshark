@@ -1,7 +1,7 @@
 // Cloudflare Pages Function: receives the enquiry form and emails it to the builder. No database.
 import { parseEnquiry, jobSize } from '../../src/lib/enquiry.ts'
 import { services } from '../../src/data/site.ts'
-import { checkPhotos } from '../../src/lib/photos.ts'
+import { checkPhotos, PHOTO_MAX } from '../../src/lib/photos.ts'
 import { text } from '../../src/lib/text.ts'
 
 interface Env {
@@ -21,15 +21,31 @@ const base64 = (buf: ArrayBuffer) => {
 const safeName = (name: string, i: number) =>
   name.replace(/[^\w.\- ]+/g, '_').slice(-80) || `photo-${i + 1}.jpg`
 
+// The largest real enquiry: the photo limit, plus room for the text fields and the form's own framing.
+const MAX_BODY = (PHOTO_MAX.totalMB + 1) * 1024 * 1024
+
+const reply = (zh: boolean, message: string, status: number) =>
+  new Response(`${message}\n\n${text(zh ? 'zh' : 'en').errors.reply.retry}`, {
+    status,
+    headers: { 'content-type': 'text/plain; charset=utf-8' },
+  })
+
 export const onRequestPost = async ({ request, env }: { request: Request; env: Env }) => {
-  const form = await request.formData()
+  // Until the form is read, its lang field is unknown: the page that sent it (Referer) gives the language.
+  const fromZh = /^https?:\/\/[^/]+\/zh\//.test(request.headers.get('referer') ?? '')
+  // Refuse an oversized upload before reading it into memory. A body sent without a length is read and checked below.
+  if (Number(request.headers.get('content-length')) > MAX_BODY)
+    return reply(fromZh, text(fromZh ? 'zh' : 'en').errors.photos.tooBig, 413)
+  let form: FormData
+  try {
+    form = await request.formData()
+  } catch {
+    // Not a form, or an upload cut off on a weak connection: say so instead of crashing with a 500.
+    return reply(fromZh, text(fromZh ? 'zh' : 'en').errors.reply.badForm, 400)
+  }
   const zh = form.get('lang') === 'zh' // the hidden field on Chinese pages
   const t = text(zh ? 'zh' : 'en').errors
-  const sorry = (message: string, status: number) =>
-    new Response(`${message}\n\n${t.reply.retry}`, {
-      status,
-      headers: { 'content-type': 'text/plain; charset=utf-8' },
-    })
+  const sorry = (message: string, status: number) => reply(zh, message, status)
   const parsed = parseEnquiry({ ...Object.fromEntries(form), services: form.getAll('service') }) // fromEntries keeps only one ticked box
   if (!parsed.ok) return sorry(parsed.error, 400)
   // An empty file input still sends one nameless, empty file.
