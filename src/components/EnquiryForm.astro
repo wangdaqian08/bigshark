@@ -134,7 +134,11 @@ const serviceLabels = all.services as Record<string, string>
     <noscript class="sm:col-span-2">
       <p class="text-brass">{t.noScript}</p>
     </noscript>
-    <button class="justify-self-start rounded-sm bg-brass px-5 py-3 font-semibold text-ground sm:col-span-2">
+    <!-- autocomplete="off": Firefox would otherwise bring back the button's disabled state after a reload. -->
+    <button
+      autocomplete="off"
+      class="justify-self-start rounded-sm bg-brass px-5 py-3 font-semibold text-ground sm:col-span-2"
+    >
       {t.send}
     </button>
   </form>
@@ -178,6 +182,7 @@ const serviceLabels = all.services as Record<string, string>
   // Not sent before the spam check has given its token (the widget is still loading, waits for a click, or a privacy
   // blocker stops it): sending would upload everything only to be refused.
   const form = document.querySelector<HTMLFormElement>('#enquiry form')
+  let sending = false // set once the form is on its way: nothing may turn the send button back on then
   form?.addEventListener('submit', (e) => {
     // A photo problem the page already shows (too many, too big, not a photo) would be refused after the whole
     // upload, on a phone's data: stop here and show the message instead.
@@ -192,12 +197,14 @@ const serviceLabels = all.services as Record<string, string>
     // Sent once: a token works only once, so a second press would be refused as "spam check did not pass" although
     // the first send went out, and a retry would then email him twice.
     form.querySelector('button')!.disabled = true
+    sending = true
   })
   // Back from a refused send, the browser can restore this page as it was: with its token used and the send button
   // off. Ask for a fresh token and turn the button back on.
   addEventListener('pageshow', (e) => {
     if (!e.persisted) return
     ;(window as { turnstile?: { reset: () => void } }).turnstile?.reset()
+    sending = false
     form!.querySelector('button')!.disabled = false
   })
 
@@ -220,7 +227,7 @@ const serviceLabels = all.services as Record<string, string>
     } catch {
       // keep the original photos: the function checks them again
     } finally {
-      if (mine === run && send) send.disabled = false
+      if (mine === run && send && !sending) send.disabled = false
     }
     if (mine !== run) return
     document.getElementById('photo-list')!.replaceChildren(
