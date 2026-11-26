@@ -179,6 +179,13 @@ const serviceLabels = all.services as Record<string, string>
   // blocker stops it): sending would upload everything only to be refused.
   const form = document.querySelector<HTMLFormElement>('#enquiry form')
   form?.addEventListener('submit', (e) => {
+    // A photo problem the page already shows (too many, too big, not a photo) would be refused after the whole
+    // upload, on a phone's data: stop here and show the message instead.
+    const photoError = document.getElementById('photo-error')!
+    if (!photoError.hidden) {
+      photoError.scrollIntoView({ block: 'center' })
+      return e.preventDefault()
+    }
     const token = form.querySelector<HTMLInputElement>('[name="cf-turnstile-response"]')?.value
     document.getElementById('check-wait')!.hidden = !!token
     if (!token) return e.preventDefault()
