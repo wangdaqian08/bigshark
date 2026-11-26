@@ -81,7 +81,9 @@ test('?lang= saves the choice and goes to that language, without the parameter',
 test('?lang= never redirects to another site, and leaves other parameters as they were', async () => {
   const { onRequest } = await import('../../functions/_middleware.ts')
   const where = async (url: string) =>
-    (await onRequest({ request: new Request(url), next: async () => new Response('page') })).headers.get('location')
+    (await onRequest({ request: new Request(url), next: async () => new Response('page') })).headers.get(
+      'location',
+    )
   // "//evil.com/" is read by the browser as another site.
   assert.equal(await where('https://bigshark.com.au//evil.com/?lang=en'), '/evil.com/')
   assert.equal(await where('https://bigshark.com.au/zh//evil.com/?lang=en'), '/evil.com/')
