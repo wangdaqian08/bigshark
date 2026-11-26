@@ -242,8 +242,12 @@ else {
 // turnstile: every page with the enquiry form carries the spam-check widget with the configured site key, and after
 // launch that key is not one of Cloudflare's test keys (1x0000…, 2x0000…, 3x0000…): with the real secret set, a test
 // widget's token is refused, so every visitor would get "spam check did not pass".
-for (const [p, html] of pages) {
-  if (!tags(html, 'form').some((f) => f.get('action') === '/api/enquiry')) continue
+// Only what a browser with script runs counts: HTML comments, <noscript> and <template> are left out first.
+const live = (html: string) =>
+  html.replace(/<!--[\s\S]*?-->/g, '').replace(/<(noscript|template)\b[\s\S]*?<\/\1>/g, '')
+for (const [p, page] of pages) {
+  if (!tags(page, 'form').some((f) => f.get('action') === '/api/enquiry')) continue
+  const html = live(page)
   const widget = tags(html, 'div').find((d) => (d.get('class') ?? '').split(' ').includes('cf-turnstile'))
   if (!widget) fail('turnstile', p, 'the enquiry form has no Turnstile widget')
   else if (widget.get('data-sitekey') !== site.turnstileSiteKey)
@@ -259,9 +263,12 @@ for (const [p, html] of pages) {
     )
   )
     fail('turnstile', p, "the page does not load Cloudflare's Turnstile script (api.js)")
-  // The callback the widget names must be defined on the page, or Turnstile calls nothing.
+  // The callback the widget names must be defined in an inline script, on a line that is not commented out, or
+  // Turnstile calls nothing.
   const callback = widget?.get('data-callback')
-  if (callback && !html.includes(`window.${callback} =`))
+  const inline = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1])
+  const defined = new RegExp(`^\\s*window\\.${callback}\\s*=`, 'm')
+  if (callback && !inline.some((body) => defined.test(body)))
     fail('turnstile', p, `data-callback "${callback}" is not defined on the page (window.${callback} = …)`)
 }
 if (!site.skeleton && isTestKey(site.turnstileSiteKey))
