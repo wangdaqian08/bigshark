@@ -10,6 +10,8 @@ TMP=$(mktemp -d)
 for f in "$EN" "$ZH" "$LOCK" "$PAGE"; do cp "$f" "$TMP/$(basename "$f")"; done
 restore() { for f in "$EN" "$ZH" "$LOCK" "$PAGE"; do cp "$TMP/$(basename "$f")" "$f"; done; }
 trap 'restore; rm -rf "$TMP"' EXIT
+# dash (sh on Linux CI) skips the EXIT trap when a signal stops the script, so put the files back here too.
+trap 'restore; rm -rf "$TMP"; exit 130' INT TERM HUP
 fail=0
 
 # expect <name> <pass|fail> <message or -> <command...>: check the exit code and the message, then restore the files.
