@@ -23,6 +23,12 @@ test('photos: up to 5 images, 25 MB in total', () => {
     ]),
     'tooBig',
   )
+  // A browser that cannot show HEIC sends it with no type: the extension decides.
+  assert.equal(checkPhotos([{ type: '', size: mb, name: 'IMG_1234.HEIC' }]), null)
+  assert.equal(checkPhotos([{ type: '', size: mb, name: 'photo.jpeg' }]), null)
+  assert.equal(checkPhotos([{ type: '', size: mb, name: 'quote.pdf' }]), 'notImage')
+  assert.equal(checkPhotos([{ type: '', size: mb, name: 'no-extension' }]), 'notImage')
+  assert.equal(checkPhotos([{ type: 'application/pdf', size: mb, name: 'fake.heic' }]), 'notImage')
   assert.equal(text('en').errors.photos.tooBig, 'The photos add up to more than 25 MB. Please choose fewer.')
 })
 
