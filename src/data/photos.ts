@@ -18,7 +18,7 @@ export function photo(name: PhotoName): ImageMetadata {
 // whole rooms and houses for main photos and the Ryde house; art (rooms) and line close-ups for details;
 // abstract art (only stairs or the skylight) only where the page talks about craft. Uncategorised photos fill the gaps.
 
-// Projects page: one main photo and three details per case. The home cards and area pages reuse the main photo.
+// Projects page: one main photo and three details per case. The home cards reuse the main photo.
 export const projectPhotos: Record<string, { main: PhotoName; details: [PhotoName, PhotoName, PhotoName] }> =
   {
     newtown: {
@@ -36,8 +36,12 @@ export const projectPhotos: Record<string, { main: PhotoName; details: [PhotoNam
     },
   }
 
-// Area pages without a case of their own.
-export const areaPhotos: Record<string, PhotoName> = { 'st-ives': 'dundas-kitchen-1' }
+// Area pages ("Bathroom renovations in …"): a bathroom each, in clearly different styles. Repeats with other pages are fine.
+export const areaPhotos: Record<string, PhotoName> = {
+  newtown: 'rozelle-bathroom-1',
+  ryde: 'ryde-bathroom-1',
+  'st-ives': 'paramatta-bathroom-1',
+}
 
 // "Look closely", in the order of home.details: curves (abstract art), waterproofing, small rooms (close-ups).
 export const closePhotos: PhotoName[] = ['ryde-stairs-3', 'ryde-bathroom-2', 'paramatta-bathroom-1']
