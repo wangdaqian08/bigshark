@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro'
 import EnquiryForm from '../components/EnquiryForm.astro'
+import Photo from '../components/Photo.astro'
+import { projectPhotos, areaPhotos } from '../data/photos.ts'
 import type { Area } from '../data/site.ts'
 import { langOf, pathIn } from '../lib/i18n.ts'
 import { text, fill } from '../lib/text.ts'
@@ -24,6 +26,7 @@ const place = t.areas[area.slug as keyof typeof t.areas]
 const c = text(lang, { name: area.name, housing: place.housing }).area
 const difficulties = area.difficulties.map((id) => t.difficulties[id as keyof typeof t.difficulties])
 const project = 'project' in place ? (place.project as string) : c.jobMissing
+const jobPhoto = projectPhotos[area.slug]?.main ?? areaPhotos[area.slug]
 ---
 
 <Base title={c.title} description={c.description}>
@@ -65,7 +68,11 @@ const project = 'project' in place ? (place.project as string) : c.jobMissing
   <section class="mx-auto mt-24 max-w-6xl px-5">
     <h2 class="lead-rule text-3xl">{c.jobTitle}</h2>
     <div class="mt-8 grid gap-10 lg:grid-cols-2">
-      <div class="mock aspect-[16/10]">{c.jobPhoto}</div>
+      {jobPhoto ? (
+        <Photo name={jobPhoto} sizes="(min-width: 1024px) 550px, 100vw" class="aspect-[16/10]" />
+      ) : (
+        <div class="mock aspect-[16/10]">{c.jobPhoto}</div>
+      )}
       <div>
         <p class="text-soft">{project}</p>
         <p class="mt-4">
