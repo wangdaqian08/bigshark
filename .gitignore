@@ -36,3 +36,5 @@ dist/
 .wrangler/
 .idea/
 .claude/settings.local.json
+.venv/
+__pycache__/
