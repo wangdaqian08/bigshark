@@ -185,6 +185,7 @@
     "drawingAlt": "Line drawing of the same bathroom",
     "photoAlt": "[Stand-in photo] A finished bathroom with a walk-in shower",
     "closeTitle": "Look closely",
+    "closePhoto": "Close-up photo",
     "details": ["Curves in ceilings and stairs", "Waterproofing, never cut", "Small rooms, well laid out"],
     "detailsLink": "More close-ups in Projects",
     "builderPhoto": "Photo of the builder",
@@ -197,6 +198,7 @@
     "housesLink": "He also designs and builds whole houses",
     "contactLink": "Talk to {builder} directly",
     "awkwardTitle": "The awkward ones",
+    "projectPhoto": "Project photo",
     "projects": [
       ["Extension, Newtown", "A very old house in a heritage area, propped up while the new part goes on."],
       [
@@ -298,6 +300,8 @@
     "after": "After",
     "beforePhoto": "Before photo",
     "afterPhoto": "After photo, same view",
+    "finishedPhoto": "Finished photo",
+    "detailPhoto": "Detail photo",
     "items": {
       "newtown": {
         "title": "Extension, Newtown",
@@ -343,6 +347,7 @@
     "stagePhoto": "{stage} photo",
     "rydeTitle": "A whole house in Ryde",
     "ryde": "A knock-down rebuild. I managed the design, approvals, construction and interior design. In 2026 it sold for a record price for the suburb.",
+    "rydePhoto": "Interior or detail photo",
     "approvalsTitle": "Approvals I handle",
     "approvals": [
       "Complying Development Certificate (CDC)",
@@ -444,30 +449,5 @@
       "title": "Waterproofing",
       "text": "I never save on it. Where the code asks for less, such as basements, I would rather do more."
     }
-  },
-  "photos": {
-    "ashfield-hallway-1": "Long hallway through a row of arches, with timber floors",
-    "ashfield-open-plan-1": "Folding doors open from a timber deck into an open-plan dining room and kitchen",
-    "dundas-bathroom-1": "Bathroom with a freestanding bath inside a frameless glass shower area and a terrazzo floor",
-    "dundas-kitchen-1": "White kitchen with a timber-faced island, two stools and a long window splashback",
-    "maroubra-bathroom-1": "Bathroom with a long white vanity, brass tapware and a glass shower",
-    "maroubra-kitchen-1": "White kitchen with a long island, three black stools and brass pendant lights",
-    "maroubra-kitchen-2": "Kitchen with a pale stone island, brass tap and white shaker cabinets",
-    "maroubra-living-room-1": "Living room under a raised ceiling with skylights, opening to the back garden",
-    "paramatta-bathroom-1": "Bathroom with a freestanding bath, two round basins and backlit oval mirrors",
-    "rozelle-backyard-1": "Back of a terrace house with a new rear addition, brick stairs and white rendered planters",
-    "rozelle-bathroom-1": "Small bathroom under a sloping ceiling, with a glass shower and freestanding bath",
-    "rozelle-bedroom-1": "Bedroom with a timber sliding barn door to the ensuite",
-    "rozelle-kitchen-1": "White kitchen with a marble splashback, brass tap and island seating",
-    "ryde-bathroom-1": "Bathroom with an arched window, freestanding bath and a green marble vanity",
-    "ryde-bathroom-2": "Walk-in shower with frameless glass beside a green marble vanity",
-    "ryde-facade-1": "Front of a new two-storey house in white render, with curved openings on the ground floor",
-    "ryde-kitchen-1": "Kitchen with a green marble island, four stools and timber wall cabinets",
-    "ryde-living-room-1": "Living room with a curved sofa and a spiral stair behind vertical rods",
-    "ryde-media-room-1": "Home cinema with a large sofa, dark walls and a projection screen",
-    "ryde-open-plan-1": "Double-height living area seen from above, with ring pendant lights and a spiral stair",
-    "ryde-pool-1": "Pool beside full-height glass doors at dusk, with a stone feature wall",
-    "ryde-stairs-3": "Spiral stair seen from above, its curved white edge winding down",
-    "ryde-stairs-6": "Curved stairwell ceiling seen from below, rising to a round skylight"
   }
 }

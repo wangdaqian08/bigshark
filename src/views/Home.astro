@@ -6,8 +6,6 @@ import EnquiryForm from '../components/EnquiryForm.astro'
 import BusinessSchema from '../components/BusinessSchema.astro'
 import Details from '../components/Details.astro'
 import Builder from '../components/Builder.astro'
-import Photo from '../components/Photo.astro'
-import { projectPhotos } from '../data/photos.ts'
 import { areas, areaPath } from '../data/site.ts'
 import { langOf, pathIn } from '../lib/i18n.ts'
 import { text, fill } from '../lib/text.ts'
@@ -67,11 +65,7 @@ const projectIds = ['newtown', 'ryde']
     <div class="mt-8 grid gap-6 sm:grid-cols-2">
       {c.projects.map(([p, line], i) => (
         <a href={href(`/projects/#${projectIds[i]}`)} class="block">
-          <Photo
-            name={projectPhotos[projectIds[i]].main}
-            sizes="(min-width: 640px) 550px, 100vw"
-            class="aspect-[16/10]"
-          />
+          <div class="mock aspect-[16/10]">{c.projectPhoto}</div>
           <p class="mt-3 text-lg">{p}</p>
           <p class="text-soft">{line}</p>
         </a>

@@ -71,7 +71,7 @@ export const listing = {
 // While this list is not empty, turning `skeleton` off stops the build, so no stand-in reaches Google.
 export const launchTodo: string[] = [
   'Projects: Maroubra and Ashfield text (projects.items.* in the locale files) and photos',
-  'Photos still to come: the hero photo and its line drawing (src/views/Home.astro), the builder portrait, the curve set-out and framing photos, and before/after pairs for the projects slider',
+  'Photos: replace every stand-in box and the mock hero photo; give each photo alt text with the suburb',
   'Share image: replace public/og.jpg (a crop of the mock photo) with his own photo, 1200 x 630, and update og:image:alt in src/layouts/Base.astro (now the hero photo alt) to describe it',
   'Area St Ives: confirm he wants a page for it (see areas above)',
   'Turnstile: create a widget for bigshark.com.au in his Cloudflare account; put its site key in site.turnstileSiteKey and its secret in the Pages setting TURNSTILE_SECRET (production). After launch a test secret is refused ("not set up"); preview deployments keep the test secret with ENQUIRY_DEMO=1. Builds on Cloudflare (CF_PAGES=1) carry the real site key, so also add the <project>.pages.dev preview hostname to the widget',

@@ -3,8 +3,6 @@ import Base from '../layouts/Base.astro'
 import Split from '../components/Split.astro'
 import EnquiryForm from '../components/EnquiryForm.astro'
 import Details from '../components/Details.astro'
-import Photo from '../components/Photo.astro'
-import { projectPhotos } from '../data/photos.ts'
 import { langOf } from '../lib/i18n.ts'
 import { text } from '../lib/text.ts'
 
@@ -16,16 +14,11 @@ const lang = zh ? 'zh' : 'en'
 const c = text(lang).projects
 // Cases in page order. `before` = a before photo exists, so the case gets the before/after slider.
 const projects = [
-  { id: 'newtown', before: false },
+  { id: 'newtown', before: true },
   { id: 'ryde', before: false },
-  { id: 'maroubra', before: false },
+  { id: 'maroubra', before: true },
   { id: 'ashfield', before: false },
-].map((p) => ({
-  ...c.items[p.id as keyof typeof c.items],
-  ...projectPhotos[p.id],
-  id: p.id,
-  before: p.before,
-}))
+].map((p) => ({ ...c.items[p.id as keyof typeof c.items], id: p.id, before: p.before }))
 ---
 
 <Base title={c.title} description={c.description}>
@@ -57,12 +50,12 @@ const projects = [
             </div>
           </Split>
         ) : (
-          <Photo name={p.main} sizes="(min-width: 1024px) 550px, 100vw" class="aspect-[16/10]" />
+          <div class="mock aspect-[16/10]">{c.finishedPhoto}</div>
         )}
       </div>
       <div class="mt-6 grid grid-cols-3 gap-4">
-        {p.details.map((name) => (
-          <Photo name={name} sizes="(min-width: 1152px) 360px, 33vw" class="aspect-[4/3]" />
+        {[1, 2, 3].map(() => (
+          <div class="mock aspect-[4/3]">{c.detailPhoto}</div>
         ))}
       </div>
     </section>
