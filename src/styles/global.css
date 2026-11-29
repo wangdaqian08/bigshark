@@ -74,6 +74,15 @@ html:lang(zh) .brand {
 .lang-switch a:hover {
   color: var(--color-brass);
 }
+/* Selected main-nav link: brass field, dark text. The negative margin keeps the links where they were. */
+.main-nav a[aria-current],
+.main-nav a[aria-current]:hover {
+  margin: -0.25rem -0.5rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 2px;
+  background: var(--color-brass);
+  color: var(--color-ground);
+}
 .lang-switch a[aria-current] {
   background: var(--color-ink);
   color: var(--color-ground);
