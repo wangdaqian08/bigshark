@@ -10,9 +10,10 @@ interface Props {
   description: string
   noindex?: boolean // keep this page out of search even after launch (thanks, 404)
   switchTo?: string // where the language switch goes; the 404 page has no copy in the other language
+  form?: boolean // the page ends with the enquiry form, so the header button jumps to it instead of leaving
 }
 const path = Astro.url.pathname
-const { title, description, noindex = false, switchTo = path } = Astro.props
+const { title, description, noindex = false, switchTo = path, form = false } = Astro.props
 const lang = langOf(path)
 const zh = lang === 'zh'
 const canonical = new URL(path, Astro.site)
@@ -103,7 +104,7 @@ const facts = all.site
           </a>
         </div>
         <a
-          href={href('/contact/#enquiry')}
+          href={form ? '#enquiry' : href('/contact/#enquiry')}
           class="rounded-sm bg-brass px-4 py-2 text-sm font-semibold text-ground max-sm:order-3"
         >
           {t.cta}

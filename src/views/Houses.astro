@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro'
 import EnquiryForm from '../components/EnquiryForm.astro'
+import Photo from '../components/Photo.astro'
+import { curveFinishPhoto, rydePhotos } from '../data/photos.ts'
 import { langOf, pathIn } from '../lib/i18n.ts'
 import { text, fill } from '../lib/text.ts'
 
@@ -12,7 +14,7 @@ const lang = zh ? 'zh' : 'en'
 const c = text(lang).houses
 ---
 
-<Base title={c.title} description={c.description}>
+<Base title={c.title} description={c.description} form>
   <section class="mx-auto max-w-6xl px-5 pt-12">
     <div class="lead-rule">
       <h1 class="text-4xl sm:text-5xl">{c.h1}</h1>
@@ -48,9 +50,14 @@ const c = text(lang).houses
       </ol>
     </div>
     <div class="mt-8 grid grid-cols-3 gap-4">
-      {c.stages.map(([title]) => (
-        <div class="mock aspect-[4/3]">{fill(c.stagePhoto, { stage: title })}</div>
-      ))}
+      {c.stages.map(([title], i) =>
+        // Only the finished stage has a photo so far; set-out and framing photos are still to come.
+        i === c.stages.length - 1 ? (
+          <Photo name={curveFinishPhoto} sizes="(min-width: 1152px) 360px, 33vw" class="aspect-[4/3]" />
+        ) : (
+          <div class="mock aspect-[4/3]">{fill(c.stagePhoto, { stage: title })}</div>
+        ),
+      )}
     </div>
   </section>
 
@@ -58,10 +65,15 @@ const c = text(lang).houses
     <h2 class="lead-rule text-3xl">{c.rydeTitle}</h2>
     <p class="mt-5 max-w-2xl text-soft">{c.ryde}</p>
     <div class="mt-6 grid gap-4 sm:grid-cols-3">
-      {[1, 2, 3].map(() => (
-        <div class="mock aspect-[4/3]">{c.rydePhoto}</div>
+      {rydePhotos.map((name) => (
+        <Photo name={name} sizes="(min-width: 640px) 360px, 100vw" class="aspect-[4/3]" />
       ))}
     </div>
+    <p class="mt-4">
+      <a href={href('/projects/#ryde')} class="text-brass underline">
+        {c.rydeLink}
+      </a>
+    </p>
   </section>
 
   <section class="mx-auto mt-24 max-w-6xl px-5">
