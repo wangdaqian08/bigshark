@@ -186,7 +186,7 @@
     "photoAlt": "[Stand-in photo] A finished bathroom with a walk-in shower",
     "closeTitle": "Look closely",
     "details": ["Curves in ceilings and stairs", "Waterproofing, never cut", "Small rooms, well laid out"],
-    "detailsLink": "More close-ups in Projects",
+    "detailsLink": "See the details of each job",
     "builderPhoto": "Photo of the builder",
     "personTitle": "The person who quotes is the person on site",
     "person": [
@@ -293,6 +293,7 @@
     "intro": "Old houses, heritage rules and whole new homes. The harder the job, the more it helps that one person designs, gets it approved and builds it.",
     "hardTitle": "What made it hard",
     "didTitle": "What I did",
+    "rydeLink": "How this house was designed and approved",
     "splitLabel": "Drag the line: before on the left, after on the right",
     "before": "Before",
     "after": "After",
@@ -343,6 +344,7 @@
     "stagePhoto": "{stage} photo",
     "rydeTitle": "A whole house in Ryde",
     "ryde": "A knock-down rebuild. I managed the design, approvals, construction and interior design. In 2026 it sold for a record price for the suburb.",
+    "rydeLink": "Photos and details of the Ryde job",
     "approvalsTitle": "Approvals I handle",
     "approvals": [
       "Complying Development Certificate (CDC)",
@@ -400,7 +402,8 @@
     "jobTitle": "A job in {name}",
     "jobPhoto": "Photo of a real project in {name}",
     "jobMissing": "[A job in {name}: to come from {builder}.]",
-    "allProjects": "See all projects"
+    "allProjects": "See all projects",
+    "projectLink": "See this job in Projects"
   },
   "areas": {
     "newtown": {
@@ -445,6 +448,18 @@
       "text": "I never save on it. Where the code asks for less, such as basements, I would rather do more."
     }
   },
+  "gallery": {
+    "label": "Photos: {name}",
+    "carousel": "carousel",
+    "slide": "photo",
+    "slideOf": "Photo {i} of {n}",
+    "prev": "Previous photo",
+    "next": "Next photo",
+    "pause": "Stop the photos changing",
+    "play": "Start the photos changing",
+    "choose": "Choose a photo",
+    "thumb": "Photo {i}: {alt}"
+  },
   "photos": {
     "ashfield-hallway-1": "Long hallway through a row of arches, with timber floors",
     "ashfield-open-plan-1": "Folding doors open from a timber deck into an open-plan dining room and kitchen",
@@ -464,8 +479,15 @@
     "ryde-bathroom-2": "Walk-in shower with frameless glass beside a green marble vanity",
     "ryde-facade-1": "Front of a new two-storey house in white render, with curved openings on the ground floor",
     "ryde-kitchen-1": "Kitchen with a green marble island, four stools and timber wall cabinets",
+    "ryde-kitchen-2": "Side of the kitchen: green marble island and tall timber cabinets, with a garden window at the end",
     "ryde-living-room-1": "Living room with a curved sofa and a spiral stair behind vertical rods",
+    "ryde-living-room-2": "Living room with high windows, a round ceiling recess, a curved wall and a herringbone timber floor",
+    "ryde-media-room-1": "Media room with angled light lines on the wall, a large sofa and a projector screen",
     "ryde-open-plan-1": "Double-height living area seen from above, with ring pendant lights and a spiral stair",
+    "ryde-pantry-1": "Butler's pantry with white cabinets, a marble benchtop and a long window onto the garden",
+    "ryde-pool-1": "Pool and a stone water wall beside full-height glass into the house",
+    "ryde-stairs-1": "Spiral stair with carpeted treads, a curved white wall edge and vertical rods",
+    "ryde-stairs-2": "Spiral stair inside vertical rods, with lit timber treads",
     "ryde-stairs-3": "Spiral stair seen from above, its curved white edge winding down",
     "ryde-stairs-6": "Curved stairwell ceiling seen from below, rising to a round skylight",
     "ryde-wine-bar-1": "Bar with a wine fridge and backlit marble splashback, beside a fire table and sofa"

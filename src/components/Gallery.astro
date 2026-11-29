@@ -1,0 +1,408 @@
+---
+// A photo carousel: big photo on top, thumbnails below. A thumbnail click shows that photo; it moves on by itself every `interval` ms.
+// Reusable: pass any list of photo names. Captions are the photos' alt text. Prototype: the "项目图片轮播" Artifact (2026-11-29).
+// Without script the first photo and all thumbnails still show, and every photo is a real <img> for search engines.
+import { getImage } from 'astro:assets'
+import { photo, type PhotoName } from '../data/photos.ts'
+import { langOf } from '../lib/i18n.ts'
+import { fill, text } from '../lib/text.ts'
+
+interface Props {
+  photos: PhotoName[]
+  label: string
+  interval?: number
+}
+const { photos, label, interval = 10000 } = Astro.props
+const t = text(langOf(Astro.url.pathname))
+const g = t.gallery
+const n = photos.length
+const pad = (i: number) => String(i).padStart(2, '0')
+
+const slides = await Promise.all(
+  photos.map(async (name) => {
+    const file = photo(name)
+    const big = await getImage({
+      src: file,
+      widths: [800, 1200, 1600],
+      sizes: '(min-width: 1152px) 1112px, 100vw',
+    })
+    const small = await getImage({ src: file, width: 192 })
+    // close to 3:2 fills the frame; portrait and very wide photos show whole, on the panel colour
+    const fit = Math.abs(file.width / file.height - 1.5) > 0.3
+    return { alt: t.photos[name], big, small, fit }
+  }),
+)
+---
+
+<div
+  class="gal"
+  role="region"
+  aria-roledescription={g.carousel}
+  aria-label={label}
+  style={`--interval:${interval}ms`}
+  data-play={g.play}
+  data-pause={g.pause}
+>
+  <div class="stage">
+    {slides.map((s, i) => (
+      <figure
+        class:list={['slide', { on: i === 0, soon: i === 1, fit: s.fit }]}
+        role="group"
+        aria-roledescription={g.slide}
+        aria-label={fill(g.slideOf, { i: i + 1, n })}
+        aria-hidden={i === 0 ? undefined : 'true'}
+      >
+        <img
+          src={s.big.src}
+          srcset={s.big.srcSet.attribute}
+          sizes={s.big.attributes.sizes}
+          alt={s.alt}
+          width={s.big.attributes.width}
+          height={s.big.attributes.height}
+          loading={i === 0 ? 'eager' : 'lazy'}
+          decoding="async"
+        />
+      </figure>
+    ))}
+    <span class="count" aria-hidden="true">
+      {pad(1)} / {pad(n)}
+    </span>
+    {n > 1 && (
+      <>
+        <button type="button" class="nav prev" aria-label={g.prev}>
+          ‹
+        </button>
+        <button type="button" class="nav next" aria-label={g.next}>
+          ›
+        </button>
+        <button type="button" class="play" aria-label={g.pause}>
+          <svg class="i-pause" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+            <rect x="2" y="1" width="3" height="10" fill="currentColor" />
+            <rect x="7" y="1" width="3" height="10" fill="currentColor" />
+          </svg>
+          <svg class="i-play" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M2 1l9 5-9 5z" fill="currentColor" />
+          </svg>
+        </button>
+      </>
+    )}
+  </div>
+  <div class="bar" aria-hidden="true">
+    <i></i>
+  </div>
+  <p class="cap" aria-live="off">
+    {slides[0]?.alt}
+  </p>
+  {n > 1 && (
+    <div class="thumbs" role="group" aria-label={g.choose}>
+      {slides.map((s, i) => (
+        <button
+          type="button"
+          class="thumb"
+          tabindex={i === 0 ? 0 : -1}
+          aria-current={i === 0 ? 'true' : 'false'}
+          aria-label={fill(g.thumb, { i: i + 1, alt: s.alt })}
+        >
+          <img src={s.small.src} alt="" width={96} height={64} loading="lazy" decoding="async" />
+        </button>
+      ))}
+    </div>
+  )}
+</div>
+
+<style>
+  .gal {
+    display: grid;
+    gap: 0.75rem;
+    container-type: inline-size;
+  }
+  /* 3:2, but never taller than 72% of the screen, so the thumbnails stay in view on a laptop */
+  .stage {
+    position: relative;
+    height: min(66.667cqw, 72vh);
+    overflow: hidden;
+    background: var(--color-panel);
+    touch-action: pan-y;
+    user-select: none;
+  }
+  .slide {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    display: none;
+    transition: opacity 0.5s ease;
+  }
+  /* only the shown photo, the next one and the one fading out are rendered, so lazy loading fetches just those */
+  .slide.soon,
+  .slide.was {
+    display: block;
+  }
+  .slide.on {
+    display: block;
+    opacity: 1;
+    z-index: 1;
+  }
+  /* a photo that was display:none fades in from 0 too (thumbnail jumps, going back) */
+  @starting-style {
+    .slide.on {
+      opacity: 0;
+    }
+  }
+  .slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .slide.fit img {
+    object-fit: contain;
+  }
+  .count {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 2;
+    font-size: 0.75rem;
+    line-height: 1;
+    letter-spacing: 0.12em;
+    font-variant-numeric: tabular-nums;
+    background: color-mix(in srgb, var(--color-ground) 72%, transparent);
+    padding: 0.45rem 0.6rem;
+  }
+  .nav,
+  .play {
+    position: absolute;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    font-size: 1.1rem;
+    color: var(--color-ink);
+    background: color-mix(in srgb, var(--color-ground) 72%, transparent);
+    border: 1px solid var(--color-rule);
+    cursor: pointer;
+  }
+  .nav {
+    top: 50%;
+    translate: 0 -50%;
+  }
+  .prev {
+    left: 0.75rem;
+  }
+  .next {
+    right: 0.75rem;
+  }
+  .play {
+    right: 0.75rem;
+    bottom: 0.75rem;
+  }
+  .nav:hover,
+  .play:hover {
+    border-color: var(--color-brass);
+    color: var(--color-brass);
+  }
+  .i-play,
+  .gal.stopped .i-pause {
+    display: none;
+  }
+  .gal.stopped .i-play {
+    display: block;
+  }
+  .bar {
+    height: 2px;
+    background: var(--color-rule);
+  }
+  .bar i {
+    display: block;
+    height: 100%;
+    background: var(--color-brass);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  .bar i.run {
+    animation: fill var(--interval) linear forwards;
+  }
+  .gal.paused .bar i {
+    animation-play-state: paused;
+  }
+  @keyframes fill {
+    to {
+      transform: scaleX(1);
+    }
+  }
+  .cap {
+    color: var(--color-soft);
+    font-size: 0.9rem;
+    min-height: 1.5em;
+  }
+  .thumbs {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding: 3px 3px 0.4rem;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-rule) transparent;
+  }
+  .thumb {
+    flex: 0 0 auto;
+    width: 6rem;
+    aspect-ratio: 3 / 2;
+    padding: 0;
+    border: 0;
+    background: var(--color-panel);
+    opacity: 0.5;
+    scroll-snap-align: start;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .thumb:hover {
+    opacity: 0.85;
+  }
+  .thumb[aria-current='true'] {
+    opacity: 1;
+    outline: 2px solid var(--color-brass);
+    outline-offset: 1px;
+  }
+  .thumb:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 1px;
+    opacity: 1;
+  }
+  @media (max-width: 560px) {
+    .thumb {
+      width: 4.5rem;
+    }
+    .nav,
+    .play {
+      width: 2.4rem;
+      height: 2.4rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .slide {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  // The progress bar's CSS animation is the timer: when it ends, the next photo shows. Pausing the animation pauses the timer.
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  for (const root of document.querySelectorAll<HTMLElement>('.gal')) {
+    const slides = [...root.querySelectorAll<HTMLElement>('.slide')]
+    const thumbs = [...root.querySelectorAll<HTMLButtonElement>('.thumb')]
+    const n = slides.length
+    if (n < 2) continue
+    const bar = root.querySelector<HTMLElement>('.bar i')!
+    const cap = root.querySelector<HTMLElement>('.cap')!
+    const count = root.querySelector<HTMLElement>('.count')!
+    const play = root.querySelector<HTMLButtonElement>('.play')!
+    const strip = root.querySelector<HTMLElement>('.thumbs')!
+    const pad = (i: number) => String(i).padStart(2, '0')
+    let cur = 0
+    // Reasons the timer is paused: user (the button), hover, focus (keyboard), hidden (tab), offscreen.
+    const hold = new Set<string>(reduce ? ['user'] : [])
+
+    const restart = () => {
+      bar.classList.remove('run')
+      void bar.offsetWidth // restart the CSS animation
+      bar.classList.add('run')
+    }
+    const sync = () => {
+      const stopped = hold.has('user')
+      root.classList.toggle('paused', hold.size > 0)
+      root.classList.toggle('stopped', stopped)
+      play.setAttribute('aria-label', (stopped ? root.dataset.play : root.dataset.pause) ?? '')
+      cap.setAttribute('aria-live', stopped ? 'polite' : 'off') // never talk over a reader while it moves by itself
+    }
+    const set = (why: string, on: boolean) => {
+      if (on) hold.add(why)
+      else hold.delete(why)
+      sync()
+    }
+    const show = (to: number, focusThumb = false) => {
+      const i = (to + n) % n
+      const after = (i + 1) % n
+      slides.forEach((s, k) => {
+        s.classList.toggle('on', k === i)
+        s.classList.toggle('soon', k === after && k !== i)
+        s.classList.toggle('was', k === cur && k !== i) // stays shown while it fades out under the new one
+        s.setAttribute('aria-hidden', String(k !== i))
+      })
+      thumbs.forEach((t, k) => {
+        t.setAttribute('aria-current', String(k === i))
+        t.tabIndex = k === i ? 0 : -1
+      })
+      cap.textContent = slides[i].querySelector('img')!.alt
+      count.textContent = `${pad(i + 1)} / ${pad(n)}`
+      // keep the active thumbnail in view without scrolling the page
+      const t = thumbs[i]
+      const l = t.offsetLeft - strip.offsetLeft
+      const r = l + t.offsetWidth
+      const behavior = reduce ? 'auto' : 'smooth'
+      if (l < strip.scrollLeft) strip.scrollTo({ left: l - 3, behavior })
+      else if (r > strip.scrollLeft + strip.clientWidth)
+        strip.scrollTo({ left: r - strip.clientWidth + 3, behavior })
+      if (focusThumb) t.focus({ preventScroll: true })
+      cur = i
+      restart()
+    }
+
+    bar.addEventListener('animationend', () => show(cur + 1))
+    thumbs.forEach((t, k) => t.addEventListener('click', () => show(k)))
+    root.querySelector('.nav.prev')!.addEventListener('click', () => show(cur - 1))
+    root.querySelector('.nav.next')!.addEventListener('click', () => show(cur + 1))
+    play.addEventListener('click', () => {
+      set('user', !hold.has('user'))
+      if (!hold.has('user')) restart()
+    })
+    strip.addEventListener('keydown', (e) => {
+      const to = { ArrowRight: cur + 1, ArrowLeft: cur - 1, Home: 0, End: n - 1 }[e.key]
+      if (to === undefined) return
+      e.preventDefault()
+      set('focus', true)
+      show(to, true)
+    })
+    // only keyboard focus pauses; a mouse click also focuses the thumbnail, and that must not stop the timer
+    strip.addEventListener('focusin', (e) => {
+      if ((e.target as HTMLElement).matches(':focus-visible')) set('focus', true)
+    })
+    strip.addEventListener('focusout', (e) => {
+      if (!strip.contains(e.relatedTarget as Node | null)) set('focus', false)
+    })
+    if (matchMedia('(hover: hover)').matches) {
+      root.addEventListener('pointerenter', () => set('hover', true))
+      root.addEventListener('pointerleave', () => set('hover', false))
+    }
+    document.addEventListener('visibilitychange', () => set('hidden', document.hidden))
+    new IntersectionObserver(([e]) => set('offscreen', !e.isIntersecting), { threshold: 0.25 }).observe(root)
+
+    // swipe on touch screens
+    const stage = root.querySelector<HTMLElement>('.stage')!
+    let x0: number | null = null
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse') x0 = e.clientX
+    })
+    stage.addEventListener('pointerup', (e) => {
+      if (x0 === null) return
+      const dx = e.clientX - x0
+      x0 = null
+      if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1))
+    })
+    stage.addEventListener('pointercancel', () => (x0 = null))
+
+    sync()
+    restart()
+  }
+</script>

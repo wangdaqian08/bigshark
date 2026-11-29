@@ -1,14 +1,10 @@
 ---
-// "Look closely": on the home page and on the projects page (#details), so both show the same text.
+// "Look closely" on the home page. The link goes on to the projects page, where every job has its own detail photos.
 import Photo from './Photo.astro'
 import { closePhotos } from '../data/photos.ts'
 import { langOf, pathIn } from '../lib/i18n.ts'
 import { text } from '../lib/text.ts'
 
-interface Props {
-  home?: boolean // the home copy links on to the projects page
-}
-const { home = false } = Astro.props
 const lang = langOf(Astro.url.pathname)
 const c = text(lang).home
 ---
@@ -23,11 +19,9 @@ const c = text(lang).home
       </figure>
     ))}
   </div>
-  {home && (
-    <p class="mt-6">
-      <a href={pathIn(lang, '/projects/#details')} class="text-brass underline">
-        {c.detailsLink}
-      </a>
-    </p>
-  )}
+  <p class="mt-6">
+    <a href={pathIn(lang, '/projects/')} class="text-brass underline">
+      {c.detailsLink}
+    </a>
+  </p>
 </section>

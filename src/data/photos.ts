@@ -18,23 +18,30 @@ export function photo(name: PhotoName): ImageMetadata {
 // whole rooms and houses for main photos and the Ryde house; art (rooms) and line close-ups for details;
 // abstract art (only stairs or the skylight) only where the page talks about craft. Uncategorised photos fill the gaps.
 
-// Projects page: one main photo and three details per case. The home cards reuse the main photo.
-export const projectPhotos: Record<string, { main: PhotoName; details: [PhotoName, PhotoName, PhotoName] }> =
-  {
-    newtown: {
-      main: 'rozelle-kitchen-1',
-      details: ['rozelle-bedroom-1', 'rozelle-bathroom-1', 'paramatta-wine-bar-1'],
-    },
-    ryde: { main: 'ryde-facade-1', details: ['ryde-wine-bar-1', 'ryde-bathroom-1', 'ryde-kitchen-1'] },
-    maroubra: {
-      main: 'maroubra-kitchen-3',
-      details: ['maroubra-living-room-2', 'maroubra-bathroom-1', 'maroubra-kitchen-1'],
-    },
-    ashfield: {
-      main: 'ashfield-open-plan-1',
-      details: ['ashfield-hallway-1', 'dundas-bathroom-1', 'paramatta-kitchen-1'],
-    },
-  }
+// Projects page: the photos in each case's carousel, in viewing order. The first is the main photo; the home cards reuse it.
+export const projectPhotos: Record<string, [PhotoName, ...PhotoName[]]> = {
+  newtown: ['rozelle-kitchen-1', 'rozelle-bedroom-1', 'rozelle-bathroom-1', 'paramatta-wine-bar-1'],
+  // Ryde walks from outside in. Abstract stair shots stay out: this case talks about the whole house, not the craft.
+  ryde: [
+    'ryde-facade-1',
+    'ryde-backyard-1',
+    'ryde-pool-1',
+    'ryde-open-plan-1',
+    'ryde-living-room-1',
+    'ryde-living-room-2',
+    'ryde-kitchen-1',
+    'ryde-kitchen-2',
+    'ryde-pantry-1',
+    'ryde-wine-bar-1',
+    'ryde-media-room-1',
+    'ryde-stairs-2',
+    'ryde-stairs-1',
+    'ryde-bathroom-1',
+    'ryde-bathroom-2',
+  ],
+  maroubra: ['maroubra-kitchen-3', 'maroubra-living-room-2', 'maroubra-bathroom-1', 'maroubra-kitchen-1'],
+  ashfield: ['ashfield-open-plan-1', 'ashfield-hallway-1', 'dundas-bathroom-1', 'paramatta-kitchen-1'],
+}
 
 // Area pages ("Bathroom renovations in …"): a bathroom each, in clearly different styles. Repeats with other pages are fine.
 export const areaPhotos: Record<string, PhotoName> = {

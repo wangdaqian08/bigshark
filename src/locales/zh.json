@@ -186,7 +186,7 @@
     "photoAlt": "[示意照片] 一间带步入式淋浴的完工浴室",
     "closeTitle": "细节",
     "details": ["天花板与楼梯的弧线", "防水，从不节省", "小空间，合理布局"],
-    "detailsLink": "项目案例中的更多细节",
+    "detailsLink": "查看每个工程的细节",
     "builderPhoto": "建筑商本人照片",
     "personTitle": "为您报价的人，就是在工地施工的人",
     "person": [
@@ -277,6 +277,7 @@
     "intro": "老房子、遗产保护规定和整栋新建房屋。工程越复杂，由一人负责设计、报批和施工的优势就越明显。",
     "hardTitle": "难点",
     "didTitle": "我的做法",
+    "rydeLink": "这栋房子如何设计和审批",
     "splitLabel": "拖动中间的分界线：左边是施工前，右边是施工后",
     "before": "施工前",
     "after": "施工后",
@@ -327,6 +328,7 @@
     "stagePhoto": "{stage}照片",
     "rydeTitle": "Ryde 的一整栋房屋",
     "ryde": "推倒重建。设计、审批、施工和室内设计都由我管理。2026 年以该区创纪录的价格售出。",
+    "rydeLink": "Ryde 工程的照片和细节",
     "approvalsTitle": "我负责的审批",
     "approvals": [
       "合规开发证书（CDC）",
@@ -384,7 +386,8 @@
     "jobTitle": "{name} 的项目",
     "jobPhoto": "{name} 真实项目照片",
     "jobMissing": "[{name} 的项目：待 {builder} 提供。]",
-    "allProjects": "查看全部项目"
+    "allProjects": "查看全部项目",
+    "projectLink": "在项目案例中查看这个工程"
   },
   "areas": {
     "newtown": {
@@ -429,6 +432,18 @@
       "text": "防水我从不节省。即使在规范要求较低的地方，比如地下室，我也宁愿多做一些。"
     }
   },
+  "gallery": {
+    "label": "{name} 的照片",
+    "carousel": "轮播",
+    "slide": "照片",
+    "slideOf": "第 {i} 张，共 {n} 张",
+    "prev": "上一张",
+    "next": "下一张",
+    "pause": "暂停自动播放",
+    "play": "开始自动播放",
+    "choose": "选择照片",
+    "thumb": "第 {i} 张：{alt}"
+  },
   "photos": {
     "ashfield-hallway-1": "一排拱门下的长走廊，木地板",
     "ashfield-open-plan-1": "折叠门从木平台打开，通向开放式餐厅和厨房",
@@ -448,8 +463,15 @@
     "ryde-bathroom-2": "无框玻璃步入式淋浴间，旁边是绿色大理石洗手台",
     "ryde-facade-1": "新建两层住宅正面，白色抹灰，底层有弧形开口",
     "ryde-kitchen-1": "厨房，绿色大理石岛台、四把高凳和木饰面墙柜",
+    "ryde-kitchen-2": "厨房侧面，绿色大理石岛台和木饰面高柜，尽头是花园窗",
     "ryde-living-room-1": "客厅，弧形沙发，后方是竖杆围合的旋转楼梯",
+    "ryde-living-room-2": "客厅，高窗、圆形天花灯槽、弧形墙和人字拼木地板",
+    "ryde-media-room-1": "影音室，墙面斜线灯带、大沙发和投影幕",
     "ryde-open-plan-1": "从上方俯看挑高客厅，环形吊灯和旋转楼梯",
+    "ryde-pantry-1": "备餐间，白色柜体和大理石台面，长条窗对着花园",
+    "ryde-pool-1": "泳池和石墙水景，旁边是通向室内的落地玻璃",
+    "ryde-stairs-1": "旋转楼梯，地毯踏步、弧形白色墙边和竖杆",
+    "ryde-stairs-2": "竖杆围合的旋转楼梯，木踏步带灯光",
     "ryde-stairs-3": "从上往下看的旋转楼梯，白色弧形边沿盘旋而下",
     "ryde-stairs-6": "从下往上看的弧形楼梯井天花，顶部是圆形天窗",
     "ryde-wine-bar-1": "吧台，酒柜和背光大理石挡水板，旁边是火炉桌和沙发"

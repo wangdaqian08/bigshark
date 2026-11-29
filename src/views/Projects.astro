@@ -2,15 +2,14 @@
 import Base from '../layouts/Base.astro'
 import Split from '../components/Split.astro'
 import EnquiryForm from '../components/EnquiryForm.astro'
-import Details from '../components/Details.astro'
-import Photo from '../components/Photo.astro'
+import Gallery from '../components/Gallery.astro'
 import { projectPhotos } from '../data/photos.ts'
-import { langOf } from '../lib/i18n.ts'
-import { text } from '../lib/text.ts'
+import { langOf, pathIn } from '../lib/i18n.ts'
+import { fill, text } from '../lib/text.ts'
 
 const zh = langOf(Astro.url.pathname) === 'zh'
 
-// All cases live on this one page. A case with no "before" photo shows finished photos only, without the slider.
+// All cases live on this one page: text on top, then the photo carousel full width. A case with a "before" photo also gets the before/after slider.
 // Text from the builder's answers; Maroubra and Ashfield are waiting on details and photos.
 const lang = zh ? 'zh' : 'en'
 const c = text(lang).projects
@@ -22,13 +21,13 @@ const projects = [
   { id: 'ashfield', before: false },
 ].map((p) => ({
   ...c.items[p.id as keyof typeof c.items],
-  ...projectPhotos[p.id],
+  photos: projectPhotos[p.id],
   id: p.id,
   before: p.before,
 }))
 ---
 
-<Base title={c.title} description={c.description}>
+<Base title={c.title} description={c.description} form>
   <section class="mx-auto max-w-6xl px-5 pt-12">
     <div class="lead-rule">
       <h1 class="text-4xl sm:text-5xl">{c.h1}</h1>
@@ -44,10 +43,21 @@ const projects = [
         <div>
           <h3 class="text-xl text-brass">{c.hardTitle}</h3>
           <p class="mt-2 text-soft">{p.hard}</p>
-          <h3 class="mt-6 text-xl text-brass">{c.didTitle}</h3>
-          <p class="mt-2 text-soft">{p.did}</p>
         </div>
-        {p.before ? (
+        <div>
+          <h3 class="text-xl text-brass">{c.didTitle}</h3>
+          <p class="mt-2 text-soft">{p.did}</p>
+          {p.id === 'ryde' && (
+            <p class="mt-4">
+              <a href={pathIn(lang, '/design-and-approvals/')} class="text-brass underline">
+                {c.rydeLink}
+              </a>
+            </p>
+          )}
+        </div>
+      </div>
+      {p.before && (
+        <div class="mt-8">
           <Split label={c.splitLabel} left={c.before} right={c.after} start={50}>
             <div slot="left" class="mock">
               {c.beforePhoto}
@@ -56,19 +66,13 @@ const projects = [
               {c.afterPhoto}
             </div>
           </Split>
-        ) : (
-          <Photo name={p.main} sizes="(min-width: 1024px) 550px, 100vw" class="aspect-[16/10]" />
-        )}
-      </div>
-      <div class="mt-6 grid grid-cols-3 gap-4">
-        {p.details.map((name) => (
-          <Photo name={name} sizes="(min-width: 1152px) 360px, 33vw" class="aspect-[4/3]" />
-        ))}
+        </div>
+      )}
+      <div class="mt-8">
+        <Gallery photos={p.photos} label={fill(text(lang).gallery.label, { name: p.title })} />
       </div>
     </section>
   ))}
-
-  <Details />
 
   <EnquiryForm />
 </Base>

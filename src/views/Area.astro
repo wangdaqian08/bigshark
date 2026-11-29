@@ -29,11 +29,16 @@ const project = 'project' in place ? (place.project as string) : c.jobMissing
 const jobPhoto = areaPhotos[area.slug]
 ---
 
-<Base title={c.title} description={c.description}>
+<Base title={c.title} description={c.description} form>
   <section class="mx-auto max-w-6xl px-5 pt-12">
     <div class="lead-rule">
       <h1 class="text-4xl sm:text-5xl">{c.h1}</h1>
       <p class="mt-4 max-w-2xl text-soft">{c.intro}</p>
+      <p class="mt-4">
+        <a href={pathIn(lang, '/bathroom-renovations/')} class="text-brass underline">
+          {t.home.pricesLink}
+        </a>
+      </p>
     </div>
   </section>
 
@@ -76,8 +81,11 @@ const jobPhoto = areaPhotos[area.slug]
       <div>
         <p class="text-soft">{project}</p>
         <p class="mt-4">
-          <a href={pathIn(zh ? 'zh' : 'en', '/projects/')} class="text-brass underline">
-            {c.allProjects}
+          <a
+            href={pathIn(lang, 'project' in place ? `/projects/#${area.slug}` : '/projects/')}
+            class="text-brass underline"
+          >
+            {'project' in place ? c.projectLink : c.allProjects}
           </a>
         </p>
       </div>
