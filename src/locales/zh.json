@@ -433,7 +433,7 @@
     }
   },
   "gallery": {
-    "label": "{name} 的照片",
+    "label": "照片：{name}",
     "carousel": "轮播",
     "slide": "照片",
     "slideOf": "第 {i} 张，共 {n} 张",
