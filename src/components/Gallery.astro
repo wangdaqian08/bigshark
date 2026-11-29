@@ -1,5 +1,5 @@
 ---
-// A photo carousel: big photo on top, thumbnails below. A thumbnail click shows that photo; it moves on by itself every `interval` ms.
+// A photo carousel: big photo on top, thumbnails below. A thumbnail click shows that photo; it moves on by itself every `interval` ms (4 s).
 // Reusable: pass any list of photo names. Captions are the photos' alt text. Prototype: the "项目图片轮播" Artifact (2026-11-29).
 // Without script the first photo and all thumbnails still show, and every photo is a real <img> for search engines.
 import { getImage } from 'astro:assets'
@@ -12,13 +12,13 @@ interface Props {
   label: string
   interval?: number
 }
-const { photos, label, interval = 10000 } = Astro.props
+const { photos, label, interval = 4000 } = Astro.props
 const t = text(langOf(Astro.url.pathname))
 const g = t.gallery
 const n = photos.length
 const pad = (i: number) => String(i).padStart(2, '0')
 
-const slides = await Promise.all(
+const built = await Promise.all(
   photos.map(async (name) => {
     const file = photo(name)
     const big = await getImage({
@@ -32,6 +32,8 @@ const slides = await Promise.all(
     return { alt: t.photos[name], big, small, fit }
   }),
 )
+// photos that fill the frame (landscape) first; partial ones (portrait, very wide) last. The sort is stable, so each group keeps its order.
+const slides = built.toSorted((a, b) => Number(a.fit) - Number(b.fit))
 ---
 
 <div
