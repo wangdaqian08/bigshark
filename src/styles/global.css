@@ -24,6 +24,8 @@
 }
 
 html {
+  /* anchor jumps stop below the sticky header (--header-h: Base.astro) */
+  scroll-padding-top: var(--header-h, 0px);
   background: var(--color-ground);
   color: var(--color-ink);
   color-scheme: dark;

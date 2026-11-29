@@ -220,7 +220,7 @@ const home = text(lang).home
   @media (max-width: 1023px) {
     .layers svg {
       position: sticky;
-      top: env(safe-area-inset-top, 0px);
+      top: calc(var(--header-h, 0px) + env(safe-area-inset-top, 0px));
       z-index: 1;
       background: var(--color-ground);
       padding-block: 12px;

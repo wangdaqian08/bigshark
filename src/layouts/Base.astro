@@ -66,7 +66,8 @@ const facts = all.site
     </script>}
   </head>
   <body>
-    <header class="border-b border-rule">
+    {/* The header stays at the top while the page scrolls. */}
+    <header class="sticky top-0 z-40 border-b border-rule bg-ground">
       <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-3 px-5 py-4">
         <a href={href('/')} class="mr-auto">
           <span class="brand block text-lg font-semibold tracking-[.18em]">{t.brand.toUpperCase()}</span>
@@ -122,6 +123,13 @@ const facts = all.site
         </a>
       </div>
     </header>
+    <script>
+      // The header's height changes with width and language; anchors and other sticky parts read it from --header-h.
+      const header = document.querySelector<HTMLElement>('body > header')!
+      new ResizeObserver(() =>
+        document.documentElement.style.setProperty('--header-h', `${header.offsetHeight}px`),
+      ).observe(header)
+    </script>
 
     <main>
       <slot />
