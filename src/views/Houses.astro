@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro'
 import EnquiryForm from '../components/EnquiryForm.astro'
 import Photo from '../components/Photo.astro'
+import Gallery from '../components/Gallery.astro'
 import { curveFinishPhoto, rydePhotos } from '../data/photos.ts'
 import { langOf, pathIn } from '../lib/i18n.ts'
 import { text, fill } from '../lib/text.ts'
@@ -64,10 +65,8 @@ const c = text(lang).houses
   <section class="mx-auto mt-24 max-w-6xl px-5">
     <h2 class="lead-rule text-3xl">{c.rydeTitle}</h2>
     <p class="mt-5 max-w-2xl text-soft">{c.ryde}</p>
-    <div class="mt-6 grid gap-4 sm:grid-cols-3">
-      {rydePhotos.map((name) => (
-        <Photo name={name} sizes="(min-width: 640px) 360px, 100vw" class="aspect-[4/3]" />
-      ))}
+    <div class="mt-6">
+      <Gallery photos={rydePhotos} label={fill(text(lang).gallery.label, { name: c.rydeTitle })} />
     </div>
     <p class="mt-4">
       <a href={href('/projects/#ryde')} class="text-brass underline">

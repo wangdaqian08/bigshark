@@ -55,4 +55,12 @@ export const closePhotos: PhotoName[] = ['ryde-stairs-3', 'ryde-bathroom-2', 'pa
 
 // Design and approvals page.
 export const curveFinishPhoto: PhotoName = 'ryde-stairs-6'
-export const rydePhotos: PhotoName[] = ['ryde-backyard-1', 'ryde-open-plan-1', 'ryde-living-room-1']
+// "A whole house in Ryde" carousel: the house as a whole, outside then in. The full set (rooms, bathrooms) is on Projects.
+export const rydePhotos: PhotoName[] = [
+  'ryde-facade-1',
+  'ryde-backyard-1',
+  'ryde-pool-1',
+  'ryde-open-plan-1',
+  'ryde-living-room-1',
+  'ryde-living-room-2',
+]
