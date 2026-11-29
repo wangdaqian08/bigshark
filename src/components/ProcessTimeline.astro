@@ -147,7 +147,7 @@ let n = 0
 
   .fears {
     position: sticky;
-    top: 1.5rem;
+    top: calc(var(--header-h, 0px) + 1.5rem);
     border: 0;
     padding: 0;
     margin: 0;
@@ -448,7 +448,7 @@ let n = 0
       gap: 1.75rem;
     }
     .fears {
-      top: 0;
+      top: var(--header-h, 0px);
       z-index: 2;
       background: var(--color-ground);
       padding-block: 0.6rem;
